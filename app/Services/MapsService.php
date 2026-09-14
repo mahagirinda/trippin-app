@@ -27,7 +27,8 @@ class MapsService
         $a = sin($dLat / 2) ** 2 +
             cos($lat1Rad) * cos($lat2Rad) * (sin($dLon / 2) ** 2);
 
-        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+        $a = min(1.0, max(0.0, $a));
+        $c = 2 * atan2(sqrt($a), sqrt(1.0 - $a));
 
         $distance = self::EARTH_RADIUS_KM * $c;
 
@@ -37,8 +38,8 @@ class MapsService
     /**
      * Estimasi waktu tempuh sederhana (dalam menit) berdasarkan jarak.
      *
-     * @param float $distanceKm Jarak dalam kilometer
-     * @param float $averageSpeedKmh Kecepatan rata-rata dalam km/jam (default 40 km/h)
+     * @param  float  $distanceKm  Jarak dalam kilometer
+     * @param  float  $averageSpeedKmh  Kecepatan rata-rata dalam km/jam (default 40 km/h)
      */
     public function estimateTravelMinutes(float $distanceKm, float $averageSpeedKmh = 40.0): int
     {

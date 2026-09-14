@@ -69,7 +69,7 @@ class WeatherService
                     'body' => $response->body(),
                 ]);
             } catch (Throwable $e) {
-                Log::warning('Failed fetching Open-Meteo weather data: ' . $e->getMessage());
+                Log::warning('Failed fetching Open-Meteo weather data: '.$e->getMessage());
             }
 
             return [

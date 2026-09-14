@@ -66,7 +66,7 @@ class Destination extends Model
 
     public function isFavoritedBy(?User $user): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

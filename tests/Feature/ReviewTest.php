@@ -13,6 +13,7 @@ class ReviewTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Destination $destination;
 
     protected function setUp(): void

@@ -114,23 +114,31 @@
 
                                 <!-- Actions: Move Up, Move Down, Delete -->
                                 <div class="flex items-center gap-1.5 self-end sm:self-center">
-                                    <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="direction" value="up">
-                                        <button type="submit" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition" title="Pindah Naik">
-                                            ▲
-                                        </button>
-                                    </form>
+                                    @if(!$loop->first)
+                                        <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="direction" value="up">
+                                            <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Naik (Lebih Awal)">
+                                                ▲
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan pertama">▲</span>
+                                    @endif
 
-                                    <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="direction" value="down">
-                                        <button type="submit" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition" title="Pindah Turun">
-                                            ▼
-                                        </button>
-                                    </form>
+                                    @if(!$loop->last)
+                                        <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="direction" value="down">
+                                            <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Turun (Lebih Akhir)">
+                                                ▼
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan terakhir">▼</span>
+                                    @endif
 
                                     <form action="{{ route('itineraries.items.remove', [$itinerary, $item]) }}" method="POST" onsubmit="return confirm('Hapus destinasi ini dari itinerary?')">
                                         @csrf

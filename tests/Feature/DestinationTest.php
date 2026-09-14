@@ -15,6 +15,7 @@ class DestinationTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $user;
 
     protected function setUp(): void
@@ -42,7 +43,7 @@ class DestinationTest extends TestCase
                     'relative_humidity_2m' => 70,
                     'wind_speed_10m' => 10.0,
                     'weather_code' => 0,
-                ]
+                ],
             ], 200),
         ]);
     }
@@ -102,7 +103,7 @@ class DestinationTest extends TestCase
             'created_by' => $this->admin->id,
         ]);
 
-        $response = $this->get('/destinations/' . $dest->slug);
+        $response = $this->get('/destinations/'.$dest->slug);
         $response->assertStatus(200);
         $response->assertSee('Candi Prambanan');
         $response->assertSee('Sleman, DIY');
@@ -139,7 +140,7 @@ class DestinationTest extends TestCase
         Storage::disk('public')->assertExists($dest->cover_image);
 
         // 2. Edit / Update
-        $responseUpdate = $this->actingAs($this->admin)->put('/admin/destinations/' . $dest->slug, [
+        $responseUpdate = $this->actingAs($this->admin)->put('/admin/destinations/'.$dest->slug, [
             'name' => 'Kepulauan Raja Ampat Eksotis',
             'category' => 'pantai',
             'description' => 'Deskripsi terupdate surga bahari.',
@@ -158,7 +159,7 @@ class DestinationTest extends TestCase
 
         // 3. Delete
         $destUpdated = Destination::find($dest->id);
-        $responseDelete = $this->actingAs($this->admin)->delete('/admin/destinations/' . $destUpdated->slug);
+        $responseDelete = $this->actingAs($this->admin)->delete('/admin/destinations/'.$destUpdated->slug);
         $responseDelete->assertRedirect('/admin/destinations');
         $this->assertDatabaseMissing('destinations', ['id' => $dest->id]);
     }

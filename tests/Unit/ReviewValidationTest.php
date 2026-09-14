@@ -10,7 +10,7 @@ class ReviewValidationTest extends TestCase
 {
     public function test_rating_between_one_and_five_is_valid(): void
     {
-        $request = new StoreReviewRequest();
+        $request = new StoreReviewRequest;
         $rules = $request->rules();
 
         for ($rating = 1; $rating <= 5; $rating++) {
@@ -21,7 +21,7 @@ class ReviewValidationTest extends TestCase
 
     public function test_rating_below_one_is_rejected(): void
     {
-        $request = new StoreReviewRequest();
+        $request = new StoreReviewRequest;
         $rules = $request->rules();
 
         $validator = Validator::make(['rating' => 0], $rules);
@@ -34,7 +34,7 @@ class ReviewValidationTest extends TestCase
 
     public function test_rating_above_five_is_rejected(): void
     {
-        $request = new StoreReviewRequest();
+        $request = new StoreReviewRequest;
         $rules = $request->rules();
 
         $validator = Validator::make(['rating' => 6], $rules);
@@ -44,7 +44,7 @@ class ReviewValidationTest extends TestCase
 
     public function test_rating_must_be_integer(): void
     {
-        $request = new StoreReviewRequest();
+        $request = new StoreReviewRequest;
         $rules = $request->rules();
 
         $validator = Validator::make(['rating' => 'bintang lima'], $rules);

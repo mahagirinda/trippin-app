@@ -14,8 +14,11 @@ class ItineraryTest extends TestCase
     use RefreshDatabase;
 
     protected User $user1;
+
     protected User $user2;
+
     protected Destination $dest1;
+
     protected Destination $dest2;
 
     protected function setUp(): void
@@ -70,7 +73,7 @@ class ItineraryTest extends TestCase
         $itinerary = Itinerary::where('title', 'Eksplorasi Bali Selatan')->first();
         $this->assertNotNull($itinerary);
         $this->assertEquals($this->user1->id, $itinerary->user_id);
-        $response->assertRedirect('/itineraries/' . $itinerary->id);
+        $response->assertRedirect('/itineraries/'.$itinerary->id);
     }
 
     public function test_user_can_add_item_to_itinerary(): void

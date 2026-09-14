@@ -117,6 +117,10 @@ function removeFavorite(slug, id) {
         const card = document.getElementById(`fav-card-${id}`);
         if (card) {
             card.remove();
+            const remaining = document.querySelectorAll('[id^="fav-card-"]');
+            if (remaining.length === 0) {
+                location.reload();
+            }
         }
     })
     .catch(err => console.error(err));

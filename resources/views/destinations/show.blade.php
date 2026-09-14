@@ -383,6 +383,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const marker = L.marker([lat, lng]).addTo(map);
             marker.bindPopup(`<strong>{{ addslashes($destination->name) }}</strong><br>{{ addslashes($destination->location_name) }}`).openPopup();
+
+            setTimeout(function() {
+                map.invalidateSize();
+            }, 300);
         } else {
             mapContainer.classList.add('hidden');
             mapFallback.classList.remove('hidden');
@@ -442,12 +446,31 @@ function submitAddToItinerary(event) {
     .then(res => res.json())
     .then(data => {
         document.getElementById('itineraryModal').classList.add('hidden');
-        alert('Destinasi berhasil ditambahkan ke rencana perjalanan!');
+        showToastNotification('Destinasi berhasil ditambahkan ke rencana perjalanan!', `/itineraries/${itineraryId}`);
     })
     .catch(err => {
         alert('Terjadi kesalahan saat menambahkan destinasi.');
         console.error(err);
     });
+}
+
+function showToastNotification(message, targetUrl) {
+    let toast = document.getElementById('toastNotification');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toastNotification';
+        toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-900 text-white p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700 transition-all transform translate-y-0';
+        document.body.appendChild(toast);
+    }
+    toast.innerHTML = `
+        <span class="text-emerald-400 text-lg">✓</span>
+        <div class="text-xs">
+            <p class="font-bold text-white">${message}</p>
+            ${targetUrl ? `<a href="${targetUrl}" class="text-emerald-400 hover:underline font-semibold mt-0.5 inline-block">Buka Itinerary Sekarang →</a>` : ''}
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white ml-2 text-sm">&times;</button>
+    `;
+    setTimeout(() => { if (toast) toast.remove(); }, 6000);
 }
 </script>
 @endpush

@@ -17,6 +17,7 @@ use Illuminate\View\View;
 class ItineraryController extends Controller
 {
     protected MapsService $mapsService;
+
     protected WeatherService $weatherService;
 
     public function __construct(MapsService $mapsService, WeatherService $weatherService)

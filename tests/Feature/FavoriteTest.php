@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Destination;
-use App\Models\Favorite;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,6 +12,7 @@ class FavoriteTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Destination $destination;
 
     protected function setUp(): void

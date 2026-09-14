@@ -63,31 +63,61 @@
                     </div>
                 </div>
 
-                <!-- Right Side User Actions -->
-                <div class="flex items-center space-x-3">
+                <!-- Right Side User Actions & Mobile Hamburger -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
                     @guest
-                        <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">
+                        <a href="{{ route('login') }}" class="hidden sm:inline-block px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">
                             Masuk
                         </a>
-                        <a href="{{ route('register') }}" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
-                            Daftar Sekarang
+                        <a href="{{ route('register') }}" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
+                            Daftar
                         </a>
                     @else
-                        <div class="flex items-center gap-3">
-                            <div class="hidden sm:flex flex-col text-right">
-                                <span class="text-sm font-bold text-slate-800 leading-tight">{{ auth()->user()->name }}</span>
-                                <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Wisatawan' }}</span>
-                            </div>
-                            <form action="{{ route('logout') }}" method="POST" class="inline">
-                                @csrf
-                                <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 transition" title="Logout">
-                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                    Keluar
-                                </button>
-                            </form>
+                        <div class="hidden sm:flex flex-col text-right">
+                            <span class="text-sm font-bold text-slate-800 leading-tight">{{ auth()->user()->name }}</span>
+                            <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Wisatawan' }}</span>
                         </div>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 transition" title="Logout">
+                                <svg class="w-4 h-4 mr-1 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span>Keluar</span>
+                            </button>
+                        </form>
                     @endguest
+
+                    <!-- Mobile Menu Button -->
+                    <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" aria-label="Toggle Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
                 </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <div id="mobileMenu" class="hidden md:hidden border-t border-slate-100 py-3 space-y-1">
+                <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('home') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
+                    Beranda
+                </a>
+                <a href="{{ route('destinations.index') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('destinations.*') && !request()->routeIs('admin.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
+                    Katalog Destinasi
+                </a>
+                @auth
+                    <a href="{{ route('itineraries.index') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('itineraries.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
+                        Rencana Perjalanan
+                    </a>
+                    <a href="{{ route('favorites.index') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('favorites.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
+                        Favorit
+                    </a>
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.destinations.index') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.*') ? 'text-indigo-700 bg-indigo-50' : 'text-indigo-600 hover:bg-indigo-50' }}">
+                            Admin Panel
+                        </a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        Masuk ke Akun
+                    </a>
+                @endauth
             </div>
         </div>
     </nav>
@@ -95,21 +125,34 @@
     <!-- Flash Alerts -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
         @if(session('success'))
-            <div class="mb-4 flex items-center p-4 text-emerald-800 bg-emerald-50 rounded-2xl border border-emerald-200/80 shadow-xs" role="alert">
-                <svg class="w-5 h-5 mr-3 flex-shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                <div class="text-sm font-medium">{{ session('success') }}</div>
+            <div class="mb-4 flex items-center justify-between p-4 text-emerald-800 bg-emerald-50 rounded-2xl border border-emerald-200/80 shadow-xs" role="alert">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-3 flex-shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <div class="text-sm font-medium">{{ session('success') }}</div>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="mb-4 flex items-center p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs" role="alert">
-                <svg class="w-5 h-5 mr-3 flex-shrink-0 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
-                <div class="text-sm font-medium">{{ session('error') }}</div>
+            <div class="mb-4 flex items-center justify-between p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs" role="alert">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-3 flex-shrink-0 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                    <div class="text-sm font-medium">{{ session('error') }}</div>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
         @endif
 
         @if($errors->any())
-            <div class="mb-4 p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs">
+            <div class="mb-4 p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs relative">
+                <button type="button" onclick="this.parentElement.remove()" class="absolute top-4 right-4 text-rose-500 hover:text-rose-700 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
                 <div class="flex items-center mb-2">
                     <svg class="w-5 h-5 mr-2 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                     <span class="text-sm font-bold">Harap periksa kembali input Anda:</span>

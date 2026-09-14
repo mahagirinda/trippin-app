@@ -20,11 +20,11 @@ class WeatherServiceTest extends TestCase
                     'relative_humidity_2m' => 75,
                     'wind_speed_10m' => 12.3,
                     'weather_code' => 1,
-                ]
+                ],
             ], 200),
         ]);
 
-        $service = new WeatherService();
+        $service = new WeatherService;
         $weather = $service->getCurrentWeather(-8.7185, 115.1686);
 
         $this->assertTrue($weather['available']);
@@ -55,7 +55,7 @@ class WeatherServiceTest extends TestCase
             '*open-meteo.com*' => Http::response('Server Error', 500),
         ]);
 
-        $service = new WeatherService();
+        $service = new WeatherService;
         $weather = $service->getCurrentWeather(0.0, 0.0);
 
         $this->assertFalse($weather['available']);

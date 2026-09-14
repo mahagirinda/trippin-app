@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Destination;
-use App\Models\Itinerary;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,11 +19,11 @@ class DestinationController extends Controller
         }
 
         if ($request->filled('q')) {
-            $searchTerm = '%' . $request->q . '%';
+            $searchTerm = '%'.$request->q.'%';
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'like', $searchTerm)
-                  ->orWhere('location_name', 'like', $searchTerm)
-                  ->orWhere('description', 'like', $searchTerm);
+                    ->orWhere('location_name', 'like', $searchTerm)
+                    ->orWhere('description', 'like', $searchTerm);
             });
         }
 

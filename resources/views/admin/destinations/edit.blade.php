@@ -51,6 +51,18 @@
                     @error('location_name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
+                <!-- Coordinates Preset Helper & Interactive Map Picker -->
+                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>📍</span> Geser Pin atau Klik Peta untuk Menyesuaikan Koordinat:
+                        </p>
+                        <p class="text-[11px] text-slate-400">Koordinat akan terisi otomatis</p>
+                    </div>
+
+                    <div id="pickerMap" class="w-full h-56 rounded-xl border border-slate-200 z-10"></div>
+                </div>
+
                 <!-- Latitude -->
                 <div>
                     <label for="latitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Latitude *</label>
@@ -118,4 +130,42 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script>
+let pickerMap, pickerMarker;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const lat = parseFloat(document.getElementById('latitude').value) || {{ $destination->latitude }};
+    const lng = parseFloat(document.getElementById('longitude').value) || {{ $destination->longitude }};
+
+    if (typeof L !== 'undefined' && document.getElementById('pickerMap')) {
+        pickerMap = L.map('pickerMap').setView([lat, lng], 12);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(pickerMap);
+
+        pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(pickerMap);
+
+        pickerMarker.on('dragend', function(e) {
+            const pos = e.target.getLatLng();
+            updateInputs(pos.lat, pos.lng);
+        });
+
+        pickerMap.on('click', function(e) {
+            pickerMarker.setLatLng(e.latlng);
+            updateInputs(e.latlng.lat, e.latlng.lng);
+        });
+
+        setTimeout(() => pickerMap.invalidateSize(), 300);
+    }
+});
+
+function updateInputs(lat, lng) {
+    document.getElementById('latitude').value = lat.toFixed(7);
+    document.getElementById('longitude').value = lng.toFixed(7);
+}
+</script>
+@endpush
 @endsection

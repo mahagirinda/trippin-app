@@ -53,23 +53,30 @@
                     @error('location_name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
-                <!-- Coordinates Preset Helper -->
-                <div class="sm:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                    <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <span>📍</span> Preset Koordinat Cepat:
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="setCoordinates(-8.7185, 115.1686, 'Badung, Bali')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bali (-8.7185, 115.1686)</button>
-                        <button type="button" onclick="setCoordinates(-7.9425, 112.9530, 'Probolinggo, Jatim')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bromo (-7.9425, 112.9530)</button>
-                        <button type="button" onclick="setCoordinates(-7.6079, 110.2038, 'Magelang, Jateng')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Borobudur (-7.6079, 110.2038)</button>
-                        <button type="button" onclick="setCoordinates(-6.1754, 106.8272, 'Jakarta Pusat, DKI')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Monas Jakarta (-6.1754, 106.8272)</button>
+                <!-- Coordinates Preset Helper & Interactive Map Picker -->
+                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>📍</span> Klik Peta atau Pilih Preset Cepat:
+                        </p>
+                        <p class="text-[11px] text-slate-400">Klik di peta untuk mengisi koordinat otomatis</p>
                     </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="setCoordinates(-8.7185, 115.1686, 'Badung, Bali')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bali</button>
+                        <button type="button" onclick="setCoordinates(-7.9425, 112.9530, 'Probolinggo, Jatim')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bromo</button>
+                        <button type="button" onclick="setCoordinates(-7.6079, 110.2038, 'Magelang, Jateng')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Borobudur</button>
+                        <button type="button" onclick="setCoordinates(-6.1754, 106.8272, 'Jakarta Pusat, DKI')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Jakarta</button>
+                        <button type="button" onclick="setCoordinates(-8.5447, 119.4930, 'Manggarai Barat, NTT')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Labuan Bajo</button>
+                    </div>
+
+                    <div id="pickerMap" class="w-full h-56 rounded-xl border border-slate-200 z-10"></div>
                 </div>
 
                 <!-- Latitude -->
                 <div>
                     <label for="latitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Latitude (-90 s/d 90) *</label>
-                    <input type="number" step="any" id="latitude" name="latitude" value="{{ old('latitude') }}" required
+                    <input type="number" step="any" id="latitude" name="latitude" value="{{ old('latitude', -8.7185) }}" required
                         placeholder="-8.7185"
                         class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
                     @error('latitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
@@ -78,7 +85,7 @@
                 <!-- Longitude -->
                 <div>
                     <label for="longitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Longitude (-180 s/d 180) *</label>
-                    <input type="number" step="any" id="longitude" name="longitude" value="{{ old('longitude') }}" required
+                    <input type="number" step="any" id="longitude" name="longitude" value="{{ old('longitude', 115.1686) }}" required
                         placeholder="115.1686"
                         class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
                     @error('longitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
@@ -133,13 +140,52 @@
     </div>
 </div>
 
+@push('scripts')
 <script>
+let pickerMap, pickerMarker;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const lat = parseFloat(document.getElementById('latitude').value) || -8.7185;
+    const lng = parseFloat(document.getElementById('longitude').value) || 115.1686;
+
+    if (typeof L !== 'undefined' && document.getElementById('pickerMap')) {
+        pickerMap = L.map('pickerMap').setView([lat, lng], 8);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(pickerMap);
+
+        pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(pickerMap);
+
+        pickerMarker.on('dragend', function(e) {
+            const pos = e.target.getLatLng();
+            updateInputs(pos.lat, pos.lng);
+        });
+
+        pickerMap.on('click', function(e) {
+            pickerMarker.setLatLng(e.latlng);
+            updateInputs(e.latlng.lat, e.latlng.lng);
+        });
+
+        setTimeout(() => pickerMap.invalidateSize(), 300);
+    }
+});
+
+function updateInputs(lat, lng) {
+    document.getElementById('latitude').value = lat.toFixed(7);
+    document.getElementById('longitude').value = lng.toFixed(7);
+}
+
 function setCoordinates(lat, lng, loc) {
-    document.getElementById('latitude').value = lat;
-    document.getElementById('longitude').value = lng;
+    updateInputs(lat, lng);
     if (loc && !document.getElementById('location_name').value) {
         document.getElementById('location_name').value = loc;
     }
+    if (pickerMap && pickerMarker) {
+        pickerMap.setView([lat, lng], 11);
+        pickerMarker.setLatLng([lat, lng]);
+    }
 }
 </script>
+@endpush
 @endsection

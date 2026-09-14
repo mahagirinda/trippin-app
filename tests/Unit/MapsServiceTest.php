@@ -12,7 +12,7 @@ class MapsServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->mapsService = new MapsService();
+        $this->mapsService = new MapsService;
     }
 
     public function test_haversine_distance_between_known_coordinates(): void

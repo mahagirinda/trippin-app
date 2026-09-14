@@ -28,10 +28,10 @@ class DestinationController extends Controller
         $query = Destination::with(['creator'])->withCount('reviews');
 
         if ($request->filled('q')) {
-            $searchTerm = '%' . $request->q . '%';
+            $searchTerm = '%'.$request->q.'%';
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'like', $searchTerm)
-                  ->orWhere('location_name', 'like', $searchTerm);
+                    ->orWhere('location_name', 'like', $searchTerm);
             });
         }
 
@@ -53,7 +53,7 @@ class DestinationController extends Controller
         $originalSlug = $slug;
         $counter = 1;
         while (Destination::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter++;
+            $slug = $originalSlug.'-'.$counter++;
         }
         $validated['slug'] = $slug;
         $validated['created_by'] = Auth::id();
@@ -83,7 +83,7 @@ class DestinationController extends Controller
             $originalSlug = $slug;
             $counter = 1;
             while (Destination::where('slug', $slug)->where('id', '!=', $destination->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter++;
+                $slug = $originalSlug.'-'.$counter++;
             }
             $validated['slug'] = $slug;
         }
