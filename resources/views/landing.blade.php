@@ -1,0 +1,318 @@
+@extends('layouts.app')
+
+@section('title', 'Tripin — Rencanakan Petualangan Impianmu di Seluruh Nusantara')
+
+@section('content')
+<div class="relative overflow-hidden">
+    <!-- Hero Section -->
+    <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden bg-gradient-to-b from-emerald-50/60 via-slate-50 to-slate-50">
+        <!-- Decorative blobs -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-emerald-200/40 to-teal-200/30 blur-3xl -z-10 rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Hero Text -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-bold tracking-wide uppercase shadow-2xs">
+                        <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        Smart Travel Planner #1 Indonesia
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+                        Jelajahi Pesona Indonesia, Susun <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600">Itinerary Cerdas</span> Tanpa Ribet
+                    </h1>
+
+                    <p class="text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Temukan surga wisata tersembunyi, estimasi jarak dan waktu tempuh antardestinasi secara otomatis dengan perhitungan geodesi, cek prakiraan cuaca real-time, dan simpan rencana liburan multi-hari Anda.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="{{ route('destinations.index') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/30 transition transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                            <span>Jelajahi Destinasi</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        @guest
+                            <a href="{{ route('register') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition transform hover:-translate-y-0.5 text-center">
+                                Buat Akun Gratis
+                            </a>
+                        @else
+                            <a href="{{ route('itineraries.index') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                                <span>Buka Rencana Saya</span>
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            </a>
+                        @endguest
+                    </div>
+
+                    <!-- Trust indicators -->
+                    <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-slate-500">
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Peta OpenStreetMap
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Prakiraan Cuaca Open-Meteo
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Kalkulasi Geodesi Haversine
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Hero Graphic / Feature Mockup -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative mx-auto max-w-md lg:max-w-none">
+                        <!-- Main Card -->
+                        <div class="bg-white p-6 rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 relative z-10 space-y-5">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-700 font-extrabold text-lg">
+                                        🏝️
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-sm">Liburan Impian Bali</h4>
+                                        <p class="text-xs text-slate-500">3 Hari • 5 Destinasi</p>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">Aktif</span>
+                            </div>
+
+                            <!-- Stop 1 -->
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">Pantai Kuta Bali</p>
+                                        <p class="text-[11px] text-slate-500">Sunset & Surfing</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">☀️ 31°C</span>
+                            </div>
+
+                            <!-- Connector Distance Badge -->
+                            <div class="flex items-center justify-center -my-2">
+                                <div class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-bold text-indigo-700 flex items-center gap-1.5 shadow-2xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                    <span>52.4 km • ~79 menit perjalanan</span>
+                                </div>
+                            </div>
+
+                            <!-- Stop 2 -->
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">Kawasan Wisata Kintamani</p>
+                                        <p class="text-[11px] text-slate-500">Gunung & Danau Batur</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">⛅ 22°C</span>
+                            </div>
+
+                            <div class="pt-2">
+                                <a href="{{ route('destinations.index') }}" class="block w-full py-2.5 rounded-xl bg-slate-900 text-white text-center text-xs font-bold hover:bg-slate-800 transition">
+                                    Mulai Susun Rencana Seperti Ini →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Floating mini badge -->
+                        <div class="absolute -bottom-5 -left-5 bg-white p-3.5 rounded-2xl shadow-lg border border-slate-100 z-20 hidden sm:flex items-center gap-3 animate-bounce duration-1000">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600 font-bold">
+                                ⭐
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Rating Komunitas</p>
+                                <p class="text-[11px] text-slate-500">4.9 / 5.0 dari wisatawan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="border-y border-slate-200/80 bg-white py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="space-y-1">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-emerald-600">{{ $stats['destinations_count'] }}+</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500">Destinasi Terverifikasi</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-teal-600">{{ $stats['users_count'] }}+</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500">Wisatawan Bergabung</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-sky-600">{{ $stats['itineraries_count'] }}+</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500">Rencana Terjadwal</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-amber-500">{{ $stats['reviews_count'] }}+</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500">Ulasan & Rating Bintang</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+                <h2 class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Fitur Unggulan Tripin</h2>
+                <h3 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Dirancang Khusus untuk Pengalaman Liburan Terbaik</h3>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Setiap fitur dirancang tidak hanya untuk memudahkan wisatawan, namun juga mengimplementasikan integrasi sistem terbuka, arsitektur aman, dan kalkulasi jarak akurat.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold">
+                        🔍
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900">Katalog & Pencarian Cepat</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Filter kategori pantai, gunung, budaya, kuliner, dan cari destinasi favorit dengan pencarian instan dan informasi jam buka serta tiket.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl font-bold">
+                        🗺️
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900">Itinerary Builder Multi-Hari</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Atur destinasi per hari, ubah urutan kunjungan dengan mudah, dan simpan catatan khusus di setiap perhentian.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl font-bold">
+                        📍
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900">Peta Leaflet & Haversine</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Visualisasi peta interaktif OpenStreetMap tanpa API key, plus kalkulasi otomatis jarak kilometer dan estimasi menit tempuh antarlokasi.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-bold">
+                        ⛅
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900">Prakiraan Cuaca Real-Time</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Integrasi Open-Meteo API yang ter-cache 30 menit menyajikan info suhu dan kondisi cuaca destinasi sebelum Anda berangkat.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Destinations Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div>
+                    <h2 class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Koleksi Populer</h2>
+                    <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">Destinasi Favorit Wisatawan</h3>
+                </div>
+                <a href="{{ route('destinations.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                    Lihat Semua Destinasi ({{ $stats['destinations_count'] }}) →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach($featuredDestinations as $dest)
+                    <div class="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col">
+                        <!-- Card Image -->
+                        <div class="relative h-52 bg-slate-100 overflow-hidden">
+                            @if($dest->cover_image)
+                                <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            @else
+                                <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-600/20 to-sky-600/30 flex items-center justify-center group-hover:scale-105 transition duration-500">
+                                    <span class="text-5xl">
+                                        @if($dest->category === 'pantai') 🏖️
+                                        @elseif($dest->category === 'gunung') ⛰️
+                                        @elseif($dest->category === 'budaya') 🏛️
+                                        @elseif($dest->category === 'kuliner') 🍲
+                                        @else 🌴
+                                        @endif
+                                    </span>
+                                </div>
+                            @endif
+
+                            <!-- Category Badge -->
+                            <div class="absolute top-4 left-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/90 backdrop-blur-md text-slate-800 shadow-xs uppercase tracking-wider">
+                                    {{ $dest->category }}
+                                </span>
+                            </div>
+
+                            <!-- Rating Badge -->
+                            <div class="absolute top-4 right-4 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                                <span class="text-amber-400">★</span>
+                                <span>{{ $dest->average_rating > 0 ? $dest->average_rating : 'Baru' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center gap-1 text-xs text-slate-500 font-semibold mb-1.5">
+                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span>{{ $dest->location_name }}</span>
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition line-clamp-1">
+                                    <a href="{{ route('destinations.show', $dest) }}">{{ $dest->name }}</a>
+                                </h4>
+                                <p class="text-xs text-slate-600 line-clamp-2 mt-2 leading-relaxed">
+                                    {{ $dest->description }}
+                                </p>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <p class="text-[11px] text-slate-400 font-medium">Estimasi Tiket</p>
+                                    <p class="text-sm font-extrabold text-slate-800">
+                                        {{ $dest->price_estimate ? 'Rp ' . number_format($dest->price_estimate, 0, ',', '.') : 'Gratis / N/A' }}
+                                    </p>
+                                </div>
+                                <a href="{{ route('destinations.show', $dest) }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 transition">
+                                    Lihat Detail →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Banner -->
+    <section class="py-20 bg-slate-900 text-white relative overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 relative z-10">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Siap Merencanakan Liburan Berkesan?</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Bergabunglah dengan Tripin sekarang dan buat rencana liburan dengan panduan peta, rute terukur, dan cuaca terkini tanpa dipungut biaya.
+            </p>
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="{{ route('register') }}" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition transform hover:-translate-y-0.5">
+                    Daftar Akun Sekarang
+                </a>
+                <a href="{{ route('login') }}" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                    Sudah Punya Akun? Masuk
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+@endsection

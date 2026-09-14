@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Tripin — Travel Planner & Panduan Wisata Impian')</title>
+
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet Maps CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Scripts & Styles via Vite -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+    @stack('styles')
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-8">
+                    <a href="{{ route('home') }}" class="flex items-center space-x-3 group">
+                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="h-11 w-auto object-contain transition group-hover:scale-105 duration-200">
+                    </a>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('home') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                            Beranda
+                        </a>
+                        <a href="{{ route('destinations.index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('destinations.*') && !request()->routeIs('admin.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                            Katalog Destinasi
+                        </a>
+                        @auth
+                            <a href="{{ route('itineraries.index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('itineraries.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Rencana Perjalanan
+                            </a>
+                            <a href="{{ route('favorites.index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('favorites.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Favorit
+                            </a>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.destinations.index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.*') ? 'text-indigo-700 bg-indigo-50' : 'text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50' }}">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        Admin Panel
+                                    </span>
+                                </a>
+                            @endif
+                        @endauth
+                    </div>
+                </div>
+
+                <!-- Right Side User Actions -->
+                <div class="flex items-center space-x-3">
+                    @guest
+                        <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
+                            Daftar Sekarang
+                        </a>
+                    @else
+                        <div class="flex items-center gap-3">
+                            <div class="hidden sm:flex flex-col text-right">
+                                <span class="text-sm font-bold text-slate-800 leading-tight">{{ auth()->user()->name }}</span>
+                                <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Wisatawan' }}</span>
+                            </div>
+                            <form action="{{ route('logout') }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 transition" title="Logout">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
+                    @endguest
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Alerts -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
+        @if(session('success'))
+            <div class="mb-4 flex items-center p-4 text-emerald-800 bg-emerald-50 rounded-2xl border border-emerald-200/80 shadow-xs" role="alert">
+                <svg class="w-5 h-5 mr-3 flex-shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                <div class="text-sm font-medium">{{ session('success') }}</div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="mb-4 flex items-center p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs" role="alert">
+                <svg class="w-5 h-5 mr-3 flex-shrink-0 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                <div class="text-sm font-medium">{{ session('error') }}</div>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-4 p-4 text-rose-800 bg-rose-50 rounded-2xl border border-rose-200/80 shadow-xs">
+                <div class="flex items-center mb-2">
+                    <svg class="w-5 h-5 mr-2 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <span class="text-sm font-bold">Harap periksa kembali input Anda:</span>
+                </div>
+                <ul class="list-disc list-inside text-sm space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+
+    <!-- Main Content Slot -->
+    <main class="flex-grow">
+        @yield('content')
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand Info -->
+                <div class="md:col-span-2 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="h-10 w-auto object-contain">
+                    </div>
+                    <p class="text-sm text-slate-600 max-w-md leading-relaxed">
+                        Aplikasi web travel planner pintar untuk menjelajahi keindahan Indonesia, menyusun itinerary multi-hari yang terukur dengan kalkulasi jarak koordinat, ulasan wisatawan, dan pantauan cuaca real-time.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-600 border border-slate-200">
+                        <span>🎓 Proyek Kelompok D4 Rekayasa Perangkat Lunak</span>
+                    </div>
+                </div>
+
+                <!-- Navigasi -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">Eksplorasi</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-600">
+                        <li><a href="{{ route('home') }}" class="hover:text-emerald-600 transition">Beranda</a></li>
+                        <li><a href="{{ route('destinations.index') }}" class="hover:text-emerald-600 transition">Katalog Wisata</a></li>
+                        <li><a href="{{ route('itineraries.index') }}" class="hover:text-emerald-600 transition">Itinerary Builder</a></li>
+                        <li><a href="{{ route('favorites.index') }}" class="hover:text-emerald-600 transition">Destinasi Favorit</a></li>
+                    </ul>
+                </div>
+
+                <!-- Akademik & Integrasi -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">Integrasi Terbuka</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-600">
+                        <li class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            OpenStreetMap & Leaflet.js
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                            Open-Meteo Weather Forecast API
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            Formula Haversine Geodesi
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
+                <p>&copy; {{ date('Y') }} Tripin Travel Planner. Seluruh hak cipta dilindungi.</p>
+                <p class="mt-2 sm:mt-0">Dibuat dengan Laravel 13, Blade, dan Tailwind CSS.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    @stack('scripts')
+</body>
+</html>

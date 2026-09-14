@@ -1,0 +1,454 @@
+@extends('layouts.app')
+
+@section('title', $destination->name . ' — Tripin Travel Planner')
+
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center text-xs font-semibold text-slate-500 gap-2">
+        <a href="{{ route('home') }}" class="hover:text-emerald-600 transition">Beranda</a>
+        <span>/</span>
+        <a href="{{ route('destinations.index') }}" class="hover:text-emerald-600 transition">Katalog Wisata</a>
+        <span>/</span>
+        <span class="text-slate-800 truncate">{{ $destination->name }}</span>
+    </nav>
+
+    <!-- Top Destination Header & Hero Info -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            <!-- Image / Media -->
+            <div class="lg:col-span-6 relative min-h-[300px] lg:min-h-[420px] bg-slate-100">
+                @if($destination->cover_image)
+                    <img src="{{ asset('storage/' . $destination->cover_image) }}" alt="{{ $destination->name }}" class="w-full h-full object-cover">
+                @else
+                    <div class="w-full h-full bg-gradient-to-br from-emerald-600/30 via-teal-700/20 to-slate-900/40 flex items-center justify-center">
+                        <span class="text-7xl">
+                            @if($destination->category === 'pantai') 🏖️
+                            @elseif($destination->category === 'gunung') ⛰️
+                            @elseif($destination->category === 'budaya') 🏛️
+                            @elseif($destination->category === 'kuliner') 🍲
+                            @else 🌴
+                            @endif
+                        </span>
+                    </div>
+                @endif
+
+                <div class="absolute top-4 left-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/95 backdrop-blur-md text-slate-800 shadow-xs uppercase tracking-wider">
+                        {{ $destination->category }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Details & Actions -->
+            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>{{ $destination->location_name }}</span>
+                        </div>
+
+                        <!-- Favorite Action Button -->
+                        @auth
+                            <button type="button" onclick="toggleFavorite(this, '{{ $destination->slug }}')"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 text-xs font-bold text-slate-700 hover:border-rose-300 hover:text-rose-600 bg-white transition shadow-2xs">
+                                <svg class="w-4 h-4 {{ $isFavorited ? 'fill-rose-500 text-rose-500' : 'text-slate-400' }}" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+                                </svg>
+                                <span>{{ $isFavorited ? 'Tersimpan' : 'Favorit' }}</span>
+                            </button>
+                        @endauth
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                        {{ $destination->name }}
+                    </h1>
+
+                    <!-- Rating Score -->
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1 text-amber-500">
+                            @for($i = 1; $i <= 5; $i++)
+                                <svg class="w-4 h-4 {{ $i <= round($destination->average_rating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200 fill-slate-200' }}" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            @endfor
+                        </div>
+                        <span class="text-sm font-extrabold text-slate-800">{{ $destination->average_rating }}</span>
+                        <span class="text-xs text-slate-400">({{ $destination->reviews->count() }} ulasan)</span>
+                    </div>
+
+                    <!-- Meta Grid -->
+                    <div class="grid grid-cols-2 gap-4 pt-2">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tiket Masuk</p>
+                            <p class="text-sm font-extrabold text-slate-800 mt-0.5">
+                                {{ $destination->price_estimate ? 'Rp ' . number_format($destination->price_estimate, 0, ',', '.') : 'Gratis / N/A' }}
+                            </p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Jam Operasional</p>
+                            <p class="text-sm font-extrabold text-slate-800 mt-0.5">
+                                {{ $destination->opening_hours ?? 'Setiap Hari' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-2">
+                        {{ $destination->description }}
+                    </p>
+                </div>
+
+                <!-- Add to Itinerary Button / Trigger -->
+                @auth
+                    <div class="pt-4 border-t border-slate-100">
+                        <button type="button" onclick="document.getElementById('itineraryModal').classList.remove('hidden')"
+                            class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            <span>Tambah ke Rencana Perjalanan</span>
+                        </button>
+                    </div>
+                @else
+                    <div class="pt-4 border-t border-slate-100">
+                        <a href="{{ route('login') }}" class="block text-center w-full py-3 px-4 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                            Masuk untuk Menyimpan ke Itinerary Anda →
+                        </a>
+                    </div>
+                @endauth
+            </div>
+        </div>
+    </div>
+
+    <!-- Map & Weather Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Interactive Leaflet Map (Col 8) -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Lokasi & Navigasi Peta</h2>
+                    <p class="text-xs text-slate-500">Koordinat: {{ $destination->latitude }}, {{ $destination->longitude }}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    OpenStreetMap
+                </span>
+            </div>
+
+            <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200">
+                <div id="map" class="w-full h-full z-10"></div>
+                <div id="map-fallback" class="hidden absolute inset-0 bg-slate-100 flex items-center justify-center text-center p-6 z-20">
+                    <div class="space-y-2">
+                        <span class="text-3xl">🗺️</span>
+                        <p class="text-sm font-bold text-slate-700">Peta sementara tidak tersedia</p>
+                        <p class="text-xs text-slate-500">Periksa koneksi internet Anda atau coba beberapa saat lagi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 text-right">
+                Peta ditenagai oleh Leaflet.js &amp; &copy; Kontributor OpenStreetMap
+            </div>
+        </div>
+
+        <!-- Weather Widget (Col 4) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Prakiraan Cuaca</h2>
+                    <p class="text-xs text-slate-500">Kondisi saat ini di lokasi</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                    Open-Meteo
+                </span>
+            </div>
+
+            @if($weather['available'])
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 via-teal-50 to-emerald-50 border border-sky-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-4xl">{{ $weather['icon'] }}</span>
+                            <h3 class="text-2xl font-extrabold text-slate-900 mt-2">{{ $weather['temperature'] }}°C</h3>
+                            <p class="text-xs font-bold text-slate-600">{{ $weather['description'] }}</p>
+                        </div>
+                        <div class="text-right space-y-1.5 text-xs text-slate-600">
+                            @if($weather['humidity'] !== null)
+                                <p><span class="text-slate-400">Kelembapan:</span> <strong class="text-slate-800">{{ $weather['humidity'] }}%</strong></p>
+                            @endif
+                            @if($weather['wind_speed'] !== null)
+                                <p><span class="text-slate-400">Angin:</span> <strong class="text-slate-800">{{ $weather['wind_speed'] }} km/h</strong></p>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-sky-100/80 text-[10px] text-slate-400 flex items-center justify-between">
+                        <span>Status: Real-time update</span>
+                        <span>Di-cache 30 menit</span>
+                    </div>
+                </div>
+            @else
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center space-y-2">
+                    <span class="text-3xl">☁️</span>
+                    <p class="text-xs font-bold text-slate-700">Cuaca tidak tersedia</p>
+                    <p class="text-[11px] text-slate-500">Layanan cuaca sementara tidak dapat dihubungi.</p>
+                </div>
+            @endif
+
+            <!-- Quick Travel Tip Card -->
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 space-y-1">
+                <p class="font-bold flex items-center gap-1.5 text-amber-800">
+                    <span>💡</span> Tips Berwisata
+                </p>
+                <p class="text-[11px] leading-relaxed text-amber-900/80">
+                    Pastikan memeriksa ramalan cuaca dan waktu operasional sebelum berangkat. Kenakan pakaian yang nyaman sesuai destinasi.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews & Ratings Section -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Ulasan &amp; Pengalaman Wisatawan</h2>
+                <p class="text-xs text-slate-500">Transparansi penilaian langsung dari komunitas Tripin</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">{{ $destination->average_rating }}</span>
+                <div>
+                    <div class="flex text-amber-400 text-sm">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span>★</span>
+                        @endfor
+                    </div>
+                    <p class="text-[11px] text-slate-400">Berdasarkan {{ $destination->reviews->count() }} ulasan</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Write / Update Review Form -->
+        @auth
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-4">
+                <h3 class="text-sm font-bold text-slate-800">
+                    {{ $userReview ? 'Perbarui Ulasan Anda' : 'Tulis Ulasan untuk Destinasi Ini' }}
+                </h3>
+
+                <form action="{{ route('reviews.store', $destination) }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Pilih Rating Bintang</label>
+                        <div class="flex items-center gap-3">
+                            @for($i = 1; $i <= 5; $i++)
+                                <label class="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-amber-400 transition">
+                                    <input type="radio" name="rating" value="{{ $i }}" {{ (old('rating', $userReview->rating ?? 5) == $i) ? 'checked' : '' }} class="text-amber-500 focus:ring-amber-400">
+                                    <span class="text-xs font-bold text-slate-700">{{ $i }} ★</span>
+                                </label>
+                            @endfor
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="comment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Komentar / Saran Wisata (Maks. 1000 karakter)</label>
+                        <textarea id="comment" name="comment" rows="3" maxlength="1000"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden bg-white"
+                            placeholder="Bagikan tips menarik, waktu terbaik berkunjung, atau pengalaman Anda di sini...">{{ old('comment', $userReview->comment ?? '') }}</textarea>
+                    </div>
+
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                        {{ $userReview ? 'Simpan Perubahan Ulasan' : 'Kirim Ulasan Saya' }}
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center space-y-2">
+                <p class="text-xs font-bold text-slate-700">Ingin memberikan ulasan & rating?</p>
+                <p class="text-xs text-slate-500">Silakan masuk ke akun Tripin Anda terlebih dahulu.</p>
+                <div class="pt-2">
+                    <a href="{{ route('login') }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                        Masuk untuk Mengulas
+                    </a>
+                </div>
+            </div>
+        @endauth
+
+        <!-- Reviews List -->
+        <div class="space-y-4 pt-2">
+            @forelse($destination->reviews as $rev)
+                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-2xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                                {{ strtoupper(substr($rev->user->name, 0, 1)) }}
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">{{ $rev->user->name }}</h4>
+                                <p class="text-[10px] text-slate-400">{{ $rev->created_at->diffForHumans() }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1 text-amber-400 text-xs">
+                            @for($i = 1; $i <= $rev->rating; $i++)
+                                <span>★</span>
+                            @endfor
+                            <span class="text-slate-600 text-xs font-bold ml-1">{{ $rev->rating }}.0</span>
+                        </div>
+                    </div>
+
+                    @if($rev->comment)
+                        <p class="text-xs text-slate-600 leading-relaxed pl-11">
+                            {{ $rev->comment }}
+                        </p>
+                    @endif
+                </div>
+            @empty
+                <p class="text-xs text-slate-400 text-center py-6">Belum ada ulasan untuk destinasi ini. Jadilah yang pertama memberikan ulasan!</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tambah ke Itinerary -->
+@auth
+<div id="itineraryModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Tambah ke Rencana Perjalanan</h3>
+            <button type="button" onclick="document.getElementById('itineraryModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        @if($userItineraries->count() > 0)
+            <form id="addToItineraryForm" onsubmit="submitAddToItinerary(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Itinerary</label>
+                    <select id="selectItinerary" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        @foreach($userItineraries as $itn)
+                            <option value="{{ $itn->id }}">{{ $itn->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari ke- (Day Number)</label>
+                    <input type="number" id="inputDay" value="1" min="1" max="30" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
+                    <textarea id="inputNotes" rows="2" placeholder="Contoh: Beli tiket sebelum jam 10..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="document.getElementById('itineraryModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                        Tambahkan Sekarang
+                    </button>
+                </div>
+            </form>
+        @else
+            <div class="text-center py-4 space-y-3">
+                <p class="text-xs text-slate-500">Anda belum memiliki rencana perjalanan aktif.</p>
+                <a href="{{ route('itineraries.index') }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                    + Buat Rencana Perjalanan Baru
+                </a>
+            </div>
+        @endif
+    </div>
+</div>
+@endauth
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const lat = {{ $destination->latitude }};
+    const lng = {{ $destination->longitude }};
+    const mapContainer = document.getElementById('map');
+    const mapFallback = document.getElementById('map-fallback');
+
+    try {
+        if (typeof L !== 'undefined') {
+            const map = L.map('map').setView([lat, lng], 13);
+
+            const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            });
+
+            tileLayer.on('tileerror', function() {
+                // Show graceful fallback message if tiles fail
+                console.warn('Map tile failed to load, keeping fallback ready.');
+            });
+
+            tileLayer.addTo(map);
+
+            const marker = L.marker([lat, lng]).addTo(map);
+            marker.bindPopup(`<strong>{{ addslashes($destination->name) }}</strong><br>{{ addslashes($destination->location_name) }}`).openPopup();
+        } else {
+            mapContainer.classList.add('hidden');
+            mapFallback.classList.remove('hidden');
+        }
+    } catch (e) {
+        console.error('Error initializing Leaflet map:', e);
+        mapContainer.classList.add('hidden');
+        mapFallback.classList.remove('hidden');
+    }
+});
+
+function toggleFavorite(button, slug) {
+    fetch(`/destinations/${slug}/favorite`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        const svg = button.querySelector('svg');
+        const span = button.querySelector('span');
+        if (data.favorited) {
+            svg.classList.add('fill-rose-500', 'text-rose-500');
+            svg.classList.remove('text-slate-400');
+            if (span) span.textContent = 'Tersimpan';
+        } else {
+            svg.classList.remove('fill-rose-500', 'text-rose-500');
+            svg.classList.add('text-slate-400');
+            if (span) span.textContent = 'Favorit';
+        }
+    })
+    .catch(err => console.error(err));
+}
+
+function submitAddToItinerary(event) {
+    event.preventDefault();
+    const itineraryId = document.getElementById('selectItinerary').value;
+    const day = document.getElementById('inputDay').value;
+    const notes = document.getElementById('inputNotes').value;
+
+    fetch(`/itineraries/${itineraryId}/items`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            destination_id: {{ $destination->id }},
+            day_number: parseInt(day),
+            notes: notes
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('itineraryModal').classList.add('hidden');
+        alert('Destinasi berhasil ditambahkan ke rencana perjalanan!');
+    })
+    .catch(err => {
+        alert('Terjadi kesalahan saat menambahkan destinasi.');
+        console.error(err);
+    });
+}
+</script>
+@endpush
+@endsection

@@ -1,0 +1,239 @@
+@extends('layouts.app')
+
+@section('title', 'Builder: ' . $itinerary->title . ' — Tripin')
+
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center text-xs font-semibold text-slate-500 gap-2">
+        <a href="{{ route('itineraries.index') }}" class="hover:text-emerald-600 transition">Rencana Perjalanan</a>
+        <span>/</span>
+        <span class="text-slate-800 truncate">{{ $itinerary->title }}</span>
+    </nav>
+
+    <!-- Builder Header -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                    Itinerary Builder
+                </span>
+                @if($itinerary->start_date)
+                    <span class="text-xs font-semibold text-slate-400">
+                        {{ $itinerary->start_date->format('d M Y') }}
+                        @if($itinerary->end_date)
+                            - {{ $itinerary->end_date->format('d M Y') }}
+                        @endif
+                    </span>
+                @endif
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $itinerary->title }}</h1>
+            <p class="text-xs text-slate-500">
+                Total {{ $itinerary->items->count() }} destinasi tersusun dalam rencana ini
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="openAddDestinationModal()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Destinasi</span>
+            </button>
+
+            <form action="{{ route('itineraries.destroy', $itinerary) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus itinerary ini?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="p-3 rounded-2xl text-rose-600 bg-rose-50 hover:bg-rose-100 transition" title="Hapus Itinerary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Days Container -->
+    @if(count($dayRoutes) > 0)
+        <div class="space-y-8">
+            @foreach($dayRoutes as $day => $data)
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
+                    <!-- Day Header with Stats -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
+                                {{ $day }}
+                            </span>
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-lg">Hari ke-{{ $day }}</h3>
+                                <p class="text-xs text-slate-400">{{ count($data['items']) }} Perhentian Destinasi</p>
+                            </div>
+                        </div>
+
+                        <!-- Distance & Travel Time Stats -->
+                        @if($data['total_distance'] > 0)
+                            <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
+                                <div class="text-right">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Jarak Antar Rute</p>
+                                    <p class="text-xs font-extrabold text-indigo-700">{{ $data['total_distance'] }} km</p>
+                                </div>
+                                <div class="w-px h-6 bg-slate-200"></div>
+                                <div class="text-right">
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estimasi Waktu Tempuh</p>
+                                    <p class="text-xs font-extrabold text-emerald-700">~{{ $data['total_travel_minutes'] }} menit</p>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- Items Sequence -->
+                    <div class="space-y-4">
+                        @foreach($data['items'] as $index => $item)
+                            <!-- Destination Card -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:border-emerald-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-start gap-4">
+                                    <span class="w-7 h-7 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                                        {{ $item->order_in_day }}
+                                    </span>
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">
+                                                <a href="{{ route('destinations.show', $item->destination) }}" class="hover:text-emerald-600 transition" target="_blank">
+                                                    {{ $item->destination->name }}
+                                                </a>
+                                            </h4>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200 uppercase">
+                                                {{ $item->destination->category }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-slate-500">{{ $item->destination->location_name }}</p>
+                                        @if($item->notes)
+                                            <p class="text-xs text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg border border-emerald-200/60 inline-block mt-1">
+                                                📝 {{ $item->notes }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Actions: Move Up, Move Down, Delete -->
+                                <div class="flex items-center gap-1.5 self-end sm:self-center">
+                                    <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="direction" value="up">
+                                        <button type="submit" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition" title="Pindah Naik">
+                                            ▲
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="direction" value="down">
+                                        <button type="submit" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition" title="Pindah Turun">
+                                            ▼
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('itineraries.items.remove', [$itinerary, $item]) }}" method="POST" onsubmit="return confirm('Hapus destinasi ini dari itinerary?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition" title="Hapus dari Rencana">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Sequential Distance Badge Between Items -->
+                            @if(isset($data['routes'][$item->id]) && $data['routes'][$item->id])
+                                @php $route = $data['routes'][$item->id]; @endphp
+                                <div class="flex items-center justify-center my-2">
+                                    <div class="px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-bold text-indigo-700 flex items-center gap-1.5 shadow-2xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                                        <span>Haversine: {{ $route['distance_km'] }} km • Estimasi: ~{{ $route['travel_minutes'] }} menit</span>
+                                    </div>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+
+                    <!-- Quick Add to this day button -->
+                    <div class="pt-2 text-right">
+                        <button type="button" onclick="openAddDestinationModal({{ $day }})"
+                            class="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                            + Tambah destinasi ke Hari {{ $day }}
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="bg-white rounded-3xl p-12 text-center border border-slate-200/80 space-y-4 max-w-md mx-auto">
+            <div class="text-4xl">🗺️</div>
+            <h3 class="text-lg font-bold text-slate-800">Itinerary Masih Kosong</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Belum ada destinasi yang ditambahkan ke dalam rencana perjalanan ini.
+            </p>
+            <button type="button" onclick="openAddDestinationModal(1)"
+                class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                + Tambah Destinasi Pertama
+            </button>
+        </div>
+    @endif
+</div>
+
+<!-- Modal Tambah Destinasi -->
+<div id="addDestinationModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Tambah Destinasi ke Itinerary</h3>
+            <button type="button" onclick="closeAddDestinationModal()" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form action="{{ route('itineraries.items.add', $itinerary) }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+                <label for="destination_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Destinasi Wisata</label>
+                <select name="destination_id" id="destination_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                    <option value="">-- Pilih Destinasi --</option>
+                    @foreach($allDestinations as $d)
+                        <option value="{{ $d->id }}">{{ $d->name }} ({{ $d->location_name }})</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="modalDayNumber" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari ke- (Day Number)</label>
+                <input type="number" name="day_number" id="modalDayNumber" value="1" min="1" max="30" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label for="modalNotes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
+                <textarea name="notes" id="modalNotes" rows="2" placeholder="Contoh: Bawa kacamata hitam, berkumpul di lobi..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+                <button type="button" onclick="closeAddDestinationModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                    Tambahkan ke Rencana
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openAddDestinationModal(day = 1) {
+    document.getElementById('modalDayNumber').value = day;
+    document.getElementById('addDestinationModal').classList.remove('hidden');
+}
+
+function closeAddDestinationModal() {
+    document.getElementById('addDestinationModal').classList.add('hidden');
+}
+</script>
+@endsection

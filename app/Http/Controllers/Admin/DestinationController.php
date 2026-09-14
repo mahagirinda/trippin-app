@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDestinationRequest;
+use App\Http\Requests\UpdateDestinationRequest;
+use App\Models\Destination;
+use App\Models\Review;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class DestinationController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $stats = [
+            'total_destinations' => Destination::count(),
+            'total_users' => User::count(),
+            'total_reviews' => Review::count(),
+        ];
+
+        $query = Destination::with(['creator'])->withCount('reviews');
+
+        if ($request->filled('q')) {
+            $searchTerm = '%' . $request->q . '%';
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', $searchTerm)
+                  ->orWhere('location_name', 'like', $searchTerm);
+            });
+        }
+
+        $destinations = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.destinations.index', compact('stats', 'destinations'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.destinations.create');
+    }
+
+    public function store(StoreDestinationRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $slug = Str::slug($validated['name']);
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Destination::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter++;
+        }
+        $validated['slug'] = $slug;
+        $validated['created_by'] = Auth::id();
+
+        if ($request->hasFile('cover_image')) {
+            $path = $request->file('cover_image')->store('destinations', 'public');
+            $validated['cover_image'] = $path;
+        }
+
+        Destination::create($validated);
+
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destinasi wisata berhasil ditambahkan!');
+    }
+
+    public function edit(Destination $destination): View
+    {
+        return view('admin.destinations.edit', compact('destination'));
+    }
+
+    public function update(UpdateDestinationRequest $request, Destination $destination): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        if ($destination->name !== $validated['name']) {
+            $slug = Str::slug($validated['name']);
+            $originalSlug = $slug;
+            $counter = 1;
+            while (Destination::where('slug', $slug)->where('id', '!=', $destination->id)->exists()) {
+                $slug = $originalSlug . '-' . $counter++;
+            }
+            $validated['slug'] = $slug;
+        }
+
+        if ($request->hasFile('cover_image')) {
+            if ($destination->cover_image && Storage::disk('public')->exists($destination->cover_image)) {
+                Storage::disk('public')->delete($destination->cover_image);
+            }
+            $path = $request->file('cover_image')->store('destinations', 'public');
+            $validated['cover_image'] = $path;
+        }
+
+        $destination->update($validated);
+
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destinasi wisata berhasil diperbarui!');
+    }
+
+    public function destroy(Destination $destination): RedirectResponse
+    {
+        if ($destination->cover_image && Storage::disk('public')->exists($destination->cover_image)) {
+            Storage::disk('public')->delete($destination->cover_image);
+        }
+
+        $destination->delete();
+
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destinasi wisata berhasil dihapus!');
+    }
+}

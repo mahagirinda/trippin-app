@@ -1,0 +1,145 @@
+@extends('layouts.app')
+
+@section('title', 'Tambah Destinasi Baru — Admin Tripin')
+
+@section('content')
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center text-xs font-semibold text-slate-500 gap-2">
+        <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 transition">Admin Destinasi</a>
+        <span>/</span>
+        <span class="text-slate-800">Tambah Destinasi Baru</span>
+    </nav>
+
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-10 space-y-8">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Formulir Tambah Destinasi</h1>
+            <p class="text-xs text-slate-500">Lengkapi data destinasi wisata sesuai parameter validasi sistem</p>
+        </div>
+
+        <form action="{{ route('admin.destinations.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Name -->
+                <div class="sm:col-span-2">
+                    <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Destinasi *</label>
+                    <input type="text" id="name" name="name" value="{{ old('name') }}" required
+                        placeholder="Contoh: Pantai Pink Pulau Komodo"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Category -->
+                <div>
+                    <label for="category" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori *</label>
+                    <select id="category" name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        <option value="">-- Pilih Kategori --</option>
+                        <option value="pantai" {{ old('category') == 'pantai' ? 'selected' : '' }}>Pantai</option>
+                        <option value="gunung" {{ old('category') == 'gunung' ? 'selected' : '' }}>Gunung</option>
+                        <option value="budaya" {{ old('category') == 'budaya' ? 'selected' : '' }}>Budaya & Sejarah</option>
+                        <option value="kuliner" {{ old('category') == 'kuliner' ? 'selected' : '' }}>Kuliner</option>
+                        <option value="lainnya" {{ old('category') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                    </select>
+                    @error('category') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Location Name -->
+                <div>
+                    <label for="location_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kota / Lokasi Wilayah *</label>
+                    <input type="text" id="location_name" name="location_name" value="{{ old('location_name') }}" required
+                        placeholder="Contoh: Manggarai Barat, NTT"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('location_name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Coordinates Preset Helper -->
+                <div class="sm:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <span>📍</span> Preset Koordinat Cepat:
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="setCoordinates(-8.7185, 115.1686, 'Badung, Bali')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bali (-8.7185, 115.1686)</button>
+                        <button type="button" onclick="setCoordinates(-7.9425, 112.9530, 'Probolinggo, Jatim')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Bromo (-7.9425, 112.9530)</button>
+                        <button type="button" onclick="setCoordinates(-7.6079, 110.2038, 'Magelang, Jateng')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Borobudur (-7.6079, 110.2038)</button>
+                        <button type="button" onclick="setCoordinates(-6.1754, 106.8272, 'Jakarta Pusat, DKI')" class="px-2.5 py-1 rounded-lg text-xs bg-white border border-slate-200 hover:bg-emerald-50 text-slate-700 font-medium">Monas Jakarta (-6.1754, 106.8272)</button>
+                    </div>
+                </div>
+
+                <!-- Latitude -->
+                <div>
+                    <label for="latitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Latitude (-90 s/d 90) *</label>
+                    <input type="number" step="any" id="latitude" name="latitude" value="{{ old('latitude') }}" required
+                        placeholder="-8.7185"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('latitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Longitude -->
+                <div>
+                    <label for="longitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Longitude (-180 s/d 180) *</label>
+                    <input type="number" step="any" id="longitude" name="longitude" value="{{ old('longitude') }}" required
+                        placeholder="115.1686"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('longitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Price Estimate -->
+                <div>
+                    <label for="price_estimate" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estimasi Tiket (Rupiah)</label>
+                    <input type="number" id="price_estimate" name="price_estimate" value="{{ old('price_estimate') }}" min="0"
+                        placeholder="Contoh: 25000"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('price_estimate') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Opening Hours -->
+                <div>
+                    <label for="opening_hours" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Jam Buka / Operasional</label>
+                    <input type="text" id="opening_hours" name="opening_hours" value="{{ old('opening_hours') }}"
+                        placeholder="Contoh: 08.00 - 17.00 WIB"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('opening_hours') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Cover Image Upload -->
+                <div class="sm:col-span-2">
+                    <label for="cover_image" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Foto Cover (JPG, PNG, Maks. 2MB)</label>
+                    <input type="file" id="cover_image" name="cover_image" accept="image/jpeg,image/png,image/jpg"
+                        class="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    @error('cover_image') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+
+                <!-- Description -->
+                <div class="sm:col-span-2">
+                    <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Lengkap *</label>
+                    <textarea id="description" name="description" rows="4" required
+                        placeholder="Tuliskan ulasan informatif mengenai daya tarik, aksesibilitas, dan keunikan destinasi ini..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">{{ old('description') }}</textarea>
+                    @error('description') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ route('admin.destinations.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                    Simpan Destinasi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function setCoordinates(lat, lng, loc) {
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value = lng;
+    if (loc && !document.getElementById('location_name').value) {
+        document.getElementById('location_name').value = loc;
+    }
+}
+</script>
+@endsection
