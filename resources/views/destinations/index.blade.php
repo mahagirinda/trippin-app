@@ -6,12 +6,14 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header & Search Bar -->
     <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
-        <div class="relative z-10 max-w-3xl space-y-4">
-            <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
-                Eksplorasi Wisata Nusantara
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Katalog Destinasi Pilihan</h1>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        <div class="relative z-10 max-w-3xl">
+            <div class="mb-4">
+                <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
+                    Eksplorasi Wisata Nusantara
+                </span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Katalog Destinasi Pilihan</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
                 Jelajahi pantai eksotis, puncak gunung menawan, situs warisan budaya, dan petualangan kuliner di seluruh pelosok Indonesia.
             </p>
 

@@ -5,7 +5,7 @@
 @section('content')
 <div class="relative overflow-hidden">
     <!-- Hero Section -->
-    <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden bg-gradient-to-b from-emerald-50/60 via-slate-50 to-slate-50">
+    <section class="relative pt-5 pb-16 lg:pt-8 lg:pb-24 overflow-hidden bg-gradient-to-b from-emerald-50/60 via-slate-50 to-slate-50">
         <!-- Decorative blobs -->
         <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-emerald-200/40 to-teal-200/30 blur-3xl -z-10 rounded-full pointer-events-none"></div>
 
