@@ -1,80 +1,171 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk ke Tripin — Travel Planner')
+@section('title', 'Masuk ke Tripin — Travel Planner & Panduan Wisata')
 
 @section('content')
-<div class="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100">
-        <div class="text-center space-y-2">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl font-bold mb-2">
-                🔑
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Selamat Datang Kembali</h2>
-            <p class="text-xs text-slate-500">Masuk untuk melanjutkan perencanaan liburan Anda</p>
-        </div>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+    <!-- Desktop: 1 unified card with 2 sides (Left: Info, Right: Form) -->
+    <!-- Mobile: 2 separated cards stacked vertically (Top: Form, Bottom: Info) -->
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-0 lg:bg-white lg:rounded-3xl lg:shadow-2xl lg:shadow-slate-300/50 lg:border lg:border-slate-200/80 lg:overflow-hidden items-stretch">
 
-        <form class="mt-8 space-y-5" action="{{ route('login') }}" method="POST">
-            @csrf
+        <!-- Info Side (Desktop: Kiri / Mobile: Bawah) -->
+        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
+            <!-- Background Decorative Glows -->
+            <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div>
-                <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email</label>
-                <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}"
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="nama@email.com">
-                @error('email')
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
+            <div class="relative z-10 space-y-7">
+                <!-- Brand Badge -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                    <span>✨</span> Travel Planner Terpadu Indonesia
+                </div>
 
-            <div>
-                <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="••••••••">
-                @error('password')
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
+                <!-- Headline & Intro -->
+                <div class="space-y-3">
+                    <h1 class="text-3xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-tight">
+                        Rencanakan Liburan Impianmu <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Tanpa Batas</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Jelajahi ribuan pesona wisata nusantara, susun rute perjalanan multi-hari yang efisien, dan pantau prakiraan cuaca secara langsung dalam satu aplikasi.
+                    </p>
+                </div>
 
-            <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                    <input id="remember" name="remember" type="checkbox"
-                        class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 rounded-sm">
-                    <label for="remember" class="ml-2 block text-xs font-medium text-slate-600">Ingat Saya</label>
+                <!-- Feature Pillars -->
+                <div class="space-y-3.5 pt-2">
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl flex-shrink-0 border border-emerald-400/30">
+                            🗺️
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Eksplorasi Katalog & Peta Interaktif</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Temukan destinasi wisata populer hingga hidden gems langsung dari peta OpenStreetMap tanpa perlu input manual.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-xl flex-shrink-0 border border-teal-400/30">
+                            ⏱️
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Itinerary Cerdas dengan Estimasi Jarak</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Urutkan perhentian harianmu dengan kalkulasi jarak Haversine dan perkiraan waktu tempuh antar destinasi.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl flex-shrink-0 border border-amber-400/30">
+                            🌦️
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Prakiraan Cuaca Real-Time</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Terhubung dengan Open-Meteo API untuk memastikan setiap petualanganmu bebas dari kendala cuaca buruk.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div>
+            <!-- Bottom Social Proof / Trust Banner -->
+            <div class="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+                <div class="flex items-center gap-3">
+                    <div class="flex -space-x-2">
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs">🏝️</span>
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-teal-500 text-slate-950 font-bold flex items-center justify-center text-xs">⛰️</span>
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-indigo-500 text-white font-bold flex items-center justify-center text-xs">🏛️</span>
+                    </div>
+                    <span class="font-medium text-slate-200">Dipercaya ribuan wisatawan di Indonesia</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-amber-400 font-bold">
+                    <span>★ ★ ★ ★ ★</span>
+                    <span class="text-slate-300 font-semibold ml-1">4.9 / 5.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Side (Desktop: Kanan / Mobile: Atas) -->
+        <div class="order-1 lg:order-2 lg:col-span-5 bg-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 lg:border-none flex flex-col justify-center space-y-6">
+            <!-- Header -->
+            <div class="space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold shadow-xs">
+                    🔑
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">Selamat Datang Kembali</h2>
+                <p class="text-xs text-slate-500">Masuk untuk melanjutkan perencanaan liburan Anda</p>
+            </div>
+
+            <!-- Form -->
+            <form class="space-y-4" action="{{ route('login') }}" method="POST">
+                @csrf
+
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email *</label>
+                    <div class="relative">
+                        <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="nama@email.com">
+                    </div>
+                    @error('email')
+                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi *</label>
+                    <div class="relative">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="••••••••">
+                    </div>
+                    @error('password')
+                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="remember" name="remember" type="checkbox"
+                            class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 rounded-sm">
+                        <span class="text-xs font-medium text-slate-600">Ingat Saya</span>
+                    </label>
+                </div>
+
                 <button type="submit"
-                    class="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
-                    Masuk ke Akun
+                    class="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
+                    Masuk ke Akun Sekarang
                 </button>
-            </div>
-        </form>
+            </form>
 
-        <!-- Quick Demo Accounts Helper -->
-        <div class="mt-6 pt-6 border-t border-slate-100">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Akun Uji Coba Cepat</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="fillCredentials('admin@tripin.test', 'password')"
-                    class="p-2.5 rounded-xl border border-indigo-100 bg-indigo-50/60 hover:bg-indigo-100 text-left transition">
-                    <p class="text-xs font-bold text-indigo-900">Akun Admin</p>
-                    <p class="text-[10px] text-indigo-600">admin@tripin.test</p>
-                </button>
-                <button type="button" onclick="fillCredentials('user@tripin.test', 'password')"
-                    class="p-2.5 rounded-xl border border-emerald-100 bg-emerald-50/60 hover:bg-emerald-100 text-left transition">
-                    <p class="text-xs font-bold text-emerald-900">Akun Wisatawan</p>
-                    <p class="text-[10px] text-emerald-600">user@tripin.test</p>
-                </button>
+            <!-- Quick Demo Credentials Picker -->
+            <div class="pt-5 border-t border-slate-100 space-y-2.5">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">Akun Uji Coba Cepat (Klik untuk Isi)</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="fillCredentials('admin@tripin.test', 'password')"
+                        class="p-3 rounded-2xl border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-100/80 text-left transition group">
+                        <p class="text-xs font-bold text-indigo-900 group-hover:text-indigo-700">Akun Admin</p>
+                        <p class="text-[10px] text-indigo-500 truncate">admin@tripin.test</p>
+                    </button>
+                    <button type="button" onclick="fillCredentials('user@tripin.test', 'password')"
+                        class="p-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 hover:bg-emerald-100/80 text-left transition group">
+                        <p class="text-xs font-bold text-emerald-900 group-hover:text-emerald-700">Akun Wisatawan</p>
+                        <p class="text-[10px] text-emerald-500 truncate">user@tripin.test</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Switch -->
+            <div class="text-center pt-2">
+                <p class="text-xs text-slate-600">
+                    Belum memiliki akun?
+                    <a href="{{ route('register') }}" class="font-bold text-emerald-600 hover:text-emerald-700 underline">Daftar sekarang</a>
+                </p>
             </div>
         </div>
 
-        <div class="text-center pt-2">
-            <p class="text-xs text-slate-600">
-                Belum memiliki akun?
-                <a href="{{ route('register') }}" class="font-bold text-emerald-600 hover:text-emerald-700">Daftar sekarang</a>
-            </p>
-        </div>
     </div>
 </div>
 

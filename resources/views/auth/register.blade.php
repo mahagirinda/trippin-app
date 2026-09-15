@@ -1,72 +1,167 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Akun Tripin — Travel Planner')
+@section('title', 'Daftar Akun Wisatawan — Tripin Travel Planner')
 
 @section('content')
-<div class="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100">
-        <div class="text-center space-y-2">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl font-bold mb-2">
-                ✨
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+    <!-- Desktop: 1 unified card with 2 sides (Left: Info, Right: Form) -->
+    <!-- Mobile: 2 separated cards stacked vertically (Top: Form, Bottom: Info) -->
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-0 lg:bg-white lg:rounded-3xl lg:shadow-2xl lg:shadow-slate-300/50 lg:border lg:border-slate-200/80 lg:overflow-hidden items-stretch">
+
+        <!-- Info Side (Desktop: Kiri / Mobile: Bawah) -->
+        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
+            <!-- Background Decorative Glows -->
+            <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-7">
+                <!-- Brand Badge -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                    <span>🚀</span> Gabung Komunitas Wisatawan Tripin
+                </div>
+
+                <!-- Headline & Intro -->
+                <div class="space-y-3">
+                    <h1 class="text-3xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-tight">
+                        Mulai Petualangan Serumu Bersama <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Tripin</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Daftar gratis dalam hitungan detik untuk membuka akses penuh ke fitur perencanaan liburan terlengkap di Indonesia.
+                    </p>
+                </div>
+
+                <!-- Feature Benefits -->
+                <div class="space-y-3.5 pt-2">
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl flex-shrink-0 border border-emerald-400/30">
+                            🧭
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Susun Itinerary Multi-Hari Cerdas</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Kelola agenda harian, urutan kunjungan wisata, dan estimasi waktu perjalanan antar lokasi secara otomatis.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-xl flex-shrink-0 border border-teal-400/30">
+                            ❤️
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Simpan Destinasi & Wishlist Favorit</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Temukan tempat eksotis dari katalog interaktif dan simpan ke koleksi pribadi Anda dengan satu klik.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/5 backdrop-blur-xs border border-white/10 hover:bg-white/10 transition">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl flex-shrink-0 border border-amber-400/30">
+                            🌦️
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Pantauan Cuaca & Peta Langsung</h2>
+                            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                                Informasi cuaca Open-Meteo real-time serta pencarian lokasi OpenStreetMap langsung di ujung jari Anda.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Buat Akun Wisatawan</h2>
-            <p class="text-xs text-slate-500">Mulai rancang perjalanan multi-hari Anda hari ini</p>
+
+            <!-- Bottom Social Proof / Free Guarantee -->
+            <div class="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+                <div class="flex items-center gap-3">
+                    <div class="flex -space-x-2">
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs">🎒</span>
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-teal-500 text-slate-950 font-bold flex items-center justify-center text-xs">✈️</span>
+                        <span class="inline-block w-8 h-8 rounded-full ring-2 ring-slate-900 bg-indigo-500 text-white font-bold flex items-center justify-center text-xs">🏖️</span>
+                    </div>
+                    <span class="font-medium text-slate-200">100% Gratis Selamanya • Akses Penuh</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-amber-400 font-bold">
+                    <span>★ ★ ★ ★ ★</span>
+                    <span class="text-slate-300 font-semibold ml-1">4.9 / 5.0 Rating Komunitas</span>
+                </div>
+            </div>
         </div>
 
-        <form class="mt-8 space-y-5" action="{{ route('register') }}" method="POST">
-            @csrf
-
-            <div>
-                <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap</label>
-                <input id="name" name="name" type="text" required value="{{ old('name') }}"
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="Contoh: Risa Kurniawan">
-                @error('name')
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                @enderror
+        <!-- Form Side (Desktop: Kanan / Mobile: Atas) -->
+        <div class="order-1 lg:order-2 lg:col-span-5 bg-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 lg:border-none flex flex-col justify-center space-y-6">
+            <!-- Header -->
+            <div class="space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold shadow-xs">
+                    ✨
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">Buat Akun Wisatawan</h2>
+                <p class="text-xs text-slate-500">Mulai rancang liburan impian Anda bersama Tripin</p>
             </div>
 
-            <div>
-                <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email</label>
-                <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}"
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="nama@email.com">
-                @error('email')
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
+            <!-- Form -->
+            <form class="space-y-4" action="{{ route('register') }}" method="POST">
+                @csrf
 
-            <div>
-                <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi (Min. 8 Karakter)</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" required
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="••••••••">
-                @error('password')
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
+                <div>
+                    <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap *</label>
+                    <div class="relative">
+                        <input id="name" name="name" type="text" autocomplete="name" required value="{{ old('name') }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="Contoh: Risa Kurniawan">
+                    </div>
+                    @error('name')
+                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
 
-            <div>
-                <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition"
-                    placeholder="••••••••">
-            </div>
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email *</label>
+                    <div class="relative">
+                        <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="nama@email.com">
+                    </div>
+                    @error('email')
+                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
 
-            <div>
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi (Min. 8 Karakter) *</label>
+                    <div class="relative">
+                        <input id="password" name="password" type="password" autocomplete="new-password" required
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="••••••••">
+                    </div>
+                    @error('password')
+                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi *</label>
+                    <div class="relative">
+                        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            placeholder="••••••••">
+                    </div>
+                </div>
+
                 <button type="submit"
-                    class="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
-                    Daftar Akun Baru
+                    class="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
+                    Daftar Akun Baru Sekarang
                 </button>
-            </div>
-        </form>
+            </form>
 
-        <div class="text-center pt-4 border-t border-slate-100">
-            <p class="text-xs text-slate-600">
-                Sudah memiliki akun?
-                <a href="{{ route('login') }}" class="font-bold text-emerald-600 hover:text-emerald-700">Masuk di sini</a>
-            </p>
+            <!-- Footer Switch -->
+            <div class="text-center pt-3 border-t border-slate-100">
+                <p class="text-xs text-slate-600">
+                    Sudah memiliki akun?
+                    <a href="{{ route('login') }}" class="font-bold text-emerald-600 hover:text-emerald-700 underline">Masuk di sini</a>
+                </p>
+            </div>
         </div>
+
     </div>
 </div>
 @endsection
