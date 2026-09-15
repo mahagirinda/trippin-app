@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Admin Dashboard — Kelola Destinasi Tripin')
+@section('title', 'Admin — Kelola Destinasi Tripin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div class="max-w-7xl mx-auto space-y-8">
     <!-- Top Stats Counters -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -44,9 +44,13 @@
                 <h2 class="text-xl font-extrabold text-slate-900">Manajemen Destinasi Wisata</h2>
                 <p class="text-xs text-slate-500">Tambah, perbarui, dan pantau seluruh data destinasi</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('admin.destinations.import-maps') }}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                    <span>🗺️ Ambil dari Maps</span>
+                </a>
                 <a href="{{ route('admin.destinations.create') }}"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
                     <span>+ Tambah Destinasi Baru</span>
                 </a>
             </div>

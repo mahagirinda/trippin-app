@@ -201,17 +201,17 @@
         <form action="{{ route('itineraries.items.add', $itinerary) }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label for="destination_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Destinasi Wisata</label>
-                <select name="destination_id" id="destination_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
-                    <option value="">-- Pilih Destinasi --</option>
-                    @foreach($allDestinations as $d)
-                        <option value="{{ $d->id }}">{{ $d->name }} ({{ $d->location_name }})</option>
-                    @endforeach
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="destination_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Pilih / Cari Destinasi Wisata *</label>
+                </div>
+                <select name="destination_id" id="destination_id" required class="w-full">
+                    <option value=""></option>
                 </select>
+                <p class="text-[11px] text-slate-400 mt-1">Ketik minimal 2 huruf untuk mencari destinasi di katalog atau dari peta.</p>
             </div>
 
             <div>
-                <label for="modalDayNumber" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari ke- (Day Number)</label>
+                <label for="modalDayNumber" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari ke- (Day Number) *</label>
                 <input type="number" name="day_number" id="modalDayNumber" value="1" min="1" max="30" required
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
             </div>
@@ -235,13 +235,67 @@
 </div>
 
 <script>
+let destinationTomSelect = null;
+
+function initDestinationTomSelect() {
+    const el = document.getElementById('destination_id');
+    if (!el || !window.TomSelect || destinationTomSelect) return;
+
+    destinationTomSelect = new TomSelect(el, {
+        valueField: 'value',
+        labelField: 'text',
+        searchField: ['name', 'location_name', 'text'],
+        placeholder: 'Ketik nama tempat (contoh: Kuta, Borobudur, Malioboro)...',
+        maxOptions: 20,
+        preload: false,
+        load: function(query, callback) {
+            if (!query || query.length < 2) return callback();
+            fetch('/places/search?q=' + encodeURIComponent(query))
+                .then(res => res.json())
+                .then(data => {
+                    callback(data.results || []);
+                })
+                .catch(() => callback());
+        },
+        render: {
+            option: function(item, escape) {
+                const name = item.name || item.text || '';
+                const loc = item.location_name || '';
+
+                return '<div class="py-2.5 px-3 border-b border-slate-50 last:border-0 text-left">' +
+                    '<div class="font-bold text-slate-900 text-xs sm:text-sm">' + escape(name) + '</div>' +
+                    (loc ? '<div class="text-[11px] text-slate-500 mt-0.5">📍 ' + escape(loc) + '</div>' : '') +
+                '</div>';
+            },
+            item: function(item, escape) {
+                const name = item.name || item.text || '';
+                const loc = item.location_name || '';
+                return '<div class="font-semibold text-slate-800">' + escape(name) + (loc ? ' <span class="text-slate-400 font-normal text-xs">(' + escape(loc) + ')</span>' : '') + '</div>';
+            }
+        }
+    });
+}
+
 function openAddDestinationModal(day = 1) {
     document.getElementById('modalDayNumber').value = day;
     document.getElementById('addDestinationModal').classList.remove('hidden');
+    if (!destinationTomSelect) {
+        initDestinationTomSelect();
+    } else {
+        destinationTomSelect.clear();
+        destinationTomSelect.sync();
+    }
 }
 
 function closeAddDestinationModal() {
     document.getElementById('addDestinationModal').classList.add('hidden');
+    if (destinationTomSelect) {
+        destinationTomSelect.clear();
+    }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    initDestinationTomSelect();
+});
 </script>
 @endsection

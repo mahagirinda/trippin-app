@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Tambah Destinasi Baru — Admin Tripin')
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+<div class="max-w-4xl mx-auto space-y-6">
     <!-- Breadcrumbs -->
     <nav class="flex items-center text-xs font-semibold text-slate-500 gap-2">
         <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 transition">Admin Destinasi</a>
@@ -168,6 +168,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         setTimeout(() => pickerMap.invalidateSize(), 300);
+    }
+
+    if (window.TomSelect && document.getElementById('category')) {
+        new TomSelect('#category', {
+            create: false,
+            controlInput: false
+        });
     }
 });
 

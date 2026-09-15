@@ -472,6 +472,16 @@ function showToastNotification(message, targetUrl) {
     `;
     setTimeout(() => { if (toast) toast.remove(); }, 6000);
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.TomSelect && document.getElementById('selectItinerary')) {
+        new TomSelect('#selectItinerary', {
+            create: false,
+            controlInput: false,
+            placeholder: '-- Pilih Rencana Perjalanan --'
+        });
+    }
+});
 </script>
 @endpush
 @endsection

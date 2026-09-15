@@ -2,6 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Destination;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
 class MapsService
 {
     /**
@@ -51,5 +59,172 @@ class MapsService
         $minutes = (int) round($hours * 60);
 
         return max(1, $minutes);
+    }
+
+    /**
+     * Cari lokasi / destinasi wisata langsung dari OpenStreetMap (Nominatim).
+     *
+     * @return array<int, array{name: string, display_name: string, latitude: float, longitude: float, location_name: string, category: string, osm_id: string|int|null}>
+     */
+    public function searchPlaces(string $query, int $limit = 10): array
+    {
+        $cleanQuery = trim($query);
+        if (mb_strlen($cleanQuery) < 2) {
+            return [];
+        }
+
+        $cacheKey = 'osm_place_search_'.md5(mb_strtolower($cleanQuery).'_'.$limit);
+
+        return Cache::remember($cacheKey, now()->addDay(), function () use ($cleanQuery, $limit): array {
+            try {
+                $response = Http::timeout(6)
+                    ->withUserAgent('TripinTravelPlanner/1.0 (trippin-app.local; contact@tripin.test)')
+                    ->get('https://nominatim.openstreetmap.org/search', [
+                        'format' => 'json',
+                        'q' => $cleanQuery,
+                        'countrycodes' => 'id',
+                        'addressdetails' => 1,
+                        'limit' => $limit,
+                    ]);
+
+                if (! $response->successful()) {
+                    return [];
+                }
+
+                $results = [];
+                $data = $response->json();
+
+                if (! is_array($data)) {
+                    return [];
+                }
+
+                foreach ($data as $item) {
+                    $name = $item['name'] ?? null;
+                    $displayName = $item['display_name'] ?? '';
+
+                    if (! $name) {
+                        $parts = explode(',', $displayName);
+                        $name = trim($parts[0] ?? 'Lokasi Tanpa Nama');
+                    }
+
+                    $address = $item['address'] ?? [];
+                    $cityOrRegion = $address['city']
+                        ?? $address['regency']
+                        ?? $address['county']
+                        ?? $address['state']
+                        ?? $address['island']
+                        ?? 'Indonesia';
+
+                    $category = $this->detectCategory(
+                        $item['type'] ?? '',
+                        $item['class'] ?? '',
+                        $name.' '.$displayName
+                    );
+
+                    $results[] = [
+                        'name' => $name,
+                        'display_name' => $displayName,
+                        'latitude' => (float) $item['lat'],
+                        'longitude' => (float) $item['lon'],
+                        'location_name' => $cityOrRegion,
+                        'category' => $category,
+                        'osm_id' => $item['osm_id'] ?? null,
+                    ];
+                }
+
+                return $results;
+            } catch (\Throwable $e) {
+                Log::warning('MapsService OpenStreetMap search failed: '.$e->getMessage());
+
+                return [];
+            }
+        });
+    }
+
+    /**
+     * Deteksi kategori destinasi Tripin berdasarkan tipe OpenStreetMap dan nama lokasi.
+     */
+    public function detectCategory(string $type, string $class, string $text = ''): string
+    {
+        $haystack = mb_strtolower($type.' '.$class.' '.$text);
+
+        if (preg_match('/(pantai|beach|coast|teluk|bay|laut|island|pulau|tanjung)/i', $haystack)) {
+            return 'pantai';
+        }
+
+        if (preg_match('/(gunung|mountain|volcano|peak|kawah|crater|bukit|hill|cliff|ngarai|waterfall|curug|air terjun)/i', $haystack)) {
+            return 'gunung';
+        }
+
+        if (preg_match('/(candi|temple|museum|historic|monument|heritage|istana|palace|benteng|fort|pura|masjid|church|vihara|budaya|culture|makam)/i', $haystack)) {
+            return 'budaya';
+        }
+
+        if (preg_match('/(kuliner|food|resto|restoran|restaurant|cafe|kafe|warung|pasar|bakso|soto|gudeg|kopi)/i', $haystack)) {
+            return 'kuliner';
+        }
+
+        return 'lainnya';
+    }
+
+    /**
+     * Cari atau buat objek Destination berdasarkan data dari Maps.
+     */
+    public function findOrCreateFromMap(array $placeData, ?int $createdBy = null): Destination
+    {
+        $name = trim($placeData['name']);
+        $lat = (float) $placeData['latitude'];
+        $lon = (float) $placeData['longitude'];
+
+        // Cek apakah destinasi dengan koordinat sangat dekat (toleransi ~0.002 deg) atau nama sama sudah ada
+        $existing = Destination::where(function ($query) use ($name, $lat, $lon) {
+            $query->where('name', $name)
+                ->orWhere(function ($q) use ($lat, $lon) {
+                    $q->whereBetween('latitude', [$lat - 0.002, $lat + 0.002])
+                        ->whereBetween('longitude', [$lon - 0.002, $lon + 0.002]);
+                });
+        })->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $creatorId = $createdBy;
+        if (! $creatorId) {
+            $adminUser = User::where('role', 'admin')->first();
+            $creatorId = $adminUser ? $adminUser->id : (Auth::id() ?? 1);
+        }
+
+        $baseSlug = Str::slug($name);
+        $slug = $baseSlug ?: 'destinasi-'.time();
+        $counter = 1;
+        while (Destination::where('slug', $slug)->exists()) {
+            $slug = ($baseSlug ?: 'destinasi').'-'.$counter++;
+        }
+
+        $category = in_array($placeData['category'] ?? '', ['pantai', 'gunung', 'budaya', 'kuliner', 'lainnya'], true)
+            ? $placeData['category']
+            : 'lainnya';
+
+        $locationName = ! empty($placeData['location_name'])
+            ? $placeData['location_name']
+            : 'Indonesia';
+
+        $description = ! empty($placeData['description'])
+            ? $placeData['description']
+            : 'Destinasi wisata '.$name.' berlokasi di '.$locationName.'. Diambil langsung melalui integrasi peta interaktif Tripin.';
+
+        return Destination::create([
+            'name' => $name,
+            'slug' => $slug,
+            'category' => $category,
+            'description' => $description,
+            'location_name' => $locationName,
+            'latitude' => $lat,
+            'longitude' => $lon,
+            'price_estimate' => $placeData['price_estimate'] ?? 15000,
+            'opening_hours' => $placeData['opening_hours'] ?? '08.00 - 17.00 WIB',
+            'created_by' => $creatorId,
+        ]);
     }
 }

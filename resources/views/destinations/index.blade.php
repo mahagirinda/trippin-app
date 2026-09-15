@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header & Search Bar -->
-    <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+    <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative">
         <div class="relative z-10 max-w-3xl">
             <div class="mb-4">
                 <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
@@ -17,23 +17,20 @@
                 Jelajahi pantai eksotis, puncak gunung menawan, situs warisan budaya, dan petualangan kuliner di seluruh pelosok Indonesia.
             </p>
 
-            <!-- Search Form -->
-            <form action="{{ route('destinations.index') }}" method="GET" class="pt-4 flex flex-col sm:flex-row gap-3">
+            <!-- Search Form with Tom Select -->
+            <form id="catalogSearchForm" action="{{ route('destinations.index') }}" method="GET" class="pt-4 flex items-center gap-3">
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
                 <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    </div>
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama destinasi, kota, atau lokasi..."
-                        class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder-slate-400 text-sm focus:bg-white focus:text-slate-900 focus:placeholder-slate-500 focus:outline-hidden transition shadow-inner">
+                    <select id="catalogSearchSelect" name="q" class="w-full text-slate-900">
+                        @if(request('q'))
+                            <option value="{{ request('q') }}" selected>{{ request('q') }}</option>
+                        @endif
+                    </select>
                 </div>
-                <button type="submit" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 font-bold text-slate-950 text-sm shadow-md transition transform hover:-translate-y-0.5 whitespace-nowrap">
-                    Cari Wisata
-                </button>
                 @if(request('q') || (request('category') && request('category') !== 'semua'))
-                    <a href="{{ route('destinations.index') }}" class="px-4 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
+                    <a href="{{ route('destinations.index') }}" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
                         Reset
                     </a>
                 @endif
@@ -163,6 +160,54 @@
             </a>
         </div>
     @endif
+
+    <!-- Maps Live POI Suggestions Section -->
+    @if(!empty($mapSuggestions) && count($mapSuggestions) > 0)
+        <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white space-y-5 border border-slate-800 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/30">🗺️</span>
+                    <div>
+                        <h3 class="font-black text-lg text-white">Ditemukan dari Peta (Live OpenStreetMap)</h3>
+                        <p class="text-xs text-slate-300">Lokasi ini diambil langsung dari peta untuk pencarian "{{ request('q') }}"</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start sm:self-center">
+                    {{ count($mapSuggestions) }} Lokasi Tersedia
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($mapSuggestions as $item)
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex flex-col justify-between space-y-3 hover:bg-white/15 transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <h4 class="font-extrabold text-white text-sm">{{ $item['name'] }}</h4>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-300">
+                                    {{ $item['category'] }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 line-clamp-2">📍 {{ $item['display_name'] }}</p>
+                        </div>
+
+                        <form action="{{ route('places.import-or-create') }}" method="POST" onsubmit="handleImportPlace(event, this)">
+                            @csrf
+                            <input type="hidden" name="name" value="{{ $item['name'] }}">
+                            <input type="hidden" name="location_name" value="{{ $item['location_name'] }}">
+                            <input type="hidden" name="latitude" value="{{ $item['latitude'] }}">
+                            <input type="hidden" name="longitude" value="{{ $item['longitude'] }}">
+                            <input type="hidden" name="category" value="{{ $item['category'] }}">
+                            <input type="hidden" name="description" value="{{ $item['display_name'] }}">
+
+                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-bold text-slate-950 text-xs shadow-sm transition">
+                                Jelajahi & Buka Destinasi →
+                            </button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
 
 <script>
@@ -188,5 +233,112 @@ function toggleFavorite(button, slug) {
     })
     .catch(err => console.error('Error toggling favorite:', err));
 }
+
+function handleImportPlace(event, form) {
+    event.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = 'Memuat...';
+    btn.disabled = true;
+
+    const formData = new FormData(form);
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json'
+        },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.redirect_url) {
+            window.location.href = data.redirect_url;
+        } else {
+            window.location.reload();
+        }
+    })
+    .catch(err => {
+        alert('Gagal membuka destinasi dari peta.');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const el = document.getElementById('catalogSearchSelect');
+    if (el && window.TomSelect) {
+        new TomSelect(el, {
+            create: true,
+            createOnBlur: false,
+            persist: false,
+            placeholder: 'Ketik nama destinasi, kota, atau cari lokasi langsung dari peta...',
+            searchField: ['name', 'location_name', 'text'],
+            valueField: 'value',
+            labelField: 'text',
+            load: function(query, callback) {
+                if (query.length < 2) return callback();
+                fetch('/places/search?q=' + encodeURIComponent(query))
+                    .then(res => res.json())
+                    .then(data => {
+                        callback(data.results || []);
+                    })
+                    .catch(() => callback());
+            },
+            render: {
+                option: function(item, escape) {
+                    const name = item.name || item.text || '';
+                    const loc = item.location_name || '';
+
+                    return '<div class="py-2.5 px-3 border-b border-slate-50 last:border-0 text-left">' +
+                        '<div class="font-bold text-slate-900 text-xs sm:text-sm truncate">' + escape(name) + '</div>' +
+                        (loc ? '<div class="text-[11px] text-slate-500 truncate mt-0.5">📍 ' + escape(loc) + '</div>' : '') +
+                    '</div>';
+                }
+            },
+            onChange: function(value) {
+                if (!value) return;
+                // Jika user memilih item langsung dari dropdown
+                const selectedItem = this.options[value];
+                if (selectedItem) {
+                    if (selectedItem.source === 'local' && selectedItem.slug) {
+                        window.location.href = '/destinations/' + selectedItem.slug;
+                    } else if (selectedItem.source === 'map' && selectedItem.raw_map_data) {
+                        const raw = selectedItem.raw_map_data;
+                        fetch('{{ route("places.import-or-create") }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(raw)
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.redirect_url) {
+                                window.location.href = data.redirect_url;
+                            }
+                        });
+                    }
+                }
+            }
+        });
+
+        const form = document.getElementById('catalogSearchForm');
+        if (form) {
+            form.addEventListener('submit', function() {
+                const tsControl = el.tomselect;
+                if (tsControl && tsControl.control_input && tsControl.control_input.value) {
+                    const typed = tsControl.control_input.value.trim();
+                    if (typed && !el.value) {
+                        tsControl.addOption({ value: typed, text: typed });
+                        tsControl.setValue(typed, true);
+                    }
+                }
+            });
+        }
+    }
+});
 </script>
 @endsection

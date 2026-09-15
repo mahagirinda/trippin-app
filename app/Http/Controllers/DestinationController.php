@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Destination;
+use App\Services\MapsService;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,7 +11,7 @@ use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, MapsService $mapsService): View
     {
         $query = Destination::query()->with(['reviews']);
 
@@ -29,6 +30,11 @@ class DestinationController extends Controller
 
         $destinations = $query->latest()->paginate(12)->withQueryString();
 
+        $mapSuggestions = [];
+        if ($request->filled('q')) {
+            $mapSuggestions = $mapsService->searchPlaces($request->q, 6);
+        }
+
         $userFavoriteIds = Auth::check()
             ? Auth::user()->favorites()->pluck('destination_id')->toArray()
             : [];
@@ -42,7 +48,7 @@ class DestinationController extends Controller
             'lainnya' => 'Lainnya',
         ];
 
-        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories'));
+        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions'));
     }
 
     public function show(Destination $destination, WeatherService $weatherService): View

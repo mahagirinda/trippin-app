@@ -1,0 +1,146 @@
+@extends('layouts.admin')
+
+@section('title', 'Kelola Pengguna — Admin Tripin')
+
+@section('content')
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Top Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Terdaftar</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">{{ $stats['total'] }} Akun</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xl">👥</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Administrator</p>
+                <p class="text-2xl font-black text-indigo-700 mt-1">{{ $stats['admins'] }} Admin</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xl">🛡️</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Wisatawan Aktif</p>
+                <p class="text-2xl font-black text-emerald-700 mt-1">{{ $stats['tourists'] }} User</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl">🧳</div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Manajemen Pengguna</h2>
+                <p class="text-xs text-slate-500">Pantau seluruh akun pengguna, ubah hak akses (role), atau kelola akun yang melanggar</p>
+            </div>
+
+            <!-- Search & Role Filter -->
+            <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <select name="role" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Semua Peran</option>
+                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                    <option value="user" {{ request('role') === 'user' ? 'selected' : '' }}>Wisatawan</option>
+                </select>
+
+                <div class="relative">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama / email..."
+                        class="px-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                </div>
+
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                    Cari
+                </button>
+
+                @if(request('q') || request('role'))
+                    <a href="{{ route('admin.users.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+                        Reset
+                    </a>
+                @endif
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100">
+                    <tr>
+                        <th class="py-3.5 px-4">Pengguna</th>
+                        <th class="py-3.5 px-4">Peran (Role)</th>
+                        <th class="py-3.5 px-4 text-center">Itinerary</th>
+                        <th class="py-3.5 px-4 text-center">Ulasan</th>
+                        <th class="py-3.5 px-4 text-center">Favorit</th>
+                        <th class="py-3.5 px-4">Bergabung</th>
+                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($users as $u)
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl {{ $u->role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700' }} flex items-center justify-center font-bold text-xs flex-shrink-0">
+                                        {{ substr($u->name, 0, 1) }}
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-slate-900">{{ $u->name }}</p>
+                                        <p class="text-[11px] text-slate-400">{{ $u->email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $u->role === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                                    {{ $u->role === 'admin' ? 'Administrator' : 'Wisatawan' }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $u->itineraries_count }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $u->reviews_count }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $u->favorites_count }}
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-400 text-[11px]">
+                                {{ $u->created_at->format('d M Y') }}
+                            </td>
+                            <td class="py-3.5 px-4 text-right space-x-1">
+                                <a href="{{ route('admin.users.edit', $u) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                                    Edit Peran
+                                </a>
+
+                                @if(auth()->id() !== $u->id)
+                                    <form action="{{ route('admin.users.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $u->name }}? Seluruh rencana dan ulasan pengguna ini akan ikut terhapus.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-1 text-[10px] text-slate-400 font-semibold italic">Akun Anda</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-slate-400">
+                                Tidak ada data pengguna yang sesuai dengan filter.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+            {{ $users->links() }}
+        </div>
+    </div>
+</div>
+@endsection

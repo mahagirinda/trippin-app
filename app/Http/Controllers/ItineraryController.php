@@ -116,6 +116,22 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($itinerary);
 
+        $destinationInput = $request->input('destination_id');
+        $destinationId = null;
+
+        if (is_string($destinationInput) && str_starts_with($destinationInput, 'map:')) {
+            $encoded = substr($destinationInput, 4);
+            $decoded = json_decode(base64_decode($encoded), true);
+            if (is_array($decoded)) {
+                $destination = $this->mapsService->findOrCreateFromMap($decoded, Auth::id());
+                $destinationId = $destination->id;
+            }
+        } elseif (is_numeric($destinationInput)) {
+            $destinationId = (int) $destinationInput;
+        }
+
+        $request->merge(['destination_id' => $destinationId]);
+
         $validated = $request->validate([
             'destination_id' => ['required', 'exists:destinations,id'],
             'day_number' => ['required', 'integer', 'min:1'],

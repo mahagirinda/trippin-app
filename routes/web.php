@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItineraryController;
+use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,12 +46,36 @@ Route::middleware('auth')->group(function () {
     Route::delete('/itineraries/{itinerary}/items/{item}', [ItineraryController::class, 'removeItem'])->name('itineraries.items.remove');
 });
 
+// Place Search & Live Maps API
+Route::get('/places/search', [PlaceSearchController::class, 'search'])->name('places.search');
+Route::post('/places/import-or-create', [PlaceSearchController::class, 'importOrCreate'])->name('places.import-or-create');
+
 // Admin Routes (Role: admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Destinations & Maps Importer
+    Route::get('/destinations/import-maps', [AdminDestinationController::class, 'importMaps'])->name('destinations.import-maps');
+    Route::post('/destinations/import-maps', [AdminDestinationController::class, 'storeImportMaps'])->name('destinations.import-maps.store');
     Route::get('/destinations', [AdminDestinationController::class, 'index'])->name('destinations.index');
     Route::get('/destinations/create', [AdminDestinationController::class, 'create'])->name('destinations.create');
     Route::post('/destinations', [AdminDestinationController::class, 'store'])->name('destinations.store');
     Route::get('/destinations/{destination:slug}/edit', [AdminDestinationController::class, 'edit'])->name('destinations.edit');
     Route::put('/destinations/{destination:slug}', [AdminDestinationController::class, 'update'])->name('destinations.update');
     Route::delete('/destinations/{destination:slug}', [AdminDestinationController::class, 'destroy'])->name('destinations.destroy');
+
+    // User Management
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    // Itinerary Management
+    Route::get('/itineraries', [App\Http\Controllers\Admin\ItineraryController::class, 'index'])->name('itineraries.index');
+    Route::get('/itineraries/{itinerary}', [App\Http\Controllers\Admin\ItineraryController::class, 'show'])->name('itineraries.show');
+    Route::delete('/itineraries/{itinerary}', [App\Http\Controllers\Admin\ItineraryController::class, 'destroy'])->name('itineraries.destroy');
+
+    // Review Moderation
+    Route::get('/reviews', [App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('reviews.index');
+    Route::delete('/reviews/{review}', [App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
 });

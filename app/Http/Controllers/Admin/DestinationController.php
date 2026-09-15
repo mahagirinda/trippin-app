@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateDestinationRequest;
 use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\MapsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,51 @@ use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
+    public function __construct(
+        protected MapsService $mapsService
+    ) {}
+
+    public function importMaps(Request $request): View
+    {
+        $query = trim((string) $request->get('q', ''));
+        $places = [];
+
+        if ($query !== '') {
+            $rawPlaces = $this->mapsService->searchPlaces($query, 15);
+            foreach ($rawPlaces as $p) {
+                $exists = Destination::where('name', $p['name'])
+                    ->orWhere(function ($q) use ($p) {
+                        $q->whereBetween('latitude', [$p['latitude'] - 0.002, $p['latitude'] + 0.002])
+                            ->whereBetween('longitude', [$p['longitude'] - 0.002, $p['longitude'] + 0.002]);
+                    })->exists();
+
+                $p['already_in_catalog'] = $exists;
+                $places[] = $p;
+            }
+        }
+
+        return view('admin.destinations.import-maps', compact('query', 'places'));
+    }
+
+    public function storeImportMaps(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'location_name' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'category' => ['required', 'in:pantai,gunung,budaya,kuliner,lainnya'],
+            'price_estimate' => ['nullable', 'numeric', 'min:0'],
+            'opening_hours' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string'],
+        ]);
+
+        $destination = $this->mapsService->findOrCreateFromMap($validated, Auth::id());
+
+        return redirect()->route('admin.destinations.index')
+            ->with('success', "Destinasi '{$destination->name}' berhasil diimpor dari Maps ke katalog!");
+    }
+
     public function index(Request $request): View
     {
         $stats = [
