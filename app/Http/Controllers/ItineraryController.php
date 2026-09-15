@@ -11,6 +11,7 @@ use App\Services\WeatherService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -110,6 +111,55 @@ class ItineraryController extends Controller
         $allDestinations = Destination::orderBy('name')->get(['id', 'name', 'location_name', 'category']);
 
         return view('itineraries.show', compact('itinerary', 'dayRoutes', 'allDestinations'));
+    }
+
+    public function weather(Itinerary $itinerary): JsonResponse
+    {
+        $this->authorizeOwner($itinerary);
+
+        $itinerary->load(['items.destination']);
+
+        $weatherData = [];
+        $startDate = $itinerary->start_date;
+
+        foreach ($itinerary->items as $item) {
+            $destination = $item->destination;
+            if (! $destination || $destination->latitude === null || $destination->longitude === null) {
+                $weatherData[$item->id] = [
+                    'available' => false,
+                    'message' => 'Koordinat destinasi tidak tersedia',
+                ];
+
+                continue;
+            }
+
+            $itemDate = $startDate
+                ? $startDate->copy()->addDays($item->day_number - 1)->format('Y-m-d')
+                : null;
+
+            $weather = $this->weatherService->getWeatherForDate(
+                (float) $destination->latitude,
+                (float) $destination->longitude,
+                $itemDate
+            );
+
+            $dateLabel = null;
+            if ($itemDate) {
+                $dateLabel = Carbon::parse($itemDate)->translatedFormat('d M Y');
+            }
+
+            $weatherData[$item->id] = array_merge($weather, [
+                'day_number' => $item->day_number,
+                'target_date' => $itemDate,
+                'date_label' => $dateLabel,
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'itinerary_id' => $itinerary->id,
+            'weather' => $weatherData,
+        ]);
     }
 
     public function addItem(Request $request, Itinerary $itinerary): JsonResponse|RedirectResponse
@@ -274,7 +324,7 @@ class ItineraryController extends Controller
 
     protected function authorizeOwner(Itinerary $itinerary): void
     {
-        if ($itinerary->user_id !== Auth::id()) {
+        if ($itinerary->user_id !== Auth::id() && ! (Auth::user()?->isAdmin())) {
             abort(403, 'Anda tidak memiliki akses ke rencana perjalanan ini.');
         }
     }

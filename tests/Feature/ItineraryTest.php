@@ -7,6 +7,7 @@ use App\Models\Itinerary;
 use App\Models\ItineraryItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ItineraryTest extends TestCase
@@ -149,5 +150,65 @@ class ItineraryTest extends TestCase
             'day_number' => 1,
         ]);
         $responseAdd->assertStatus(403);
+    }
+
+    public function test_user_can_fetch_weather_for_itinerary(): void
+    {
+        Http::fake([
+            '*open-meteo.com*' => Http::response([
+                'daily' => [
+                    'time' => [now()->addDays(1)->format('Y-m-d')],
+                    'weather_code' => [0],
+                    'temperature_2m_max' => [31.5],
+                    'temperature_2m_min' => [25.0],
+                    'precipitation_probability_max' => [10],
+                    'wind_speed_10m_max' => [12.0],
+                ],
+            ], 200),
+        ]);
+
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Trip Cuaca',
+            'start_date' => now()->addDays(1)->format('Y-m-d'),
+        ]);
+
+        $item = ItineraryItem::create([
+            'itinerary_id' => $itinerary->id,
+            'destination_id' => $this->dest1->id,
+            'day_number' => 1,
+            'order_in_day' => 1,
+        ]);
+
+        $response = $this->actingAs($this->user1)->getJson("/itineraries/{$itinerary->id}/weather");
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('itinerary_id', $itinerary->id);
+        $response->assertJsonPath("weather.{$item->id}.available", true);
+        $response->assertJsonPath("weather.{$item->id}.temperature", 28.3);
+        $response->assertJsonPath("weather.{$item->id}.description", 'Cerah Berawan');
+    }
+
+    public function test_other_user_cannot_fetch_weather_for_someone_elses_itinerary(): void
+    {
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Private Weather Plan',
+        ]);
+
+        $response = $this->actingAs($this->user2)->getJson("/itineraries/{$itinerary->id}/weather");
+        $response->assertStatus(403);
+    }
+
+    public function test_unauthenticated_user_cannot_fetch_itinerary_weather(): void
+    {
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Guest Weather Plan',
+        ]);
+
+        $response = $this->getJson("/itineraries/{$itinerary->id}/weather");
+        $response->assertStatus(401);
     }
 }

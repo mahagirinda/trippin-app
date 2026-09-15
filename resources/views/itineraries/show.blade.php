@@ -112,41 +112,55 @@
                                     </div>
                                 </div>
 
-                                <!-- Actions: Move Up, Move Down, Delete -->
-                                <div class="flex items-center gap-1.5 self-end sm:self-center">
-                                    @if(!$loop->first)
-                                        <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                <!-- Weather & Actions Wrapper -->
+                                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/50">
+                                    <!-- Weather Box (Async Loaded) -->
+                                    <div id="weather-card-{{ $item->id }}" data-weather-item-id="{{ $item->id }}" class="weather-item-box">
+                                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-slate-400 text-xs animate-pulse">
+                                            <svg class="animate-spin h-3.5 w-3.5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span class="text-[11px] font-medium text-slate-500">Memuat cuaca...</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions: Move Up, Move Down, Delete -->
+                                    <div class="flex items-center gap-1.5 self-end sm:self-center">
+                                        @if(!$loop->first)
+                                            <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="direction" value="up">
+                                                <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Naik (Lebih Awal)">
+                                                    ▲
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan pertama">▲</span>
+                                        @endif
+
+                                        @if(!$loop->last)
+                                            <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="direction" value="down">
+                                                <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Turun (Lebih Akhir)">
+                                                    ▼
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan terakhir">▼</span>
+                                        @endif
+
+                                        <form action="{{ route('itineraries.items.remove', [$itinerary, $item]) }}" method="POST" onsubmit="return confirm('Hapus destinasi ini dari itinerary?')">
                                             @csrf
-                                            @method('PUT')
-                                            <input type="hidden" name="direction" value="up">
-                                            <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Naik (Lebih Awal)">
-                                                ▲
+                                            @method('DELETE')
+                                            <button type="submit" class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition" title="Hapus dari Rencana">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             </button>
                                         </form>
-                                    @else
-                                        <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan pertama">▲</span>
-                                    @endif
-
-                                    @if(!$loop->last)
-                                        <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
-                                            @csrf
-                                            @method('PUT')
-                                            <input type="hidden" name="direction" value="down">
-                                            <button type="submit" class="p-2 rounded-xl text-slate-600 hover:text-emerald-700 hover:bg-slate-200/70 transition" title="Pindah Turun (Lebih Akhir)">
-                                                ▼
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="p-2 text-slate-300 select-none cursor-default" title="Sudah di urutan terakhir">▼</span>
-                                    @endif
-
-                                    <form action="{{ route('itineraries.items.remove', [$itinerary, $item]) }}" method="POST" onsubmit="return confirm('Hapus destinasi ini dari itinerary?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition" title="Hapus dari Rencana">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
-                                    </form>
+                                    </div>
                                 </div>
                             </div>
 
@@ -294,8 +308,122 @@ function closeAddDestinationModal() {
     }
 }
 
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function loadItineraryWeather() {
+    const weatherBoxes = document.querySelectorAll('[data-weather-item-id]');
+    if (!weatherBoxes.length) return;
+
+    const weatherUrl = '{{ route("itineraries.weather", $itinerary) }}';
+
+    fetch(weatherUrl, {
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    })
+    .then(data => {
+        if (data.status !== 'success' || !data.weather) {
+            throw new Error('Data format error');
+        }
+
+        weatherBoxes.forEach(box => {
+            const itemId = box.getAttribute('data-weather-item-id');
+            const w = data.weather[itemId];
+
+            if (!w || !w.available) {
+                const msg = (w && w.message) ? w.message : 'Cuaca tidak tersedia';
+                box.innerHTML = `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/90 border border-slate-200/70 text-[11px] text-slate-400 cursor-help" title="${escapeHtml(msg)}">
+                        <span>☁️</span>
+                        <span class="font-medium text-slate-500">Cuaca tdk tersedia</span>
+                    </div>
+                `;
+                return;
+            }
+
+            // Hitung teks suhu
+            let tempText = '';
+            if (w.temp_min !== null && w.temp_max !== null && w.temp_min !== undefined && w.temp_max !== undefined) {
+                tempText = `${Math.round(w.temp_min)}° - ${Math.round(w.temp_max)}°C`;
+            } else if (w.temperature !== null && w.temperature !== undefined) {
+                tempText = `${Math.round(w.temperature)}°C`;
+            }
+
+            // Sub-label konteks tanggal/forecast
+            let subLabel = '';
+            if (w.is_forecast && w.date_label) {
+                subLabel = `Prakiraan ${w.date_label}`;
+            } else if (w.fallback_current) {
+                subLabel = 'Cuaca saat ini';
+            } else {
+                subLabel = 'Prakiraan cuaca';
+            }
+
+            // Tooltip info lengkap
+            let tooltipParts = [w.description];
+            if (tempText) tooltipParts.push(tempText);
+            if (w.precipitation_probability !== null && w.precipitation_probability !== undefined) {
+                tooltipParts.push(`Peluang hujan: ${w.precipitation_probability}%`);
+            }
+            if (w.wind_speed !== null && w.wind_speed !== undefined) {
+                tooltipParts.push(`Angin: ${w.wind_speed} km/h`);
+            }
+            if (w.humidity !== null && w.humidity !== undefined) {
+                tooltipParts.push(`Kelembapan: ${w.humidity}%`);
+            }
+
+            // Peluang hujan badge
+            let precipBadge = '';
+            if (w.precipitation_probability !== null && w.precipitation_probability !== undefined && w.precipitation_probability > 0) {
+                precipBadge = `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100/80">💧 ${w.precipitation_probability}%</span>`;
+            }
+
+            box.innerHTML = `
+                <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-50/90 to-blue-50/70 border border-sky-100/90 text-xs text-slate-700 shadow-2xs hover:border-sky-300 hover:shadow-xs transition group cursor-default" title="${escapeHtml(tooltipParts.join(' • '))}">
+                    <span class="text-xl leading-none select-none">${escapeHtml(w.icon || '🌤️')}</span>
+                    <div class="flex flex-col text-left">
+                        <div class="flex items-center gap-1.5 leading-tight">
+                            <span class="font-extrabold text-slate-900 text-xs">${escapeHtml(tempText)}</span>
+                            <span class="text-[11px] font-semibold text-slate-600 truncate max-w-[130px] sm:max-w-[170px]">${escapeHtml(w.description || '')}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                            <span class="text-sky-700 font-medium">${escapeHtml(subLabel)}</span>
+                            ${precipBadge}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    })
+    .catch(err => {
+        console.warn('Weather fetch error:', err);
+        weatherBoxes.forEach(box => {
+            box.innerHTML = `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/70 text-[11px] text-slate-400">
+                    <span>☁️</span>
+                    <span>Cuaca tdk tersedia</span>
+                </div>
+            `;
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     initDestinationTomSelect();
+    loadItineraryWeather();
 });
 </script>
 @endsection

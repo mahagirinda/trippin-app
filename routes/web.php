@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/itineraries', [ItineraryController::class, 'index'])->name('itineraries.index');
     Route::post('/itineraries', [ItineraryController::class, 'store'])->name('itineraries.store');
     Route::get('/itineraries/{itinerary}', [ItineraryController::class, 'show'])->name('itineraries.show');
+    Route::get('/itineraries/{itinerary}/weather', [ItineraryController::class, 'weather'])->name('itineraries.weather');
     Route::delete('/itineraries/{itinerary}', [ItineraryController::class, 'destroy'])->name('itineraries.destroy');
 
     Route::post('/itineraries/{itinerary}/items', [ItineraryController::class, 'addItem'])->name('itineraries.items.add');
