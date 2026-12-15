@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Itinerary;
 use App\Models\ItineraryItem;
 use App\Services\MapsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ItineraryController extends Controller
@@ -92,10 +94,26 @@ class ItineraryController extends Controller
         return view('admin.itineraries.show', compact('itinerary', 'dayRoutes'));
     }
 
-    public function destroy(Itinerary $itinerary): RedirectResponse
+    public function destroy(Request $request, Itinerary $itinerary): RedirectResponse
     {
         $title = $itinerary->title;
+        $snapshot = [
+            'itinerary_id' => $itinerary->id,
+            'title' => $title,
+            'owner_user_id' => $itinerary->user_id,
+        ];
         $itinerary->delete();
+
+        AuditLog::record(
+            event: 'admin_itinerary_deleted',
+            description: "Admin menghapus rencana perjalanan '{$title}'.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: null,
+            metadata: $snapshot,
+            request: $request,
+        );
 
         return redirect()->route('admin.itineraries.index')
             ->with('success', "Rencana perjalanan '{$title}' berhasil dihapus dari sistem.");

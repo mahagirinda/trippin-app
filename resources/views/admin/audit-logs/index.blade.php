@@ -1,0 +1,155 @@
+@extends('layouts.admin')
+
+@section('title', 'Audit Log Keamanan — Admin Tripin')
+
+@section('content')
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Top Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Event</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">{{ $stats['total'] }}</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xl">📋</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Login Berhasil</p>
+                <p class="text-2xl font-black text-emerald-700 mt-1">{{ $stats['login_success'] }}</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl">✅</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Gagal / Peringatan</p>
+                <p class="text-2xl font-black text-rose-700 mt-1">{{ $stats['security_alerts'] }}</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xl">🚨</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Perubahan Data Admin</p>
+                <p class="text-2xl font-black text-indigo-700 mt-1">{{ $stats['admin_actions'] }}</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xl">🛡️</div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Sistem Audit Log Aktivitas Keamanan</h2>
+                <p class="text-xs text-slate-500">Rekaman menyeluruh login sukses/gagal, penangguhan akun, pengelolaan sesi, dan perubahan data admin</p>
+            </div>
+
+            <!-- Filters -->
+            <form action="{{ route('admin.audit-logs.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <select name="category" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Semua Kategori</option>
+                    <option value="auth" {{ request('category') === 'auth' ? 'selected' : '' }}>Autentikasi</option>
+                    <option value="security" {{ request('category') === 'security' ? 'selected' : '' }}>Keamanan</option>
+                    <option value="profile" {{ request('category') === 'profile' ? 'selected' : '' }}>Profil</option>
+                    <option value="admin" {{ request('category') === 'admin' ? 'selected' : '' }}>Aksi Admin</option>
+                </select>
+
+                <select name="status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Semua Status</option>
+                    <option value="success" {{ request('status') === 'success' ? 'selected' : '' }}>Berhasil</option>
+                    <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Gagal</option>
+                    <option value="warning" {{ request('status') === 'warning' ? 'selected' : '' }}>Peringatan</option>
+                </select>
+
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari email, IP, event..."
+                    class="px-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 outline-hidden">
+
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                    Filter
+                </button>
+
+                @if(request('q') || request('category') || request('status'))
+                    <a href="{{ route('admin.audit-logs.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+                        Reset
+                    </a>
+                @endif
+            </form>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100">
+                    <tr>
+                        <th class="py-3.5 px-4">Waktu</th>
+                        <th class="py-3.5 px-4">Aktor / Email</th>
+                        <th class="py-3.5 px-4">Event & Deskripsi</th>
+                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4">IP & User-Agent</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($logs as $log)
+                        @php($parsedAgent = \App\Models\AuditLog::parseUserAgent($log->user_agent))
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <p class="font-bold text-slate-900">{{ $log->created_at->format('d M Y, H:i:s') }}</p>
+                                <p class="text-[11px] text-slate-400">{{ $log->created_at->diffForHumans() }}</p>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <p class="font-bold text-slate-900">{{ $log->user?->name ?? 'Tamu / Tidak Terdaftar' }}</p>
+                                <p class="text-[11px] text-slate-400">{{ $log->email ?? '-' }}</p>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-slate-900">{{ $log->eventLabel() }}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-600">
+                                        {{ $log->category }}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-0.5">{{ $log->description }}</p>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                @if($log->status === 'success')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Berhasil
+                                    </span>
+                                @elseif($log->status === 'warning')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                        Peringatan
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                        Gagal
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <p class="font-mono text-xs text-slate-800">{{ $log->ip_address ?? '-' }}</p>
+                                <p class="text-[11px] text-slate-400 truncate max-w-xs" title="{{ $log->user_agent }}">
+                                    {{ $parsedAgent['platform'] }} • {{ $parsedAgent['browser'] }}
+                                </p>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-10 px-4 text-center text-slate-500">
+                                Tidak ada catatan audit log yang sesuai filter.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($logs->hasPages())
+            <div class="pt-4 border-t border-slate-100">
+                {{ $logs->links() }}
+            </div>
+        @endif
+    </div>
+</div>
+@endsection
