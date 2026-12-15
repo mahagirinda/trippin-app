@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Review;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
@@ -41,9 +43,26 @@ class ReviewController extends Controller
         return view('admin.reviews.index', compact('reviews', 'stats'));
     }
 
-    public function destroy(Review $review): RedirectResponse
+    public function destroy(Request $request, Review $review): RedirectResponse
     {
+        $snapshot = [
+            'review_id' => $review->id,
+            'destination_id' => $review->destination_id,
+            'reviewer_user_id' => $review->user_id,
+            'rating' => $review->rating,
+        ];
         $review->delete();
+
+        AuditLog::record(
+            event: 'admin_review_deleted',
+            description: "Admin menghapus ulasan #{$snapshot['review_id']} (rating {$snapshot['rating']}).",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: null,
+            metadata: $snapshot,
+            request: $request,
+        );
 
         return redirect()->route('admin.reviews.index')
             ->with('success', 'Ulasan berhasil dihapus.');

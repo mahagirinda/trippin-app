@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDestinationRequest;
 use App\Http\Requests\UpdateDestinationRequest;
+use App\Models\AuditLog;
 use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
@@ -59,6 +60,21 @@ class DestinationController extends Controller
 
         $destination = $this->mapsService->findOrCreateFromMap($validated, Auth::id());
 
+        AuditLog::record(
+            event: 'admin_destination_imported',
+            description: "Admin mengimpor destinasi '{$destination->name}' dari Maps.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: $destination,
+            metadata: [
+                'destination_id' => $destination->id,
+                'destination_name' => $destination->name,
+                'category' => $destination->category,
+            ],
+            request: $request,
+        );
+
         return redirect()->route('admin.destinations.index')
             ->with('success', "Destinasi '{$destination->name}' berhasil diimpor dari Maps ke katalog!");
     }
@@ -109,7 +125,22 @@ class DestinationController extends Controller
             $validated['cover_image'] = $path;
         }
 
-        Destination::create($validated);
+        $destination = Destination::create($validated);
+
+        AuditLog::record(
+            event: 'admin_destination_created',
+            description: "Admin menambahkan destinasi baru '{$destination->name}'.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: $destination,
+            metadata: [
+                'destination_id' => $destination->id,
+                'destination_name' => $destination->name,
+                'category' => $destination->category,
+            ],
+            request: $request,
+        );
 
         return redirect()->route('admin.destinations.index')
             ->with('success', 'Destinasi wisata berhasil ditambahkan!');
@@ -142,19 +173,52 @@ class DestinationController extends Controller
             $validated['cover_image'] = $path;
         }
 
-        $destination->update($validated);
+        $destination->fill($validated);
+        $changedFields = array_keys($destination->getDirty());
+        $destination->save();
+
+        AuditLog::record(
+            event: 'admin_destination_updated',
+            description: "Admin memperbarui destinasi '{$destination->name}'.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: $destination,
+            metadata: [
+                'destination_id' => $destination->id,
+                'destination_name' => $destination->name,
+                'changed_fields' => $changedFields,
+            ],
+            request: $request,
+        );
 
         return redirect()->route('admin.destinations.index')
             ->with('success', 'Destinasi wisata berhasil diperbarui!');
     }
 
-    public function destroy(Destination $destination): RedirectResponse
+    public function destroy(Request $request, Destination $destination): RedirectResponse
     {
         if ($destination->cover_image && Storage::disk('public')->exists($destination->cover_image)) {
             Storage::disk('public')->delete($destination->cover_image);
         }
 
+        $snapshot = [
+            'destination_id' => $destination->id,
+            'destination_name' => $destination->name,
+            'slug' => $destination->slug,
+        ];
         $destination->delete();
+
+        AuditLog::record(
+            event: 'admin_destination_deleted',
+            description: "Admin menghapus destinasi '{$snapshot['destination_name']}'.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: null,
+            metadata: $snapshot,
+            request: $request,
+        );
 
         return redirect()->route('admin.destinations.index')
             ->with('success', 'Destinasi wisata berhasil dihapus!');

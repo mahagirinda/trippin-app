@@ -78,10 +78,22 @@
                             Daftar
                         </a>
                     @else
-                        <div class="hidden sm:flex flex-col text-right">
-                            <span class="text-sm font-bold text-slate-800 leading-tight">{{ auth()->user()->name }}</span>
-                            <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Wisatawan' }}</span>
-                        </div>
+                        <a href="{{ route('profile.show') }}"
+                            class="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'hover:bg-slate-100' }}"
+                            title="Kelola Profil & Keamanan">
+                            @if(auth()->user()->avatarUrl())
+                                <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}"
+                                    class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
+                            @else
+                                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center border border-emerald-200 shrink-0">
+                                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                                </div>
+                            @endif
+                            <div class="hidden sm:flex flex-col text-right">
+                                <span class="text-sm font-bold text-slate-800 leading-tight">{{ auth()->user()->name }}</span>
+                                <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Profil Saya' }}</span>
+                            </div>
+                        </a>
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="inline-flex items-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 transition" title="Logout">
@@ -112,6 +124,9 @@
                     </a>
                     <a href="{{ route('favorites.index') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('favorites.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
                         Favorit
+                    </a>
+                    <a href="{{ route('profile.show') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('profile.*') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:bg-slate-50' }}">
+                        Profil & Keamanan
                     </a>
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.*') ? 'text-indigo-700 bg-indigo-50' : 'text-indigo-600 hover:bg-indigo-50' }}">

@@ -126,13 +126,55 @@
                     @enderror
                 </div>
 
-                <div>
+                <div data-password-strength-wrapper>
                     <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi (Min. 8 Karakter) *</label>
                     <div class="relative">
                         <input id="password" name="password" type="password" autocomplete="new-password" required
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            data-password-strength-input
+                            data-confirm-target="#password_confirmation"
+                            data-match-feedback="#register-password-match"
+                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
                             placeholder="••••••••">
+                        <button type="button" data-toggle-password="password" aria-pressed="false"
+                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                            Lihat
+                        </button>
                     </div>
+
+                    <!-- Real-time Password Strength Meter -->
+                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-semibold text-slate-600">Kekuatan Kata Sandi</span>
+                            <span data-password-strength-label aria-live="polite" class="font-bold text-slate-400">Belum diisi</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div data-password-strength-bar role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                                class="h-full w-0 bg-slate-200 rounded-full transition-all duration-300"></div>
+                        </div>
+                        <ul class="grid grid-cols-2 gap-x-3 gap-y-1 pt-1 text-[11px] font-medium">
+                            <li data-password-criteria="length" class="flex items-center gap-1.5 text-slate-500 transition">
+                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                                <span>Minimal 8 karakter</span>
+                            </li>
+                            <li data-password-criteria="upper" class="flex items-center gap-1.5 text-slate-500 transition">
+                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                                <span>Huruf besar (A-Z)</span>
+                            </li>
+                            <li data-password-criteria="lower" class="flex items-center gap-1.5 text-slate-500 transition">
+                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                                <span>Huruf kecil (a-z)</span>
+                            </li>
+                            <li data-password-criteria="number" class="flex items-center gap-1.5 text-slate-500 transition">
+                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                                <span>Angka (0-9)</span>
+                            </li>
+                            <li data-password-criteria="symbol" class="flex items-center gap-1.5 text-slate-500 transition col-span-2">
+                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                                <span>Simbol khusus (!@#$%^&*)</span>
+                            </li>
+                        </ul>
+                    </div>
+
                     @error('password')
                         <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
                     @enderror
@@ -142,9 +184,14 @@
                     <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi *</label>
                     <div class="relative">
                         <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
                             placeholder="••••••••">
+                        <button type="button" data-toggle-password="password_confirmation" aria-pressed="false"
+                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                            Lihat
+                        </button>
                     </div>
+                    <p id="register-password-match" class="mt-1.5 text-[11px] font-semibold hidden" aria-live="polite"></p>
                 </div>
 
                 <button type="submit"
