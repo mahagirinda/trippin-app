@@ -88,6 +88,11 @@
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
                         <span>Moderasi Ulasan</span>
                     </a>
+                    <a href="{{ route('admin.audit-logs.index') }}"
+                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('admin.audit-logs.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span>Audit Log Keamanan</span>
+                    </a>
                 </div>
             </div>
 
@@ -103,15 +108,20 @@
                 </a>
 
                 <div class="flex items-center justify-between pt-1">
-                    <div class="flex items-center gap-2.5 overflow-hidden">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30 flex-shrink-0">
-                            {{ substr(auth()->user()->name, 0, 1) }}
-                        </div>
+                    <a href="{{ route('profile.show') }}" class="flex items-center gap-2.5 overflow-hidden group" title="Kelola Profil & Keamanan">
+                        @if(auth()->user()->avatarUrl())
+                            <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}"
+                                class="w-8 h-8 rounded-xl object-cover border border-emerald-500/30 shrink-0">
+                        @else
+                            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30 shrink-0">
+                                {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                            </div>
+                        @endif
                         <div class="truncate">
-                            <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-[10px] text-slate-400 truncate">Administrator</p>
+                            <p class="text-xs font-bold text-white group-hover:text-emerald-300 truncate transition">{{ auth()->user()->name }}</p>
+                            <p class="text-[10px] text-slate-400 truncate">Profil & Keamanan</p>
                         </div>
-                    </div>
+                    </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition" title="Logout">
@@ -164,6 +174,7 @@
                         <a href="{{ route('admin.users.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Pengguna</a>
                         <a href="{{ route('admin.itineraries.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.itineraries.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Semua Itinerary</a>
                         <a href="{{ route('admin.reviews.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.reviews.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Moderasi Ulasan</a>
+                        <a href="{{ route('admin.audit-logs.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.audit-logs.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Audit Log Keamanan</a>
                     </div>
 
                     <div class="pt-3 border-t border-slate-800">
