@@ -83,9 +83,14 @@
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl {{ $u->role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700' }} flex items-center justify-center font-bold text-xs flex-shrink-0">
-                                        {{ substr($u->name, 0, 1) }}
-                                    </div>
+                                    @if($u->avatarUrl())
+                                        <img src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}"
+                                            class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
+                                    @else
+                                        <div class="w-9 h-9 rounded-xl {{ $u->role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700' }} flex items-center justify-center font-bold text-xs shrink-0">
+                                            {{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}
+                                        </div>
+                                    @endif
                                     <div>
                                         <p class="font-bold text-slate-900">{{ $u->name }}</p>
                                         <p class="text-[11px] text-slate-400">{{ $u->email }}</p>
@@ -93,9 +98,16 @@
                                 </div>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $u->role === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
-                                    {{ $u->role === 'admin' ? 'Administrator' : 'Wisatawan' }}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $u->role === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                                        {{ $u->role === 'admin' ? 'Administrator' : 'Wisatawan' }}
+                                    </span>
+                                    @if($u->isLocked())
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                            Ditangguhkan
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">
                                 {{ $u->itineraries_count }}
@@ -110,6 +122,14 @@
                                 {{ $u->created_at->format('d M Y') }}
                             </td>
                             <td class="py-3.5 px-4 text-right space-x-1">
+                                @if($u->isLocked())
+                                    <form action="{{ route('admin.users.unlock', $u) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
+                                            Buka Kunci
+                                        </button>
+                                    </form>
+                                @endif
                                 <a href="{{ route('admin.users.edit', $u) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
                                     Edit Peran
                                 </a>
