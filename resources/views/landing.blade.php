@@ -145,7 +145,7 @@
             <div id="heroCarousel" class="relative overflow-hidden rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-700" aria-roledescription="carousel" aria-label="Destinasi unggulan nusantara">
                 <div data-carousel-track class="flex transition-transform duration-700 ease-out">
                     @foreach($slides as $slide)
-                        <div class="w-full shrink-0 relative min-h-[320px] sm:min-h-[380px] flex items-end px-6 py-10 sm:px-16 sm:py-14 text-white" style="background-image: linear-gradient(135deg, {{ $slide['from'] }}, {{ $slide['to'] }});" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ count($slides) }}">
+                        <div class="w-full shrink-0 relative min-h-[320px] sm:min-h-[380px] flex items-end px-14 py-10 sm:px-16 sm:py-14 text-white" style="background-image: linear-gradient(135deg, {{ $slide['from'] }}, {{ $slide['to'] }});" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ count($slides) }}">
                             <span class="absolute top-6 right-6 sm:top-10 sm:right-20 text-7xl sm:text-9xl opacity-90 select-none" aria-hidden="true">{{ $slide['emoji'] }}</span>
                             <div class="relative max-w-xl space-y-3 pb-6">
                                 <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">{{ $slide['category'] }}</span>
@@ -278,9 +278,9 @@
                 @foreach($featuredDestinations as $dest)
                     <div class="group bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col">
                         <!-- Card Image -->
-                        <div class="relative h-52 bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                        <div class="relative h-52 bg-slate-100 dark:bg-slate-700 overflow-hidden {{ $dest->cover_image ? 'skeleton' : '' }}">
                             @if($dest->cover_image)
-                                <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                               <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" loading="lazy" onload="this.parentElement.classList.remove('skeleton')" onerror="this.parentElement.classList.remove('skeleton')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-600/20 to-sky-600/30 flex items-center justify-center group-hover:scale-105 transition duration-500">
                                     <span class="text-5xl">
