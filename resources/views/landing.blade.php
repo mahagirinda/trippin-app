@@ -134,6 +134,50 @@
         </div>
     </section>
 
+    <!-- Destinasi Unggulan Nusantara (Carousel) -->
+    <section class="pb-16 bg-slate-50 dark:bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6">
+                <h2 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Unggulan Nusantara</h2>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Surga Wisata yang Wajib Dikunjungi</h3>
+            </div>
+
+            <div id="heroCarousel" class="relative overflow-hidden rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-700" aria-roledescription="carousel" aria-label="Destinasi unggulan nusantara">
+                <div data-carousel-track class="flex transition-transform duration-700 ease-out">
+                    @foreach($slides as $slide)
+                        <div class="w-full shrink-0 relative min-h-[320px] sm:min-h-[380px] flex items-end px-6 py-10 sm:px-16 sm:py-14 text-white" style="background-image: linear-gradient(135deg, {{ $slide['from'] }}, {{ $slide['to'] }});" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ count($slides) }}">
+                            <span class="absolute top-6 right-6 sm:top-10 sm:right-20 text-7xl sm:text-9xl opacity-90 select-none" aria-hidden="true">{{ $slide['emoji'] }}</span>
+                            <div class="relative max-w-xl space-y-3 pb-6">
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">{{ $slide['category'] }}</span>
+                                <h4 class="text-3xl sm:text-4xl font-extrabold leading-tight">{{ $slide['name'] }}</h4>
+                                <p class="text-sm font-semibold text-white/80">📍 {{ $slide['location'] }}</p>
+                                <p class="text-sm sm:text-base text-white/90 leading-relaxed">{{ $slide['tagline'] }}</p>
+                                <a href="{{ route('destinations.index') }}" class="inline-flex items-center gap-1.5 mt-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 text-sm font-bold hover:bg-slate-100 transition">
+                                    Jelajahi Katalog →
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Prev / Next -->
+                <button type="button" data-carousel-prev class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide sebelumnya">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" data-carousel-next class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide berikutnya">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <!-- Dots -->
+                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                    @foreach($slides as $slide)
+                        <button type="button" data-carousel-dot class="h-2 rounded-full transition-all {{ $loop->first ? 'w-6 bg-white' : 'w-2 bg-white/40' }}" aria-label="Ke slide {{ $loop->iteration }}"></button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Statistics Section -->
     <section class="border-y border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -297,6 +341,70 @@
         </div>
     </section>
 
+    <!-- Kurasi Suasana Liburan (Tabs) -->
+    <section class="py-20 bg-slate-50 dark:bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto space-y-4 mb-10">
+                <h2 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Kurasi Suasana Liburan</h2>
+                <h3 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Mau Liburan Seperti Apa?</h3>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Pilih suasana yang kamu cari, lalu lihat inspirasi tempat dan hidangan yang cocok.
+                </p>
+            </div>
+
+            <div role="tablist" class="flex flex-wrap justify-center gap-3 mb-10">
+                @foreach($vibes as $key => $vibe)
+                    <button type="button" role="tab" data-vibe-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                        class="px-5 py-2.5 rounded-full text-sm font-bold border transition {{ $loop->first ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:border-emerald-500' }}">
+                        <span class="mr-1" aria-hidden="true">{{ $vibe['emoji'] }}</span>{{ $vibe['label'] }}
+                    </button>
+                @endforeach
+            </div>
+
+            @foreach($vibes as $key => $vibe)
+                <div data-vibe-panel="{{ $key }}" role="tabpanel" class="{{ $loop->first ? '' : 'hidden' }}">
+                    <p class="text-center text-sm text-slate-600 dark:text-slate-400 mb-8">{{ $vibe['description'] }}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        @foreach($vibe['places'] as $place)
+                            <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition space-y-3">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center text-2xl">
+                                    {{ $vibe['emoji'] }}
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-900 dark:text-white">{{ $place['name'] }}</h4>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">📍 {{ $place['location'] }}</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{ $place['note'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="py-20 bg-white dark:bg-slate-950">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center space-y-4 mb-10">
+                <h2 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Pertanyaan Umum</h2>
+                <h3 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Masih Bingung? Cek Dulu di Sini</h3>
+            </div>
+
+            <div class="space-y-3">
+                @foreach($faqs as $faq)
+                    <details class="group bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 text-sm font-bold text-slate-900 dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+                            <span>{{ $faq['question'] }}</span>
+                            <svg class="w-5 h-5 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
+                        <div class="px-5 pb-5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            {{ $faq['answer'] }}
+                        </div>
+                    </details>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     <!-- Call to Action Banner -->
     <section class="py-20 bg-slate-900 dark:bg-slate-800 text-white relative overflow-hidden">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 relative z-10">
@@ -316,3 +424,94 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Carousel destinasi unggulan
+    (function () {
+        var root = document.getElementById('heroCarousel');
+        if (!root) return;
+
+        var track = root.querySelector('[data-carousel-track]');
+        var dots = root.querySelectorAll('[data-carousel-dot]');
+        var total = dots.length;
+        var index = 0;
+        var timer = null;
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function go(i) {
+            index = (i + total) % total;
+            track.style.transform = 'translateX(-' + (index * 100) + '%)';
+            dots.forEach(function (dot, n) {
+                var active = n === index;
+                dot.classList.toggle('w-6', active);
+                dot.classList.toggle('bg-white', active);
+                dot.classList.toggle('w-2', !active);
+                dot.classList.toggle('bg-white/40', !active);
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+        }
+
+        function start() {
+            if (reduceMotion || timer) return;
+            timer = setInterval(function () { go(index + 1); }, 5000);
+        }
+
+        function stop() {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        root.querySelector('[data-carousel-prev]').addEventListener('click', function () { go(index - 1); });
+        root.querySelector('[data-carousel-next]').addEventListener('click', function () { go(index + 1); });
+        dots.forEach(function (dot, n) {
+            dot.addEventListener('click', function () { go(n); });
+        });
+
+        root.addEventListener('mouseenter', stop);
+        root.addEventListener('mouseleave', start);
+        root.addEventListener('focusin', stop);
+        root.addEventListener('focusout', start);
+
+        // Geser di layar sentuh
+        var startX = null;
+        root.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+        root.addEventListener('touchend', function (e) {
+            if (startX !== null) {
+                var diff = e.changedTouches[0].clientX - startX;
+                if (Math.abs(diff) > 50) go(diff < 0 ? index + 1 : index - 1);
+            }
+            startX = null;
+            start();
+        });
+
+        start();
+    })();
+
+    // Tab kurasi suasana liburan
+    (function () {
+        var tabs = document.querySelectorAll('[data-vibe-tab]');
+        var panels = document.querySelectorAll('[data-vibe-panel]');
+        if (!tabs.length) return;
+
+        var activeClasses = ['bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md', 'shadow-emerald-600/30'];
+        var inactiveClasses = ['bg-white', 'text-slate-600', 'border-slate-200', 'hover:border-emerald-400', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:border-slate-700', 'dark:hover:border-emerald-500'];
+
+        function select(key) {
+            tabs.forEach(function (tab) {
+                var on = tab.getAttribute('data-vibe-tab') === key;
+                activeClasses.forEach(function (c) { tab.classList.toggle(c, on); });
+                inactiveClasses.forEach(function (c) { tab.classList.toggle(c, !on); });
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            panels.forEach(function (panel) {
+                panel.classList.toggle('hidden', panel.getAttribute('data-vibe-panel') !== key);
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () { select(tab.getAttribute('data-vibe-tab')); });
+        });
+    })();
+</script>
+@endpush
