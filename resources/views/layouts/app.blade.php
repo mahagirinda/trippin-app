@@ -281,6 +281,54 @@
             } catch (e) {}
         });
     </script>
+        <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-24 right-4 z-[60] flex flex-col gap-3 w-[calc(100%-2rem)] max-w-sm pointer-events-none" aria-live="polite"></div>
+
+    <!-- Toast Notification: panggil window.showToast('pesan', 'success' | 'error') -->
+    <script>
+        window.showToast = function (message, type, duration) {
+            type = type === 'error' ? 'error' : 'success';
+            duration = duration || 4000;
+            var box = document.getElementById('toastContainer');
+            if (!box) return;
+
+            var styles = {
+                success: 'text-emerald-800 bg-emerald-50 border-emerald-200 dark:text-emerald-200 dark:bg-emerald-950 dark:border-emerald-500/30',
+                error: 'text-rose-800 bg-rose-50 border-rose-200 dark:text-rose-200 dark:bg-rose-950 dark:border-rose-500/30'
+            };
+
+            var toast = document.createElement('div');
+            toast.className = 'toast-enter pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-lg text-sm font-medium ' + styles[type];
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+            var icon = document.createElement('span');
+            icon.className = 'font-bold';
+            icon.textContent = type === 'error' ? '!' : '✓';
+
+            var msg = document.createElement('div');
+            msg.className = 'flex-1';
+            msg.textContent = message;
+
+            var close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'opacity-60 hover:opacity-100';
+            close.setAttribute('aria-label', 'Tutup');
+            close.textContent = '✕';
+
+            function remove() {
+                toast.style.transition = 'opacity 0.2s';
+                toast.style.opacity = '0';
+                setTimeout(function () { toast.remove(); }, 200);
+            }
+            close.addEventListener('click', remove);
+
+            toast.appendChild(icon);
+            toast.appendChild(msg);
+            toast.appendChild(close);
+            box.appendChild(toast);
+            setTimeout(remove, duration);
+        };
+    </script>
 
     @stack('scripts')
 </body>
