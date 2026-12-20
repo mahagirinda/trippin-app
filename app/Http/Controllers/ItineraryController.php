@@ -108,9 +108,88 @@ class ItineraryController extends Controller
             ];
         }
 
+        $dayColors = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#e11d48', '#0891b2'];
+        $mapDays = [];
+
+        foreach ($dayRoutes as $day => $data) {
+            $stops = [];
+            foreach ($data['items'] as $item) {
+                if (! $item->destination || $item->destination->latitude === null || $item->destination->longitude === null) {
+                    continue;
+                }
+
+                $routeInfo = $data['routes'][$item->id] ?? null;
+
+                $stops[] = [
+                    'item_id' => $item->id,
+                    'order_in_day' => $item->order_in_day,
+                    'name' => $item->destination->name,
+                    'slug' => $item->destination->slug,
+                    'location_name' => $item->destination->location_name,
+                    'category' => $item->destination->category,
+                    'latitude' => (float) $item->destination->latitude,
+                    'longitude' => (float) $item->destination->longitude,
+                    'notes' => $item->notes,
+                    'url' => route('destinations.show', $item->destination),
+                    'distance_from_prev_km' => $routeInfo['distance_km'] ?? null,
+                    'travel_minutes_from_prev' => $routeInfo['travel_minutes'] ?? null,
+                ];
+            }
+
+            $dayGoogleMapsUrl = null;
+            if (count($stops) === 1) {
+                $dayGoogleMapsUrl = sprintf(
+                    'https://www.google.com/maps/dir/?api=1&destination=%s,%s&travelmode=driving',
+                    $stops[0]['latitude'],
+                    $stops[0]['longitude']
+                );
+            } elseif (count($stops) >= 2) {
+                $firstStop = $stops[0];
+                $lastStop = $stops[count($stops) - 1];
+                $middleStops = array_slice($stops, 1, -1);
+
+                $queryParams = [
+                    'api' => '1',
+                    'origin' => $firstStop['latitude'].','.$firstStop['longitude'],
+                    'destination' => $lastStop['latitude'].','.$lastStop['longitude'],
+                    'travelmode' => 'driving',
+                ];
+
+                if (! empty($middleStops)) {
+                    $queryParams['waypoints'] = implode('|', array_map(
+                        static fn (array $stop): string => $stop['latitude'].','.$stop['longitude'],
+                        $middleStops
+                    ));
+                }
+
+                $dayGoogleMapsUrl = 'https://www.google.com/maps/dir/?'.http_build_query($queryParams);
+            }
+
+            $dayRoutes[$day]['google_maps_url'] = $dayGoogleMapsUrl;
+
+            $mapDays[] = [
+                'day_number' => (int) $day,
+                'color' => $dayColors[max(0, ((int) $day) - 1) % count($dayColors)],
+                'total_distance' => $data['total_distance'],
+                'total_travel_minutes' => $data['total_travel_minutes'],
+                'google_maps_url' => $dayGoogleMapsUrl,
+                'stops' => $stops,
+            ];
+        }
+
+        $basemaps = config('tripin.basemaps', []);
+        $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
+
         $allDestinations = Destination::orderBy('name')->get(['id', 'name', 'location_name', 'category']);
 
-        return view('itineraries.show', compact('itinerary', 'dayRoutes', 'allDestinations'));
+        return view('itineraries.show', compact(
+            'itinerary',
+            'dayRoutes',
+            'mapDays',
+            'basemaps',
+            'defaultBasemap',
+            'allDestinations'
+        ));
     }
 
     public function weather(Itinerary $itinerary): JsonResponse
@@ -121,8 +200,21 @@ class ItineraryController extends Controller
 
         $weatherData = [];
         $startDate = $itinerary->start_date;
+        $endDate = $itinerary->end_date;
+        $maxForecastDays = (int) config('tripin.forecast_days', 7);
 
-        foreach ($itinerary->items as $item) {
+        $rangeStart = $startDate?->format('Y-m-d');
+        $rangeEnd = $endDate?->format('Y-m-d');
+
+        if ($startDate && ! $endDate && $itinerary->items->isNotEmpty()) {
+            $maxDayNumber = max(1, (int) $itinerary->items->max('day_number'));
+            $rangeEnd = $startDate->copy()->addDays($maxDayNumber - 1)->format('Y-m-d');
+        }
+
+        $forecastsByCoordinate = [];
+        $primaryForecast = null;
+
+        foreach ($itinerary->items->sortBy(['day_number', 'order_in_day']) as $item) {
             $destination = $item->destination;
             if (! $destination || $destination->latitude === null || $destination->longitude === null) {
                 $weatherData[$item->id] = [
@@ -133,19 +225,65 @@ class ItineraryController extends Controller
                 continue;
             }
 
+            $lat = (float) $destination->latitude;
+            $lon = (float) $destination->longitude;
+            $coordKey = sprintf('%s_%s', round($lat, 4), round($lon, 4));
+
+            if (! array_key_exists($coordKey, $forecastsByCoordinate)) {
+                $forecastsByCoordinate[$coordKey] = $this->weatherService->getMultiDayForecast(
+                    $lat,
+                    $lon,
+                    $maxForecastDays,
+                    $rangeStart,
+                    $rangeEnd
+                );
+            }
+
+            $multiDay = $forecastsByCoordinate[$coordKey];
+
+            if ($primaryForecast === null) {
+                $primaryForecast = array_merge($multiDay, [
+                    'location_label' => $destination->name,
+                ]);
+            }
+
             $itemDate = $startDate
                 ? $startDate->copy()->addDays($item->day_number - 1)->format('Y-m-d')
                 : null;
 
-            $weather = $this->weatherService->getWeatherForDate(
-                (float) $destination->latitude,
-                (float) $destination->longitude,
-                $itemDate
-            );
+            $matchedDay = null;
+            if ($itemDate && ($multiDay['available'] ?? false)) {
+                foreach ($multiDay['days'] as $dayEntry) {
+                    if ($dayEntry['date'] === $itemDate) {
+                        $matchedDay = $dayEntry;
+                        break;
+                    }
+                }
+            }
+
+            if ($matchedDay !== null) {
+                $weather = [
+                    'available' => true,
+                    'temperature' => $matchedDay['temperature'],
+                    'temp_min' => $matchedDay['temp_min'],
+                    'temp_max' => $matchedDay['temp_max'],
+                    'humidity' => null,
+                    'wind_speed' => $matchedDay['wind_speed'],
+                    'precipitation_probability' => $matchedDay['precipitation_probability'],
+                    'weather_code' => $matchedDay['weather_code'],
+                    'description' => $matchedDay['description'],
+                    'icon' => $matchedDay['icon'],
+                    'is_forecast' => true,
+                    'fallback_current' => false,
+                    'date' => $matchedDay['date'],
+                ];
+            } else {
+                $weather = $this->weatherService->getWeatherForDate($lat, $lon, $itemDate);
+            }
 
             $dateLabel = null;
             if ($itemDate) {
-                $dateLabel = Carbon::parse($itemDate)->translatedFormat('d M Y');
+                $dateLabel = Carbon::parse($itemDate)->locale('id')->translatedFormat('d M Y');
             }
 
             $weatherData[$item->id] = array_merge($weather, [
@@ -158,6 +296,17 @@ class ItineraryController extends Controller
         return response()->json([
             'status' => 'success',
             'itinerary_id' => $itinerary->id,
+            'forecast' => $primaryForecast ?? [
+                'available' => false,
+                'is_forecast' => false,
+                'start_date' => $rangeStart,
+                'end_date' => $rangeEnd,
+                'days_count' => 0,
+                'location_label' => null,
+                'days' => [],
+                'fallback_reason' => 'no_items',
+                'message' => 'Tambahkan destinasi untuk melihat prakiraan cuaca multi-hari.',
+            ],
             'weather' => $weatherData,
         ]);
     }

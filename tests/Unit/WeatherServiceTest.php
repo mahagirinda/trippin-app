@@ -162,4 +162,129 @@ class WeatherServiceTest extends TestCase
         $this->assertTrue($weather['fallback_current']);
         $this->assertEquals(27.5, $weather['temperature']);
     }
+
+    public function test_get_multi_day_forecast_with_mocked_response_and_caching(): void
+    {
+        Cache::flush();
+
+        $startDate = now()->format('Y-m-d');
+        $dates = [
+            now()->format('Y-m-d'),
+            now()->addDays(1)->format('Y-m-d'),
+            now()->addDays(2)->format('Y-m-d'),
+        ];
+
+        Http::fake([
+            '*open-meteo.com*' => Http::response([
+                'daily' => [
+                    'time' => $dates,
+                    'weather_code' => [0, 2, 61],
+                    'temperature_2m_max' => [31.0, 30.0, 27.0],
+                    'temperature_2m_min' => [25.0, 24.0, 23.0],
+                    'precipitation_probability_max' => [10, 25, 80],
+                    'wind_speed_10m_max' => [12.0, 14.0, 19.0],
+                ],
+            ], 200),
+        ]);
+
+        $service = new WeatherService;
+        $forecast = $service->getMultiDayForecast(-8.7185, 115.1686, 3);
+
+        $this->assertTrue($forecast['available']);
+        $this->assertTrue($forecast['is_forecast']);
+        $this->assertEquals(3, $forecast['days_count']);
+        $this->assertEquals($startDate, $forecast['start_date']);
+        $this->assertEquals($dates[2], $forecast['end_date']);
+        $this->assertEquals('Hari ini', $forecast['days'][0]['day_label']);
+        $this->assertEquals('Hujan', $forecast['days'][2]['description']);
+        $this->assertEquals(80, $forecast['days'][2]['precipitation_probability']);
+
+        $cacheKey = sprintf('weather_multiday_%s_%s_%s_%s', round(-8.7185, 4), round(115.1686, 4), $dates[0], $dates[2]);
+        $this->assertTrue(Cache::has($cacheKey));
+
+        // Panggilan kedua membaca cache tanpa request baru
+        Http::fake([
+            '*open-meteo.com*' => Http::response(null, 500),
+        ]);
+
+        $cached = $service->getMultiDayForecast(-8.7185, 115.1686, 3);
+        $this->assertTrue($cached['available']);
+        $this->assertEquals(3, $cached['days_count']);
+    }
+
+    public function test_get_multi_day_forecast_respects_itinerary_date_range(): void
+    {
+        Cache::flush();
+
+        $startDate = now()->addDays(2)->format('Y-m-d');
+        $endDate = now()->addDays(5)->format('Y-m-d');
+        $dates = [
+            now()->addDays(2)->format('Y-m-d'),
+            now()->addDays(3)->format('Y-m-d'),
+            now()->addDays(4)->format('Y-m-d'),
+            now()->addDays(5)->format('Y-m-d'),
+        ];
+
+        Http::fake([
+            '*open-meteo.com*' => Http::response([
+                'daily' => [
+                    'time' => $dates,
+                    'weather_code' => [1, 1, 51, 0],
+                    'temperature_2m_max' => [30.0, 29.5, 28.0, 31.0],
+                    'temperature_2m_min' => [24.0, 24.5, 23.0, 25.0],
+                    'precipitation_probability_max' => [15, 20, 50, 5],
+                    'wind_speed_10m_max' => [10.0, 11.0, 16.0, 9.0],
+                ],
+            ], 200),
+        ]);
+
+        $service = new WeatherService;
+        $forecast = $service->getMultiDayForecast(-8.7185, 115.1686, 7, $startDate, $endDate);
+
+        $this->assertTrue($forecast['available']);
+        $this->assertEquals(4, $forecast['days_count']);
+        $this->assertEquals($startDate, $forecast['start_date']);
+        $this->assertEquals($endDate, $forecast['end_date']);
+        $this->assertEquals('Gerimis', $forecast['days'][2]['description']);
+    }
+
+    public function test_get_multi_day_forecast_returns_fallback_without_caching_failure(): void
+    {
+        Cache::flush();
+
+        $startDate = now()->format('Y-m-d');
+        $endDate = now()->addDays(2)->format('Y-m-d');
+
+        Http::fake([
+            '*open-meteo.com*' => Http::response('Server Error', 500),
+        ]);
+
+        $service = new WeatherService;
+        $failed = $service->getMultiDayForecast(-8.7185, 115.1686, 3);
+
+        $this->assertFalse($failed['available']);
+        $this->assertEquals('api_error', $failed['fallback_reason']);
+        $this->assertEmpty($failed['days']);
+
+        $cacheKey = sprintf('weather_multiday_%s_%s_%s_%s', round(-8.7185, 4), round(115.1686, 4), $startDate, $endDate);
+        $this->assertFalse(Cache::has($cacheKey));
+    }
+
+    public function test_get_multi_day_forecast_returns_out_of_range_fallback(): void
+    {
+        Cache::flush();
+
+        $service = new WeatherService;
+        $forecast = $service->getMultiDayForecast(
+            -8.7185,
+            115.1686,
+            7,
+            now()->addDays(25)->format('Y-m-d'),
+            now()->addDays(28)->format('Y-m-d')
+        );
+
+        $this->assertFalse($forecast['available']);
+        $this->assertEquals('out_of_range', $forecast['fallback_reason']);
+        $this->assertEmpty($forecast['days']);
+    }
 }

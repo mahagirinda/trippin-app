@@ -123,14 +123,26 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Interactive Leaflet Map (Col 8) -->
         <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900">Lokasi & Navigasi Peta</h2>
-                    <p class="text-xs text-slate-500">Koordinat: {{ $destination->latitude }}, {{ $destination->longitude }}</p>
+                    <p class="text-xs text-slate-500">Koordinat: {{ $destination->latitude }}, {{ $destination->longitude }} • Klik ikon layer di kanan atas peta untuk ganti basemap</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    OpenStreetMap
-                </span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $destination->latitude }},{{ $destination->longitude }}&travelmode=driving"
+                        target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                        <span>↗</span> Google Maps
+                    </a>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Multi-Basemap
+                    </span>
+                </div>
+            </div>
+
+            <div id="map-tile-warning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800 flex items-center gap-2">
+                <span>⚠️</span>
+                <span>Sebagian tile peta gagal dimuat. Periksa koneksi internet Anda atau coba ganti basemap.</span>
             </div>
 
             <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200">
@@ -191,6 +203,67 @@
                 </div>
             @endif
 
+            <!-- Prakiraan Multi-Hari -->
+            <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 id="forecastDaysHeading" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
+                        Prakiraan {{ $multiDayForecast['days_count'] > 0 ? $multiDayForecast['days_count'] : config('tripin.forecast_days', 7) }} Hari
+                    </h3>
+                    @if($multiDayForecast['available'] && count($multiDayForecast['days']) > 3)
+                        <div class="inline-flex items-center rounded-lg bg-slate-100 p-0.5 border border-slate-200/70" role="group" aria-label="Pilih rentang hari prakiraan">
+                            <button type="button" data-forecast-range="3" onclick="setDestinationForecastRange(3)"
+                                class="forecast-range-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-600 hover:text-slate-900 transition">
+                                3 Hari
+                            </button>
+                            <button type="button" data-forecast-range="7" onclick="setDestinationForecastRange(7)"
+                                class="forecast-range-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-slate-900 shadow-2xs transition">
+                                {{ count($multiDayForecast['days']) }} Hari
+                            </button>
+                        </div>
+                    @else
+                        <span class="text-[10px] font-semibold text-slate-400">Harian</span>
+                    @endif
+                </div>
+
+                @if($multiDayForecast['available'] && count($multiDayForecast['days']) > 0)
+                    <div class="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/50 overflow-hidden">
+                        @foreach($multiDayForecast['days'] as $dayIndex => $dayForecast)
+                            <div data-forecast-day-index="{{ $dayIndex }}" class="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-white transition" title="{{ $dayForecast['description'] }}">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-base leading-none shrink-0">{{ $dayForecast['icon'] }}</span>
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-800 leading-tight truncate">{{ $dayForecast['day_label'] }}</p>
+                                        <p class="text-[10px] text-slate-400 leading-tight">{{ $dayForecast['date_label'] }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 shrink-0">
+                                    @if($dayForecast['precipitation_probability'] !== null && $dayForecast['precipitation_probability'] > 0)
+                                        <span class="text-[10px] font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded-md border border-sky-100">
+                                            💧 {{ $dayForecast['precipitation_probability'] }}%
+                                        </span>
+                                    @endif
+                                    <span class="font-extrabold text-slate-800 tabular-nums text-[11px]">
+                                        @if($dayForecast['temp_min'] !== null && $dayForecast['temp_max'] !== null)
+                                            {{ round($dayForecast['temp_min']) }}° / {{ round($dayForecast['temp_max']) }}°
+                                        @elseif($dayForecast['temperature'] !== null)
+                                            {{ round($dayForecast['temperature']) }}°C
+                                        @else
+                                            —
+                                        @endif
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
+                        <span class="text-base shrink-0">⚠️</span>
+                        <span>{{ $multiDayForecast['message'] ?? 'Prakiraan mingguan sementara tidak tersedia.' }}</span>
+                    </div>
+                @endif
+            </div>
+
             <!-- Quick Travel Tip Card -->
             <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 space-y-1">
                 <p class="font-bold flex items-center gap-1.5 text-amber-800">
@@ -202,6 +275,116 @@
             </div>
         </div>
     </div>
+
+    <!-- Radar Wisata Terdekat (Nearby Places) -->
+    @php
+        $formattedRadius = rtrim(rtrim(number_format($nearbyRadiusKm, 1, '.', ''), '0'), '.');
+        $nearbyGridCols = $nearbyDestinations->count() <= 3
+            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5';
+    @endphp
+    <section id="nearby-places" class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Radar Haversine • {{ $formattedRadius }} km
+                    </span>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">Wisata Terdekat</h2>
+                <p class="text-xs text-slate-500">
+                    Rekomendasi destinasi lain dalam radius {{ $formattedRadius }} km dari {{ $destination->name }}
+                </p>
+            </div>
+            <span class="inline-flex items-center self-start sm:self-center px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700">
+                {{ $nearbyDestinations->count() }} ditemukan
+            </span>
+        </div>
+
+        @if($nearbyDestinations->isNotEmpty())
+            <div class="grid {{ $nearbyGridCols }} gap-4">
+                @foreach($nearbyDestinations as $entry)
+                    @php
+                        $nearbyDest = $entry['destination'];
+                        $nearbyRating = round((float) ($nearbyDest->reviews_avg_rating ?? 0), 1);
+                    @endphp
+                    <article class="group rounded-2xl border border-slate-200/80 bg-slate-50/40 hover:bg-white hover:border-emerald-300 hover:shadow-md transition overflow-hidden flex flex-col">
+                        <a href="{{ route('destinations.show', $nearbyDest) }}" class="relative h-32 bg-slate-100 overflow-hidden block">
+                            @if($nearbyDest->cover_image)
+                                <img src="{{ asset('storage/' . $nearbyDest->cover_image) }}" alt="{{ $nearbyDest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            @else
+                                <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/20 flex items-center justify-center">
+                                    <span class="text-4xl">
+                                        @if($nearbyDest->category === 'pantai') 🏖️
+                                        @elseif($nearbyDest->category === 'gunung') ⛰️
+                                        @elseif($nearbyDest->category === 'budaya') 🏛️
+                                        @elseif($nearbyDest->category === 'kuliner') 🍲
+                                        @else 🌴
+                                        @endif
+                                    </span>
+                                </div>
+                            @endif
+
+                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-slate-700 shadow-2xs uppercase tracking-wider">
+                                {{ $nearbyDest->category }}
+                            </span>
+                            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs">
+                                {{ number_format($entry['distance_km'], 1) }} km
+                            </span>
+                        </a>
+
+                        <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                            <div class="space-y-1">
+                                <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition line-clamp-1">
+                                    <a href="{{ route('destinations.show', $nearbyDest) }}">{{ $nearbyDest->name }}</a>
+                                </h3>
+                                <p class="text-[11px] text-slate-500 flex items-center gap-1 line-clamp-1">
+                                    <svg class="w-3 h-3 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span class="truncate">{{ $nearbyDest->location_name }}</span>
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/70">
+                                    <span class="font-bold text-slate-700 flex items-center gap-1">
+                                        <span class="text-amber-400">★</span>
+                                        {{ number_format($nearbyRating, 1) }}
+                                    </span>
+                                    <span class="font-semibold text-indigo-700">
+                                        ~{{ $entry['travel_minutes'] }} menit
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('destinations.show', $nearbyDest) }}"
+                                        class="flex-1 text-center py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                                        Detail
+                                    </a>
+                                    <button type="button" onclick="focusNearbyMarker('{{ $nearbyDest->slug }}')"
+                                        class="py-1.5 px-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:text-emerald-700 text-slate-600 text-[11px] font-bold transition"
+                                        title="Sorot lokasi di peta">
+                                        📍 Peta
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div class="p-8 rounded-2xl bg-slate-50 border border-slate-100 text-center space-y-2">
+                <span class="text-3xl">📡</span>
+                <p class="text-sm font-bold text-slate-700">Belum ada wisata lain dalam radius {{ $formattedRadius }} km</p>
+                <p class="text-xs text-slate-500">Coba jelajahi katalog wisata untuk menemukan destinasi menarik di daerah lainnya.</p>
+                <div class="pt-2">
+                    <a href="{{ route('destinations.index') }}" class="inline-block px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition">
+                        Jelajahi Katalog Destinasi →
+                    </a>
+                </div>
+            </div>
+        @endif
+    </section>
 
     <!-- Reviews & Ratings Section -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-8">
@@ -359,42 +542,58 @@
 
 @push('scripts')
 <script>
+let detailMapController = null;
+
+function focusNearbyMarker(slug) {
+    if (detailMapController && typeof detailMapController.focusNearby === 'function') {
+        detailMapController.focusNearby(slug);
+    }
+}
+
+function setDestinationForecastRange(days) {
+    const rows = document.querySelectorAll('[data-forecast-day-index]');
+    const heading = document.getElementById('forecastDaysHeading');
+    const maxVisible = Math.min(days, rows.length);
+
+    rows.forEach((row) => {
+        const idx = parseInt(row.getAttribute('data-forecast-day-index'), 10);
+        row.classList.toggle('hidden', idx >= days);
+    });
+
+    if (heading && maxVisible > 0) {
+        heading.textContent = `Prakiraan ${maxVisible} Hari`;
+    }
+
+    document.querySelectorAll('[data-forecast-range]').forEach((btn) => {
+        const isActive = parseInt(btn.getAttribute('data-forecast-range'), 10) === days;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('shadow-2xs', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-    const lat = {{ $destination->latitude }};
-    const lng = {{ $destination->longitude }};
-    const mapContainer = document.getElementById('map');
-    const mapFallback = document.getElementById('map-fallback');
+    const origin = @json($originMapPoint);
+    const nearbyRadiusKm = @json((float) $nearbyRadiusKm);
+    const nearbyPlaces = @json($nearbyMapPoints);
+    const basemaps = @json($basemaps);
+    const defaultBasemap = @json($defaultBasemap);
 
-    try {
-        if (typeof L !== 'undefined') {
-            const map = L.map('map').setView([lat, lng], 13);
-
-            const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            });
-
-            tileLayer.on('tileerror', function() {
-                // Show graceful fallback message if tiles fail
-                console.warn('Map tile failed to load, keeping fallback ready.');
-            });
-
-            tileLayer.addTo(map);
-
-            const marker = L.marker([lat, lng]).addTo(map);
-            marker.bindPopup(`<strong>{{ addslashes($destination->name) }}</strong><br>{{ addslashes($destination->location_name) }}`).openPopup();
-
-            setTimeout(function() {
-                map.invalidateSize();
-            }, 300);
-        } else {
-            mapContainer.classList.add('hidden');
-            mapFallback.classList.remove('hidden');
-        }
-    } catch (e) {
-        console.error('Error initializing Leaflet map:', e);
-        mapContainer.classList.add('hidden');
-        mapFallback.classList.remove('hidden');
+    if (window.TripinMap && typeof window.TripinMap.initDestinationDetailMap === 'function') {
+        detailMapController = window.TripinMap.initDestinationDetailMap({
+            mapId: 'map',
+            fallbackId: 'map-fallback',
+            warningId: 'map-tile-warning',
+            origin,
+            nearbyRadiusKm,
+            nearbyPlaces,
+            basemaps,
+            defaultBasemap,
+        });
+    } else {
+        document.getElementById('map')?.classList.add('hidden');
+        document.getElementById('map-fallback')?.classList.remove('hidden');
     }
 });
 
