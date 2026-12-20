@@ -168,7 +168,7 @@
     </nav>
 
     <!-- Flash Alerts: pesan sukses/gagal tampil sebagai toast (lihat skrip di bawah); error validasi tetap tampil di sini -->
-    @if($errors->any())
+        @if($errors->count() > 1)
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
             <div class="mb-4 p-4 text-rose-800 bg-rose-50 dark:text-rose-200 dark:bg-rose-500/10 rounded-2xl border border-rose-200/80 dark:border-rose-500/30 shadow-xs relative">
                 <button type="button" onclick="this.parentElement.remove()" class="absolute top-4 right-4 text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 p-1">
@@ -315,6 +315,15 @@
             document.addEventListener('DOMContentLoaded', function () {
                 @if(session('success')) window.showToast(@json(session('success')), 'success'); @endif
                 @if(session('error')) window.showToast(@json(session('error')), 'error'); @endif
+            });
+        </script>
+    @endif
+
+    <!-- Toast otomatis untuk error validasi (mis. salah email/password) -->
+    @if($errors->any())
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                window.showToast(@json($errors->first()), 'error');
             });
         </script>
     @endif

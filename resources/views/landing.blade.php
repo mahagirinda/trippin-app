@@ -278,7 +278,7 @@
                 @foreach($featuredDestinations as $dest)
                     <div class="group bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col">
                         <!-- Card Image -->
-                        <div class="relative h-52 bg-slate-100 dark:bg-slate-700 overflow-hidden {{ $dest->cover_image ? 'skeleton' : '' }}">
+                       <div data-skeleton class="relative h-52 bg-slate-100 dark:bg-slate-700 overflow-hidden skeleton">
                             @if($dest->cover_image)
                                <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" loading="lazy" onload="this.parentElement.classList.remove('skeleton')" onerror="this.parentElement.classList.remove('skeleton')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             @else
@@ -512,6 +512,25 @@
         tabs.forEach(function (tab) {
             tab.addEventListener('click', function () { select(tab.getAttribute('data-vibe-tab')); });
         });
+    })();
+
+    // Skeleton loading kartu destinasi
+    (function () {
+        var boxes = document.querySelectorAll('[data-skeleton]');
+        if (!boxes.length) return;
+
+        function done(box) { box.classList.remove('skeleton'); }
+
+        boxes.forEach(function (box) {
+            var img = box.querySelector('img');
+            // Foto yang masih dimuat: skeleton dihapus oleh onload di tag img
+            if (img && !img.complete) return;
+            // Kartu tanpa foto, atau foto yang sudah ada di cache
+            setTimeout(function () { done(box); }, 800);
+        });
+
+        // Pengaman: apa pun yang terjadi, skeleton hilang setelah 6 detik
+        setTimeout(function () { boxes.forEach(done); }, 6000);
     })();
 </script>
 @endpush
