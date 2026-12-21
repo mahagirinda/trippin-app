@@ -5,9 +5,17 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Dark mode berbasis class: aktif saat <html> punya class "dark" */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Browser ikut memakai scrollbar/form bawaan versi gelap */
+html.dark {
+    color-scheme: dark;
 }
 
 /* Custom Tom Select Styling */
@@ -44,6 +52,73 @@
 .ts-dropdown .option {
     padding: 0.625rem 0.875rem !important;
     font-size: 0.875rem !important;
+}
+
+/* Tom Select: versi dark mode */
+.dark .ts-control,
+.dark .ts-wrapper.single .ts-control,
+.dark .ts-wrapper.multi .ts-control {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+.dark .ts-control input,
+.dark .ts-control .item {
+    color: #e2e8f0 !important;
+}
+.dark .ts-dropdown {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+.dark .ts-dropdown .active {
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    color: #6ee7b7 !important;
+}
+
+/* Skeleton loading */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #e5e7eb !important;
+    border-radius: 0.5rem;
+}
+.skeleton > * {
+    visibility: hidden;
+}
+.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    animation: skeleton-shimmer 1.4s infinite;
+}
+.dark .skeleton {
+    background: #334155 !important;
+}
+.dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Toast */
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.toast-enter {
+    animation: toast-in 0.25s ease-out;
 }
 
 /* Leaflet fallback basemap filters (used when CARTO_API_KEY is not configured) */
