@@ -52,6 +52,93 @@
 
     <!-- Days Container -->
     @if(count($dayRoutes) > 0)
+        <!-- Interactive Route Polyline Map -->
+        <section id="itineraryRouteMapSection" class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-lg font-extrabold text-slate-900">Peta Rute Perjalanan</h2>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Polyline • Basemap Switcher
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Garis lintasan perjalanan antartitik singgah dengan pin marker bernomor. Gunakan ikon layer di kanan atas peta untuk berganti basemap.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter hari pada peta">
+                    <button type="button" data-map-day-filter="all" onclick="filterItineraryMapDay('all')"
+                        class="map-day-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
+                        Semua Hari
+                    </button>
+                    @foreach($mapDays as $mapDay)
+                        <button type="button" data-map-day-filter="{{ $mapDay['day_number'] }}" onclick="filterItineraryMapDay('{{ $mapDay['day_number'] }}')"
+                            class="map-day-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            <span class="w-2 h-2 rounded-full" style="background-color: {{ $mapDay['color'] }};"></span>
+                            Hari {{ $mapDay['day_number'] }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div id="itinerary-map-tile-warning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800 flex items-center gap-2">
+                <span>⚠️</span>
+                <span>Sebagian tile peta gagal dimuat. Periksa koneksi internet Anda atau coba ganti basemap di sudut kanan atas peta.</span>
+            </div>
+
+            <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200">
+                <div id="itinerary-map" class="w-full h-full z-10"></div>
+                <div id="itinerary-map-fallback" class="hidden absolute inset-0 bg-slate-100 flex items-center justify-center text-center p-6 z-20">
+                    <div class="space-y-2">
+                        <span class="text-3xl">🗺️</span>
+                        <p class="text-sm font-bold text-slate-700">Peta rute sementara tidak tersedia</p>
+                        <p class="text-xs text-slate-500">Periksa koneksi internet Anda atau pastikan destinasi memiliki koordinat yang valid.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <div class="flex flex-wrap items-center gap-3">
+                    @foreach($mapDays as $mapDay)
+                        <span class="inline-flex items-center gap-1.5 font-semibold">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $mapDay['color'] }};"></span>
+                            Hari {{ $mapDay['day_number'] }}: {{ count($mapDay['stops']) }} titik
+                            @if($mapDay['total_distance'] > 0)
+                                ({{ $mapDay['total_distance'] }} km)
+                            @endif
+                        </span>
+                    @endforeach
+                </div>
+                <span class="text-slate-400">OpenStreetMap • OpenTopoMap • CartoDB</span>
+            </div>
+        </section>
+
+        <!-- Multi-Day Weather Forecast Widget (Async Loaded) -->
+        <section id="multiDayWeatherSection" class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-lg font-extrabold text-slate-900">Prakiraan Cuaca Multi-Hari</h2>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                            Open-Meteo
+                        </span>
+                    </div>
+                    <p id="multiDayWeatherSubtitle" class="text-xs text-slate-500">Memuat prakiraan sesuai rentang tanggal perjalanan...</p>
+                </div>
+                <button type="button" id="retryWeatherBtn" onclick="loadItineraryWeather()"
+                    class="hidden self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                    <span>↻</span> Coba Lagi
+                </button>
+            </div>
+
+            <div id="multiDayWeatherContent" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+                @for($i = 0; $i < 4; $i++)
+                    <div class="h-24 rounded-2xl bg-slate-100 animate-pulse border border-slate-200/60"></div>
+                @endfor
+            </div>
+        </section>
+
         <div class="space-y-8">
             @foreach($dayRoutes as $day => $data)
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
@@ -67,20 +154,29 @@
                             </div>
                         </div>
 
-                        <!-- Distance & Travel Time Stats -->
-                        @if($data['total_distance'] > 0)
-                            <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
-                                <div class="text-right">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Jarak Antar Rute</p>
-                                    <p class="text-xs font-extrabold text-indigo-700">{{ $data['total_distance'] }} km</p>
+                        <!-- Distance, Travel Time & Google Maps Route -->
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            @if(!empty($data['google_maps_url']))
+                                <a href="{{ $data['google_maps_url'] }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-xs font-bold text-blue-700 transition">
+                                    <span>↗</span> Rute di Google Maps
+                                </a>
+                            @endif
+
+                            @if($data['total_distance'] > 0)
+                                <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
+                                    <div class="text-right">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Jarak Antar Rute</p>
+                                        <p class="text-xs font-extrabold text-indigo-700">{{ $data['total_distance'] }} km</p>
+                                    </div>
+                                    <div class="w-px h-6 bg-slate-200"></div>
+                                    <div class="text-right">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estimasi Waktu Tempuh</p>
+                                        <p class="text-xs font-extrabold text-emerald-700">~{{ $data['total_travel_minutes'] }} menit</p>
+                                    </div>
                                 </div>
-                                <div class="w-px h-6 bg-slate-200"></div>
-                                <div class="text-right">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estimasi Waktu Tempuh</p>
-                                    <p class="text-xs font-extrabold text-emerald-700">~{{ $data['total_travel_minutes'] }} menit</p>
-                                </div>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Items Sequence -->
@@ -125,8 +221,16 @@
                                         </div>
                                     </div>
 
-                                    <!-- Actions: Move Up, Move Down, Delete -->
+                                    <!-- Actions: Map Focus, Move Up, Move Down, Delete -->
                                     <div class="flex items-center gap-1.5 self-end sm:self-center">
+                                        @if($item->destination && $item->destination->latitude !== null && $item->destination->longitude !== null)
+                                            <button type="button" onclick="focusItineraryStop({{ $item->id }})"
+                                                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 transition"
+                                                title="Sorot titik ini di peta rute">
+                                                📍 Peta
+                                            </button>
+                                        @endif
+
                                         @if(!$loop->first)
                                             <form action="{{ route('itineraries.items.update', [$itinerary, $item]) }}" method="POST">
                                                 @csrf
@@ -318,9 +422,72 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 
+function renderMultiDayForecast(forecast) {
+    const contentEl = document.getElementById('multiDayWeatherContent');
+    const subtitleEl = document.getElementById('multiDayWeatherSubtitle');
+    const retryBtn = document.getElementById('retryWeatherBtn');
+    if (!contentEl || !subtitleEl) return;
+
+    if (!forecast || !forecast.available || !Array.isArray(forecast.days) || !forecast.days.length) {
+        const message = (forecast && forecast.message)
+            ? forecast.message
+            : 'Prakiraan cuaca multi-hari sementara tidak tersedia.';
+        subtitleEl.textContent = 'Koneksi prakiraan cuaca tidak tersedia atau di luar rentang Open-Meteo.';
+        if (retryBtn) retryBtn.classList.remove('hidden');
+        contentEl.className = 'block';
+        contentEl.innerHTML = `
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-900 flex items-center gap-3">
+                <span class="text-xl shrink-0">⚠️</span>
+                <p class="font-medium leading-relaxed">${escapeHtml(message)}</p>
+            </div>
+        `;
+        return;
+    }
+
+    if (retryBtn) retryBtn.classList.add('hidden');
+    const locLabel = forecast.location_label ? ` di sekitar ${forecast.location_label}` : '';
+    subtitleEl.textContent = `Prakiraan ${forecast.days.length} hari (${forecast.start_date} s.d. ${forecast.end_date})${locLabel}`;
+
+    const colClass = forecast.days.length <= 4
+        ? 'grid grid-cols-2 sm:grid-cols-4 gap-3'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3';
+    contentEl.className = colClass;
+
+    contentEl.innerHTML = forecast.days.map(day => {
+        const tempLabel = (day.temp_min !== null && day.temp_max !== null && day.temp_min !== undefined && day.temp_max !== undefined)
+            ? `${Math.round(day.temp_min)}° / ${Math.round(day.temp_max)}°`
+            : (day.temperature !== null && day.temperature !== undefined ? `${Math.round(day.temperature)}°C` : '—');
+        const rainBadge = (day.precipitation_probability !== null && day.precipitation_probability !== undefined && day.precipitation_probability > 0)
+            ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded-md border border-sky-100">💧 ${escapeHtml(day.precipitation_probability)}%</span>`
+            : '';
+
+        return `
+            <div class="p-3 rounded-2xl bg-gradient-to-br from-sky-50/80 to-white border border-sky-100 text-center space-y-1.5 hover:border-sky-300 transition" title="${escapeHtml(day.description || '')}">
+                <p class="text-[11px] font-extrabold text-slate-800 leading-tight">${escapeHtml(day.day_label || '')}</p>
+                <p class="text-[10px] text-slate-400 leading-tight">${escapeHtml(day.date_label || day.date || '')}</p>
+                <div class="text-2xl leading-none py-1">${escapeHtml(day.icon || '🌤️')}</div>
+                <p class="text-xs font-extrabold text-slate-900 tabular-nums">${escapeHtml(tempLabel)}</p>
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(day.description || '')}</p>
+                ${rainBadge ? `<div class="pt-0.5">${rainBadge}</div>` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
 function loadItineraryWeather() {
     const weatherBoxes = document.querySelectorAll('[data-weather-item-id]');
-    if (!weatherBoxes.length) return;
+    const multiDaySection = document.getElementById('multiDayWeatherSection');
+    if (!weatherBoxes.length && !multiDaySection) return;
+
+    const retryBtn = document.getElementById('retryWeatherBtn');
+    const contentEl = document.getElementById('multiDayWeatherContent');
+    if (retryBtn) retryBtn.classList.add('hidden');
+    if (contentEl && multiDaySection) {
+        contentEl.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3';
+        contentEl.innerHTML = Array.from({ length: 4 }, () =>
+            '<div class="h-24 rounded-2xl bg-slate-100 animate-pulse border border-slate-200/60"></div>'
+        ).join('');
+    }
 
     const weatherUrl = '{{ route("itineraries.weather", $itinerary) }}';
 
@@ -338,6 +505,8 @@ function loadItineraryWeather() {
         if (data.status !== 'success' || !data.weather) {
             throw new Error('Data format error');
         }
+
+        renderMultiDayForecast(data.forecast);
 
         weatherBoxes.forEach(box => {
             const itemId = box.getAttribute('data-weather-item-id');
@@ -410,6 +579,10 @@ function loadItineraryWeather() {
     })
     .catch(err => {
         console.warn('Weather fetch error:', err);
+        renderMultiDayForecast({
+            available: false,
+            message: 'Koneksi ke layanan cuaca terputus. Silakan periksa jaringan Anda lalu klik Coba Lagi.'
+        });
         weatherBoxes.forEach(box => {
             box.innerHTML = `
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/70 text-[11px] text-slate-400">
@@ -421,8 +594,54 @@ function loadItineraryWeather() {
     });
 }
 
+let itineraryMapController = null;
+
+function initItineraryMap() {
+    const mapDays = @json($mapDays);
+    const basemaps = @json($basemaps);
+    const defaultBasemap = @json($defaultBasemap);
+
+    if (!document.getElementById('itinerary-map')) return;
+
+    if (window.TripinMap && typeof window.TripinMap.initItineraryRouteMap === 'function') {
+        itineraryMapController = window.TripinMap.initItineraryRouteMap({
+            mapId: 'itinerary-map',
+            fallbackId: 'itinerary-map-fallback',
+            warningId: 'itinerary-map-tile-warning',
+            dayRoutes: mapDays,
+            basemaps,
+            defaultBasemap,
+        });
+    } else {
+        document.getElementById('itinerary-map')?.classList.add('hidden');
+        document.getElementById('itinerary-map-fallback')?.classList.remove('hidden');
+    }
+}
+
+function filterItineraryMapDay(day) {
+    document.querySelectorAll('[data-map-day-filter]').forEach(btn => {
+        const isActive = btn.getAttribute('data-map-day-filter') === String(day);
+        btn.classList.toggle('bg-slate-900', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-slate-100', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+        btn.classList.toggle('hover:bg-slate-200', !isActive);
+    });
+
+    if (itineraryMapController && typeof itineraryMapController.filterDay === 'function') {
+        itineraryMapController.filterDay(day);
+    }
+}
+
+function focusItineraryStop(itemId) {
+    if (itineraryMapController && typeof itineraryMapController.focusStop === 'function') {
+        itineraryMapController.focusStop(itemId);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     initDestinationTomSelect();
+    initItineraryMap();
     loadItineraryWeather();
 });
 </script>

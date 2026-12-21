@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Destination;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -59,6 +60,75 @@ class MapsService
         $minutes = (int) round($hours * 60);
 
         return max(1, $minutes);
+    }
+
+    /**
+     * Cari destinasi wisata terdekat dalam radius tertentu menggunakan formula Haversine.
+     *
+     * @return Collection<int, array{destination: Destination, distance_km: float, travel_minutes: int}>
+     */
+    public function getNearbyDestinations(Destination $origin, ?float $radiusKm = null, int $limit = 5): Collection
+    {
+        $radius = $radiusKm ?? (float) config('tripin.nearby_radius_km', 15.0);
+
+        if ($radius <= 0 || $limit <= 0) {
+            return collect();
+        }
+
+        $originLat = (float) $origin->latitude;
+        $originLon = (float) $origin->longitude;
+
+        // Bounding-box pre-filter (~111.045 km per derajat lintang) agar kompatibel di SQLite & MySQL.
+        $latDelta = $radius / 111.045;
+        $cosLat = abs(cos(deg2rad($originLat)));
+        $lonDelta = $cosLat > 0.0001
+            ? min(180.0, $radius / (111.045 * $cosLat))
+            : 180.0;
+
+        $query = Destination::query()
+            ->withAvg('reviews', 'rating')
+            ->whereKeyNot($origin->id)
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [
+                max(-90.0, $originLat - $latDelta),
+                min(90.0, $originLat + $latDelta),
+            ]);
+
+        if ($lonDelta < 180.0 && ($originLon - $lonDelta) >= -180.0 && ($originLon + $lonDelta) <= 180.0) {
+            $query->whereBetween('longitude', [
+                $originLon - $lonDelta,
+                $originLon + $lonDelta,
+            ]);
+        }
+
+        return $query->get()
+            ->map(function (Destination $candidate) use ($originLat, $originLon): array {
+                $distanceKm = $this->calculateDistance(
+                    $originLat,
+                    $originLon,
+                    (float) $candidate->latitude,
+                    (float) $candidate->longitude
+                );
+
+                return [
+                    'destination' => $candidate,
+                    'distance_km' => $distanceKm,
+                    'travel_minutes' => $this->estimateTravelMinutes($distanceKm),
+                ];
+            })
+            ->filter(fn (array $entry): bool => $entry['distance_km'] <= $radius)
+            ->sort(function (array $a, array $b): int {
+                $distanceCmp = $a['distance_km'] <=> $b['distance_km'];
+
+                if ($distanceCmp !== 0) {
+                    return $distanceCmp;
+                }
+
+                return strcmp($a['destination']->name, $b['destination']->name);
+            })
+            ->take($limit)
+            ->values();
     }
 
     /**
