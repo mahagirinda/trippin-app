@@ -3,20 +3,20 @@
 @section('title', 'Profil & Keamanan Akun — Tripin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 space-y-4 sm:space-y-8">
     <!-- Profile Header Banner -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white p-6 sm:p-8 shadow-xl border border-slate-800">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white p-4 sm:p-8 shadow-xl border border-slate-800">
         <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="flex items-center gap-5">
+            <div class="flex items-start sm:items-center gap-3 sm:gap-5">
                 <div class="relative shrink-0">
                     @if($user->avatarUrl())
                         <img src="{{ $user->avatarUrl() }}" alt="Avatar {{ $user->name }}" referrerpolicy="no-referrer"
-                            class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-4 ring-white/15 shadow-lg">
+                            class="size-14 sm:size-24 rounded-2xl object-cover ring-4 ring-white/15 shadow-lg">
                     @else
-                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 flex items-center justify-center text-3xl font-black shadow-lg">
+                        <div class="size-14 sm:size-24 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 flex items-center justify-center text-3xl font-black shadow-lg">
                             {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                         </div>
                     @endif
@@ -24,7 +24,7 @@
 
                 <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">{{ $user->name }}</h1>
+                        <h1 class="text-xl sm:text-3xl font-black tracking-tight">{{ $user->name }}</h1>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider {{ $user->isAdmin() ? 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/40' : 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' }}">
                             {{ $user->isAdmin() ? 'Administrator' : 'Wisatawan' }}
                         </span>
@@ -52,15 +52,15 @@
 
             <!-- Account Quick Stats -->
             <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
-                <div class="px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
+                <div class="px-1 sm:px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
                     <p class="text-xl font-black text-white">{{ $user->itineraries_count }}</p>
                     <p class="text-[11px] font-semibold text-slate-300">Itinerary</p>
                 </div>
-                <div class="px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
+                <div class="px-1 sm:px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
                     <p class="text-xl font-black text-white">{{ $user->reviews_count }}</p>
                     <p class="text-[11px] font-semibold text-slate-300">Ulasan</p>
                 </div>
-                <div class="px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
+                <div class="px-1 sm:px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 text-center">
                     <p class="text-xl font-black text-white">{{ $user->favorites_count }}</p>
                     <p class="text-[11px] font-semibold text-slate-300">Favorit</p>
                 </div>
@@ -69,15 +69,15 @@
     </div>
 
     <!-- Top Forms Grid: Edit Profile & Change Password -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <!-- Edit Profile & Avatar Card -->
-        <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+        <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Informasi Profil & Avatar</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Perbarui identitas wisatawan, kontak, dan foto profil Anda</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-200 dark:border-emerald-500/30">
+                <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-200 dark:border-emerald-500/30">
                     Data Diri
                 </span>
             </div>
@@ -100,7 +100,7 @@
                         </div>
                     </div>
 
-                    <div class="grow space-y-2">
+                    <div class="min-w-0 grow space-y-2">
                         <label for="avatar" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                             Foto Avatar (JPG, PNG, WEBP • Maks. 2MB)
                         </label>
@@ -161,7 +161,7 @@
 
                 <div class="pt-2 flex justify-end">
                     <button type="submit"
-                        class="px-6 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition">
+                        class="max-sm:w-full px-6 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition">
                         Simpan Perubahan Profil
                     </button>
                 </div>
@@ -169,7 +169,7 @@
         </section>
 
         <!-- Change Password Card -->
-        <section class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+        <section class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -181,7 +181,7 @@
                             : 'Akun Anda terdaftar melalui Google. Buat kata sandi agar juga dapat masuk menggunakan email dan kata sandi.' }}
                     </p>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-500/30">
+                <span class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-500/30">
                     OWASP
                 </span>
             </div>
@@ -287,7 +287,7 @@
     </div>
 
     <!-- Session Manager Card -->
-    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-5">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -303,8 +303,8 @@
         </div>
 
         <!-- Active Sessions Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <div class="@container overflow-x-auto">
+            <table class="record-table w-full text-left text-xs text-slate-600 dark:text-slate-300">
                 <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Perangkat & Browser</th>
@@ -335,10 +335,10 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
+                            <td data-label="Alamat IP" class="py-4 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
                                 {{ $session->ip_address }}
                             </td>
-                            <td class="py-4 px-4">
+                            <td data-label="Aktif terakhir" class="py-4 px-4">
                                 <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $session->last_active_human }}</p>
                                 <p class="text-[11px] text-slate-400 dark:text-slate-500">{{ $session->last_active_at->format('d M Y, H:i:s') }}</p>
                             </td>
@@ -402,7 +402,7 @@
                     </div>
 
                     <button type="submit"
-                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-600/20 transition whitespace-nowrap">
+                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-600/20 transition sm:whitespace-nowrap">
                         Keluar dari Semua Perangkat Lain
                     </button>
                 </form>
@@ -418,7 +418,7 @@
     </section>
 
     <!-- User Security & Login History Table -->
-    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-4">
             <div>
                 <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Riwayat Login & Aktivitas Keamanan</h2>
@@ -432,8 +432,8 @@
             @endif
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <div class="@container overflow-x-auto">
+            <table class="record-table w-full text-left text-xs text-slate-600 dark:text-slate-300">
                 <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Aktivitas</th>
@@ -451,7 +451,7 @@
                                 <p class="font-bold text-slate-900 dark:text-white">{{ $log->eventLabel() }}</p>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $log->description }}</p>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td data-label="Status" class="py-3.5 px-4">
                                 @if($log->status === 'success')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                                         Berhasil
@@ -466,16 +466,16 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
+                            <td data-label="Alamat IP" class="py-3.5 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
                                 {{ $log->ip_address ?? '-' }}
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td data-label="Perangkat" class="py-3.5 px-4">
                                 <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $parsedAgent['platform'] }} • {{ $parsedAgent['browser'] }}</p>
                                 <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-xs" title="{{ $log->user_agent }}">
                                     {{ \Illuminate\Support\Str::limit($log->user_agent ?? '-', 55) }}
                                 </p>
                             </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <td data-label="Waktu" class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $log->created_at->format('d M Y, H:i:s') }}</p>
                                 <p class="text-[11px] text-slate-400 dark:text-slate-500">{{ $log->created_at->diffForHumans() }}</p>
                             </td>

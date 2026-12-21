@@ -3,9 +3,9 @@
 @section('title', 'Admin Dashboard — Tripin Control Center')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="max-w-7xl mx-auto space-y-4 sm:space-y-8">
     <!-- Header Greeting -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
                 <span>🛡️</span> Mode Kontrol Penuh Administrator
@@ -13,20 +13,20 @@
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Selamat Datang, {{ auth()->user()->name }}!</h1>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau seluruh pengguna, kelola semua rencana perjalanan, dan kontrol data destinasi secara terpusat.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
             <a href="{{ route('admin.destinations.import-maps') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                class="inline-flex items-center justify-center min-h-11 sm:min-h-0 gap-2 px-2 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
                 <span>🗺️ Ambil dari Maps</span>
             </a>
             <a href="{{ route('admin.destinations.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+                class="inline-flex items-center justify-center min-h-11 sm:min-h-0 gap-2 px-2 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
                 <span>+ Destinasi Manual</span>
             </a>
         </div>
     </div>
 
     <!-- 4 Stats Counters -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="admin-stats grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5">
         <!-- Total Users -->
         <a href="{{ route('admin.users.index') }}" class="group bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:border-indigo-400 dark:hover:border-indigo-400 hover:shadow-md transition flex items-center justify-between">
             <div>
@@ -79,7 +79,7 @@
     <!-- Recent Activities Grid (Users, Itineraries, Reviews) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Pengguna Baru -->
-        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 space-y-4 shadow-xs">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-4 sm:p-6 space-y-4 shadow-xs">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <h3 class="font-extrabold text-slate-900 dark:text-white text-sm flex items-center gap-2">
                     <span>👥</span> Pengguna Baru
@@ -109,7 +109,7 @@
         </div>
 
         <!-- Itinerary Baru -->
-        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 space-y-4 shadow-xs">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-4 sm:p-6 space-y-4 shadow-xs">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <h3 class="font-extrabold text-slate-900 dark:text-white text-sm flex items-center gap-2">
                     <span>📅</span> Itinerary Terbaru
@@ -120,7 +120,7 @@
                 @forelse($latestItineraries as $itn)
                     <div class="py-3 space-y-1">
                         <div class="flex items-center justify-between gap-2">
-                            <a href="{{ route('admin.itineraries.show', $itn) }}" class="text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 truncate">
+                            <a href="{{ route('admin.itineraries.show', $itn) }}" class="text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 line-clamp-2 wrap-anywhere">
                                 {{ $itn->title }}
                             </a>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex-shrink-0">
@@ -139,7 +139,7 @@
         </div>
 
         <!-- Ulasan Terbaru -->
-        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 space-y-4 shadow-xs">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-4 sm:p-6 space-y-4 shadow-xs">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <h3 class="font-extrabold text-slate-900 dark:text-white text-sm flex items-center gap-2">
                     <span>⭐</span> Ulasan Masuk

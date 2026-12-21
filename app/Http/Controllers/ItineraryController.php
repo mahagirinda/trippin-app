@@ -36,12 +36,20 @@ class ItineraryController extends Controller
 
     public function index(): View
     {
-        $itineraries = Itinerary::where('user_id', Auth::id())
+        $user = Auth::user();
+        $itineraries = $user->itineraries()
             ->with(['items.destination'])
+            ->withSum('expenses', 'amount')
             ->latest()
+            ->latest('id')
             ->paginate(9);
 
-        return view('itineraries.index', compact('itineraries'));
+        $calendarTrips = $user->itineraries()
+            ->whereNotNull('start_date')
+            ->orderBy('start_date')
+            ->get(['id', 'title', 'start_date', 'end_date']);
+
+        return view('itineraries.index', compact('itineraries', 'calendarTrips'));
     }
 
     public function store(StoreItineraryRequest $request): RedirectResponse
@@ -112,6 +120,7 @@ class ItineraryController extends Controller
             'budgetBreakdown',
             'allDestinations',
             'budgetCategories',
+            'dayColors',
             'mapDays',
             'basemaps',
             'defaultBasemap'
@@ -166,26 +175,40 @@ class ItineraryController extends Controller
 
         $itemsByDay = $items->toBase()->groupBy('day_number');
 
-        $optimizedDays = 0;
+        $changes = [];
+        $savedKm = 0;
+        $hasRoute = false;
+        foreach ($itemsByDay as $dayItems) {
+            $route = $this->mapsService->optimizeDailyRoute($dayItems);
+            if ($route === null) {
+                continue;
+            }
 
-        DB::transaction(function () use ($itemsByDay, &$optimizedDays): void {
-            foreach ($itemsByDay as $dayItems) {
-                if ($dayItems->count() < 2) {
-                    continue;
-                }
+            $hasRoute = true;
+            if ($route['saved_km'] > 0) {
+                $changes[] = $route['items'];
+                $savedKm += $route['saved_km'];
+            }
+        }
 
-                $orderedItems = $this->mapsService->optimizeRouteNearestNeighbor($dayItems);
-                $previousItem = null;
+        if (! $hasRoute) {
+            return back()->with('info', 'Perlu minimal 3 destinasi berkoordinat dalam satu hari. Dua destinasi memiliki jarak yang sama di kedua arah.');
+        }
 
+        if (! $changes) {
+            return back()->with('info', 'Urutan tetap. Tidak ditemukan rute yang lebih pendek.');
+        }
+
+        DB::transaction(function () use ($changes): void {
+            foreach ($changes as $orderedItems) {
+                $previous = null;
                 foreach ($orderedItems as $index => $item) {
+                    $destination = $item->destination;
                     $travelMinutes = null;
-                    if ($previousItem && $previousItem->destination && $item->destination
-                        && $previousItem->destination->latitude !== null && $item->destination->latitude !== null) {
+                    if ($previous !== null) {
                         $distance = $this->mapsService->calculateDistance(
-                            (float) $previousItem->destination->latitude,
-                            (float) $previousItem->destination->longitude,
-                            (float) $item->destination->latitude,
-                            (float) $item->destination->longitude
+                            $previous->latitude, $previous->longitude,
+                            $destination->latitude, $destination->longitude
                         );
                         $travelMinutes = $this->mapsService->estimateTravelMinutes($distance);
                     }
@@ -194,19 +217,14 @@ class ItineraryController extends Controller
                         'order_in_day' => $index + 1,
                         'estimated_travel_minutes' => $travelMinutes,
                     ]);
-
-                    $previousItem = $item;
+                    $previous = $destination;
                 }
-
-                $optimizedDays++;
             }
         });
 
-        if ($optimizedDays === 0) {
-            return back()->with('info', 'Minimal 2 destinasi dalam satu hari diperlukan untuk optimasi rute.');
-        }
+        $scope = $targetDay !== null ? "hari ke-{$targetDay}" : 'untuk '.count($changes).' hari';
 
-        return back()->with('success', 'Rute berhasil dioptimalkan menggunakan algoritma Nearest Neighbor!');
+        return back()->with('success', "Rute {$scope} diperbarui. Jarak berkurang ".number_format($savedKm, 2, ',', '.').' km.');
     }
 
     public function print(Itinerary $itinerary): View

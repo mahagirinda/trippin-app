@@ -19,6 +19,8 @@ class MapsService
      */
     public const EARTH_RADIUS_KM = 6371.0;
 
+    private const int EXACT_ROUTE_LIMIT = 12;
+
     /**
      * Hitung jarak garis lurus antara dua pasang koordinat menggunakan formula Haversine.
      *
@@ -300,67 +302,139 @@ class MapsService
     }
 
     /**
-     * Mengurutkan daftar item itinerary dalam satu hari menggunakan algoritma Nearest Neighbor
-     * berdasarkan jarak Haversine dari titik awal (item urutan pertama).
+     * Cari lintasan terbuka terpendek. Pertahankan urutan pengguna jika jaraknya sama.
      *
      * @param  Collection<int, ItineraryItem>  $items
-     * @return array<int, ItineraryItem>
+     * @return array{items: list<ItineraryItem>, saved_km: float}|null
      */
-    public function optimizeRouteNearestNeighbor(Collection $items): array
+    public function optimizeDailyRoute(Collection $items): ?array
     {
-        $ordered = $items->sortBy('order_in_day')->values();
-
-        if ($ordered->count() <= 2) {
-            return $ordered->all();
+        $stops = $items->sortBy('order_in_day')->values()->all();
+        if (count($stops) < 3) {
+            return null;
         }
 
-        $withCoords = $ordered->filter(function (ItineraryItem $item): bool {
-            return $item->destination !== null
-                && $item->destination->latitude !== null
-                && $item->destination->longitude !== null;
-        })->values();
-
-        $withoutCoords = $ordered->reject(function (ItineraryItem $item): bool {
-            return $item->destination !== null
-                && $item->destination->latitude !== null
-                && $item->destination->longitude !== null;
-        })->values();
-
-        if ($withCoords->count() <= 2) {
-            return $ordered->all();
-        }
-
-        $remaining = $withCoords->all();
-        $current = array_shift($remaining);
-        $result = [$current];
-
-        while (count($remaining) > 0) {
-            $nearestIndex = 0;
-            $nearestDistance = INF;
-
-            foreach ($remaining as $index => $candidate) {
-                $distance = $this->calculateDistance(
-                    (float) $current->destination->latitude,
-                    (float) $current->destination->longitude,
-                    (float) $candidate->destination->latitude,
-                    (float) $candidate->destination->longitude
-                );
-
-                if ($distance < $nearestDistance) {
-                    $nearestDistance = $distance;
-                    $nearestIndex = $index;
-                }
+        $distances = [];
+        foreach ($stops as $index => $stop) {
+            $destination = $stop->destination;
+            if ($destination?->latitude === null || $destination->longitude === null) {
+                return null;
             }
 
-            $current = $remaining[$nearestIndex];
-            array_splice($remaining, $nearestIndex, 1);
-            $result[] = $current;
+            $distances[$index][$index] = 0;
+            for ($other = 0; $other < $index; $other++) {
+                $previous = $stops[$other]->destination;
+                $kilometers = $this->calculateDistance(
+                    $destination->latitude, $destination->longitude,
+                    $previous->latitude, $previous->longitude
+                );
+                // Bandingkan dalam satuan 0,01 km sesuai presisi jarak di ringkasan.
+                $distances[$index][$other] = $distances[$other][$index] = (int) round($kilometers * 100);
+            }
         }
 
-        foreach ($withoutCoords as $item) {
-            $result[] = $item;
+        $original = array_keys($stops);
+        $route = count($stops) <= self::EXACT_ROUTE_LIMIT
+            ? $this->shortestPath($distances)
+            : $this->improvePath($distances);
+
+        $saved = 0;
+        for ($i = 1; $i < count($stops); $i++) {
+            $saved += $distances[$i - 1][$i] - $distances[$route[$i - 1]][$route[$i]];
         }
 
-        return $result;
+        $order = $saved > 0 ? $route : $original;
+
+        return [
+            'items' => array_map(fn (int $index): ItineraryItem => $stops[$index], $order),
+            'saved_km' => max(0, $saved) / 100,
+        ];
+    }
+
+    /**
+     * Held–Karp: biaya minimum dari tiap titik awal untuk setiap himpunan tujuan tersisa.
+     *
+     * @param  array<int, array<int, int>>  $distances
+     * @return list<int>
+     */
+    private function shortestPath(array $distances): array
+    {
+        $all = (1 << count($distances)) - 1;
+        $cost = [];
+        $next = [];
+
+        for ($mask = 1; $mask <= $all; $mask++) {
+            foreach ($distances as $start => $legs) {
+                if (! ($mask & (1 << $start))) {
+                    continue;
+                }
+
+                $remaining = $mask ^ (1 << $start);
+                if ($remaining === 0) {
+                    $cost[$mask][$start] = 0;
+
+                    continue;
+                }
+
+                $bestCost = PHP_INT_MAX;
+                foreach ($cost[$remaining] as $candidate => $tailCost) {
+                    $total = $legs[$candidate] + $tailCost;
+                    if ($total < $bestCost) {
+                        $bestCost = $total;
+                        $next[$mask][$start] = $candidate;
+                    }
+                }
+                $cost[$mask][$start] = $bestCost;
+            }
+        }
+
+        $current = array_search(min($cost[$all]), $cost[$all], true);
+        $path = [$current];
+        $mask = $all;
+        while (isset($next[$mask][$current])) {
+            $following = $next[$mask][$current];
+            $mask ^= 1 << $current;
+            $current = $following;
+            $path[] = $current;
+        }
+
+        return $path;
+    }
+
+    /**
+     * 2-opt untuk hari yang panjang, termasuk pembalikan segmen di awal dan akhir.
+     *
+     * @param  array<int, array<int, int>>  $distances
+     * @return list<int>
+     */
+    private function improvePath(array $distances): array
+    {
+        $path = array_keys($distances);
+        $count = count($path);
+        for ($pass = 0; $pass < 30; $pass++) {
+            $bestGain = 0;
+            for ($i = 0; $i < $count - 1; $i++) {
+                for ($j = $i + 1; $j < $count; $j++) {
+                    $gain = 0;
+                    if ($i > 0) {
+                        $gain += $distances[$path[$i - 1]][$path[$i]] - $distances[$path[$i - 1]][$path[$j]];
+                    }
+                    if ($j + 1 < $count) {
+                        $gain += $distances[$path[$j + 1]][$path[$j]] - $distances[$path[$j + 1]][$path[$i]];
+                    }
+                    if ($gain > $bestGain) {
+                        $bestGain = $gain;
+                        $start = $i;
+                        $length = $j - $i + 1;
+                    }
+                }
+            }
+            if ($bestGain === 0) {
+                break;
+            }
+            array_splice($path, $start, $length, array_reverse(array_slice($path, $start, $length)));
+        }
+
+        return $path;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Destination;
 use App\Models\Favorite;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,17 +13,29 @@ use Illuminate\View\View;
 
 class FavoriteController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $favorites = Auth::user()
-            ->favorites()
-            ->with(['destination.reviews'])
+        $validated = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $search = $validated['q'] ?? '';
+        $favorites = $request->user()->favorites()
+            ->with('destination')
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->whereHas('destination', function (Builder $destination) use ($search): void {
+                    $term = '%'.$search.'%';
+                    $destination->where('name', 'like', $term)
+                        ->orWhere('location_name', 'like', $term)
+                        ->orWhere('category', 'like', $term);
+                });
+            })
             ->latest()
-            ->paginate(12);
+            ->latest('id')
+            ->paginate(12)
+            ->withQueryString();
 
-        $userFavoriteIds = Auth::user()->favorites()->pluck('destination_id')->toArray();
+        $basemaps = config('tripin.basemaps', []);
+        $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
 
-        return view('favorites.index', compact('favorites', 'userFavoriteIds'));
+        return view('favorites.index', compact('favorites', 'search', 'basemaps', 'defaultBasemap'));
     }
 
     public function toggle(Request $request, Destination $destination): JsonResponse|RedirectResponse

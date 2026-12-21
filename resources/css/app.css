@@ -34,6 +34,9 @@ html.dark {
     align-items: center !important;
     width: 100% !important;
 }
+#catalogSearchForm .ts-control::after {
+    display: none;
+}
 .ts-control:focus, .ts-wrapper.focus .ts-control {
     border-color: #10b981 !important;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
@@ -247,4 +250,243 @@ html.dark {
         transform: scale(1.9);
         opacity: 0;
     }
+}
+
+/* Sisakan ruang untuk navigasi dan area aman perangkat. */
+@media (width < 64rem) {
+    .travel-layout {
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+
+    .travel-layout:has(.mobile-nav) {
+        --nav-height: calc(4rem + env(safe-area-inset-bottom));
+        padding-bottom: var(--nav-height);
+    }
+
+    html:has(.travel-layout) {
+        scroll-padding-block: calc(4.75rem + env(safe-area-inset-top)) calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav {
+        height: var(--nav-height);
+        padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mobile-nav a {
+        @apply flex flex-col items-center justify-center gap-1;
+    }
+
+    .mobile-nav svg {
+        @apply size-6 fill-none stroke-current;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .mobile-nav [aria-current="page"] {
+        @apply font-extrabold text-emerald-700 dark:text-emerald-400;
+    }
+
+    .mobile-nav [aria-current="page"] svg {
+        @apply fill-emerald-100 dark:fill-emerald-500/20;
+    }
+
+    .travel-layout:has(input:focus:not([type="checkbox"], [type="radio"], [type="file"]), textarea:focus) .mobile-nav {
+        display: none;
+    }
+}
+
+@media (width < 64rem) and (height < 30rem) {
+    .travel-layout > nav.sticky {
+        position: static;
+    }
+
+    .travel-layout:has(.mobile-nav) {
+        --nav-height: calc(3.25rem + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav a {
+        @apply sm:flex-row sm:gap-2;
+    }
+
+    html:has(.travel-layout) {
+        scroll-padding-top: 0.75rem;
+    }
+}
+
+@media (width < 48rem), (width < 64rem) and (pointer: coarse) {
+    /* Ukuran teks mencegah zoom otomatis ketika kolom mendapat fokus di iOS. */
+    form :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], .ts-control input), textarea, select:not(.tomselected)) {
+        min-width: 0;
+        min-height: 2.75rem;
+        font-size: 1rem;
+    }
+
+    .ts-control, .ts-control input {
+        font-size: 1rem !important;
+    }
+
+    .ts-control {
+        min-height: 2.875rem !important;
+        padding-right: 2.25rem !important;
+        line-height: 1.4;
+    }
+
+    .ts-control .item {
+        overflow-wrap: anywhere;
+        max-width: 100%;
+    }
+
+    .ts-dropdown-content {
+        max-height: min(15rem, 40dvh);
+    }
+
+    .ts-dropdown .option, .ts-dropdown .create {
+        min-height: 2.75rem;
+    }
+
+    .ts-dropdown .create {
+        @apply flex items-center px-3;
+    }
+
+    .leaflet-touch .leaflet-bar a, .tripin-locate-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+        line-height: 2.75rem;
+    }
+
+    :where(main, header) button:where([type="submit"], [type="button"]):not([data-carousel-dot], .tripin-locate-btn) {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+    }
+}
+
+/* Dialog perjalanan tetap dapat digulir saat papan ketik terbuka. */
+html:has(.trip-dialog[open]) {
+    overflow: hidden;
+}
+
+.trip-dialog {
+    width: 100%;
+    max-width: 28rem;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overscroll-behavior: contain;
+}
+
+.trip-dialog::backdrop {
+    @apply bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs;
+}
+
+@media (width < 40rem) {
+    .trip-dialog {
+        margin-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .admin-content {
+        overflow-wrap: anywhere;
+    }
+
+    .admin-stats > * {
+        @apply items-start rounded-2xl px-2 py-3;
+    }
+
+    .admin-stats > * > div:last-child {
+        display: none;
+    }
+
+    .admin-stats p:first-child {
+        @apply text-[11px] normal-case tracking-normal text-slate-500 dark:text-slate-400;
+    }
+
+    .admin-stats p:nth-child(2) {
+        @apply text-lg;
+    }
+
+    .admin-filter {
+        @apply grid grid-cols-[minmax(0,1fr)_auto];
+    }
+
+    .admin-filter select, .admin-filter a {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    .admin-filter input {
+        width: 100%;
+    }
+}
+
+/* Pertahankan satu sumber data untuk tabel desktop dan daftar seluler. */
+@container (width < 45rem) {
+    .record-table, .record-table tbody, .record-table tr {
+        display: block;
+    }
+
+    .record-table thead {
+        @apply sr-only;
+    }
+
+    .record-table tr {
+        @apply py-3;
+    }
+
+    .record-table td {
+        @apply block max-w-none whitespace-normal px-0 py-1.5 text-left text-xs wrap-anywhere;
+    }
+
+    .record-table td:first-child {
+        @apply pb-2 text-sm;
+    }
+
+    .record-table td[data-label] {
+        --label-width: min(38cqi, 9rem);
+        display: flow-root;
+        padding-inline-start: var(--label-width);
+    }
+
+    .record-table td[data-label]::before {
+        content: attr(data-label);
+        float: left;
+        width: calc(var(--label-width) - 0.5rem);
+        margin-inline-start: calc(-1 * var(--label-width));
+        @apply font-semibold text-slate-500 dark:text-slate-400;
+    }
+
+    .record-table td:last-child:not([data-label], [colspan]) {
+        @apply flex flex-wrap items-center justify-end gap-2 pb-0;
+    }
+
+    .record-table td:last-child :is(a, button) {
+        @apply inline-flex items-center min-h-11;
+    }
+}
+
+.map-day-tab {
+    @apply inline-flex items-center gap-1.5 shrink-0 min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold transition;
+    @apply bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600;
+    @apply aria-pressed:bg-slate-900 dark:aria-pressed:bg-emerald-600 aria-pressed:text-white;
+}
+
+.trip-shortcuts a {
+    @apply flex items-center gap-2 p-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-500/15;
+    @apply hover:text-emerald-600 dark:hover:text-emerald-300;
+}
+
+.trip-date-range {
+    @apply rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200;
+}
+
+.calendar-trip-day {
+    @apply bg-emerald-200 font-bold text-emerald-950 dark:bg-emerald-800 dark:text-emerald-50;
+}
+
+.calendar-trip-day.calendar-endpoint {
+    @apply bg-emerald-600 text-white;
+}
+
+.calendar-trip-day:hover, .calendar-trip-day[aria-pressed="true"] {
+    @apply bg-emerald-800 text-white dark:bg-emerald-300 dark:text-emerald-950;
 }

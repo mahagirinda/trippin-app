@@ -3,9 +3,9 @@
 @section('title', 'Moderasi Ulasan & Rating — Admin Tripin')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
     <!-- Top Stats -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <div class="admin-stats grid grid-cols-2 gap-2 sm:gap-5">
         <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-between">
             <div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Ulasan Masuk</p>
@@ -24,7 +24,7 @@
     </div>
 
     <!-- Main Card -->
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden p-6 sm:p-8 space-y-6">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden p-4 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Moderasi Ulasan Wisatawan</h2>
@@ -32,7 +32,7 @@
             </div>
 
             <!-- Filters -->
-            <form action="{{ route('admin.reviews.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('admin.reviews.index') }}" method="GET" class="admin-filter flex flex-wrap items-center gap-2">
                 <select name="rating" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500">
                     <option value="">Semua Rating</option>
                     <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>★ 5 Bintang</option>
@@ -42,7 +42,7 @@
                     <option value="1" {{ request('rating') == '1' ? 'selected' : '' }}>★ 1 Bintang</option>
                 </select>
 
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ulasan / user / tempat..."
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Ulasan atau tempat"
                     class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:ring-2 focus:ring-emerald-500 outline-hidden">
 
                 <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold hover:bg-slate-800 dark:hover:bg-emerald-700">
@@ -58,8 +58,8 @@
         </div>
 
         <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <div class="@container overflow-x-auto">
+            <table class="record-table w-full text-left text-xs text-slate-600 dark:text-slate-300">
                 <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Destinasi</th>
@@ -78,19 +78,19 @@
                                     {{ $rev->destination?->name ?? 'Destinasi Terhapus' }} ↗
                                 </a>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td data-label="Wisatawan" class="py-3.5 px-4">
                                 <p class="font-bold text-slate-800 dark:text-slate-100">{{ $rev->user?->name ?? 'Anonim' }}</p>
                                 <p class="text-[10px] text-slate-400 dark:text-slate-500">{{ $rev->user?->email }}</p>
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
+                            <td data-label="Rating" class="py-3.5 px-4 whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                                     ★ {{ $rev->rating }}.0
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 max-w-xs">
+                            <td data-label="Komentar" class="py-3.5 px-4 max-w-xs">
                                 <p class="text-xs text-slate-700 dark:text-slate-300 italic">"{{ $rev->comment }}"</p>
                             </td>
-                            <td class="py-3.5 px-4 text-slate-400 dark:text-slate-500 text-[11px] whitespace-nowrap">
+                            <td data-label="Waktu" class="py-3.5 px-4 text-slate-400 dark:text-slate-500 text-[11px] whitespace-nowrap">
                                 {{ $rev->created_at->format('d M Y') }}
                             </td>
                             <td class="py-3.5 px-4 text-right">

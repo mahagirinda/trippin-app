@@ -3,16 +3,16 @@
 @section('title', 'Edit Pengguna — Admin Tripin')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="max-w-3xl mx-auto space-y-4 sm:space-y-6">
     <div class="flex items-center gap-2 text-xs font-bold text-slate-400 dark:text-slate-500">
-        <a href="{{ route('admin.users.index') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400">Kelola Pengguna</a>
+        <a href="{{ route('admin.users.index') }}" class="shrink-0 hover:text-emerald-600 dark:hover:text-emerald-400">Kelola Pengguna</a>
         <span>/</span>
         <span class="text-slate-800 dark:text-slate-200">Edit Pengguna: {{ $user->name }}</span>
     </div>
 
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-10 space-y-8">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-10 space-y-4 sm:space-y-8">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white">Perbarui Data & Peran Pengguna</h1>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Perbarui Data & Peran Pengguna</h1>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ubah nama, email, hak akses (role), atau atur ulang kata sandi pengguna</p>
         </div>
 

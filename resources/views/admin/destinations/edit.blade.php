@@ -3,15 +3,15 @@
 @section('title', 'Edit Destinasi: ' . $destination->name . ' — Admin Tripin')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-4 sm:space-y-6">
     <!-- Breadcrumbs -->
     <nav class="flex items-center text-xs font-semibold text-slate-500 dark:text-slate-400 gap-2">
-        <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">Admin Destinasi</a>
+        <a href="{{ route('admin.destinations.index') }}" class="shrink-0 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Admin Destinasi</a>
         <span>/</span>
         <span class="text-slate-800 dark:text-slate-200 truncate">Edit {{ $destination->name }}</span>
     </nav>
 
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-10 space-y-8">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-10 space-y-4 sm:space-y-8">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Edit Destinasi Wisata</h1>
             <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui data destinasi wisata dan simpan perubahan</p>
@@ -52,7 +52,7 @@
                 </div>
 
                 <!-- Coordinates Preset Helper & Interactive Map Picker -->
-                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
+                <div class="sm:col-span-2 p-3 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <p class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <span>📍</span> Geser Pin atau Klik Peta untuk Menyesuaikan Koordinat:

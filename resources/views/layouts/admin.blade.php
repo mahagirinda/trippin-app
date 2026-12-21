@@ -2,7 +2,7 @@
 <html lang="id" class="h-full bg-slate-100 dark:bg-slate-950">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Backoffice — Tripin Travel Planner')</title>
 
@@ -42,9 +42,9 @@
 </head>
 <body class="h-full flex flex-col antialiased text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-950 selection:bg-emerald-500 selection:text-white">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-dvh overflow-hidden">
         <!-- Sidebar Desktop -->
-        <aside id="adminSidebar" class="hidden md:flex flex-col w-72 bg-slate-900 text-slate-300 border-r border-slate-800 flex-shrink-0 z-30 transition-all duration-300">
+        <aside id="adminSidebar" class="hidden lg:flex flex-col w-72 bg-slate-900 text-slate-300 border-r border-slate-800 flex-shrink-0 z-30 transition-all duration-300">
             <!-- Sidebar Header / Brand -->
             <div class="h-20 flex items-center px-6 border-b border-slate-800/80 justify-between bg-slate-950/40">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
@@ -148,9 +148,9 @@
         <!-- Main Wrapper -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             <!-- Mobile / Desktop Top Header -->
-            <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 sm:px-8 z-20">
+            <header class="h-16 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 sm:px-8 z-20">
                 <div class="flex items-center gap-3">
-                    <button type="button" onclick="document.getElementById('mobileAdminSidebar').classList.toggle('hidden')" class="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <button type="button" aria-label="Buka navigasi admin" aria-controls="mobileAdminSidebar" onclick="document.getElementById('mobileAdminSidebar').showModal()" class="lg:hidden p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <div class="flex items-center gap-2">
@@ -161,7 +161,7 @@
 
                 <div class="flex items-center gap-2 sm:gap-3">
                     <!-- Theme Toggle (Dark/Light) -->
-                    <button type="button" id="adminThemeToggle" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+                    <button type="button" id="adminThemeToggle" class="p-3 lg:p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition" aria-label="Ganti tema gelap/terang" title="Ganti tema">
                         <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                         <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                     </button>
@@ -174,40 +174,40 @@
             </header>
 
             <!-- Mobile Drawer Sidebar -->
-            <div id="mobileAdminSidebar" class="hidden md:hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex">
-                <div class="w-72 bg-slate-900 text-slate-300 h-full flex flex-col p-4 shadow-2xl relative">
+            <dialog id="mobileAdminSidebar" aria-label="Navigasi admin" closedby="any" class="m-0 h-dvh max-h-dvh bg-slate-900 text-slate-300 backdrop:bg-slate-900/80 backdrop:backdrop-blur-xs">
+                <div class="w-72 max-w-[90vw] h-full flex flex-col p-4 relative">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-800">
                         <div class="flex items-center gap-2">
                             <img src="{{ asset('images/logo.png') }}" alt="Tripin" class="h-8 w-auto">
                             <span class="font-extrabold text-white text-sm">Tripin Admin</span>
                         </div>
-                        <button type="button" onclick="document.getElementById('mobileAdminSidebar').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">
+                        <button type="button" aria-label="Tutup navigasi" onclick="document.getElementById('mobileAdminSidebar').close()" class="text-slate-400 hover:text-white p-3">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
 
-                    <div class="flex-1 overflow-y-auto py-4 space-y-2">
-                        <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Dashboard</a>
-                        <a href="{{ route('admin.destinations.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.destinations.index') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Destinasi</a>
-                        <a href="{{ route('admin.destinations.import-maps') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.destinations.import-maps') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Ambil dari Maps</a>
-                        <a href="{{ route('admin.users.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Pengguna</a>
-                        <a href="{{ route('admin.itineraries.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.itineraries.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Semua Itinerary</a>
-                        <a href="{{ route('admin.reviews.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.reviews.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Moderasi Ulasan</a>
-                        <a href="{{ route('admin.audit-logs.index') }}" class="block px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('admin.audit-logs.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Audit Log Keamanan</a>
+                    <div class="flex-1 overflow-y-auto overscroll-contain py-4 space-y-2">
+                        <a href="{{ route('admin.dashboard') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Dashboard</a>
+                        <a href="{{ route('admin.destinations.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.index') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Destinasi</a>
+                        <a href="{{ route('admin.destinations.import-maps') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.import-maps') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Ambil dari Maps</a>
+                        <a href="{{ route('admin.users.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Pengguna</a>
+                        <a href="{{ route('admin.itineraries.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.itineraries.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Semua Itinerary</a>
+                        <a href="{{ route('admin.reviews.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.reviews.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Moderasi Ulasan</a>
+                        <a href="{{ route('admin.audit-logs.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.audit-logs.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Audit Log Keamanan</a>
                     </div>
 
                     <div class="pt-3 border-t border-slate-800">
-                        <a href="{{ route('home') }}" class="block text-center py-2 rounded-xl bg-slate-800 text-xs font-bold text-white mb-2">Lihat Web Wisatawan</a>
+                        <a href="{{ route('home') }}" class="block text-center py-3 rounded-xl bg-slate-800 text-sm font-bold text-white mb-2">Lihat Web Wisatawan</a>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="w-full py-2 rounded-xl bg-rose-600/20 text-rose-300 text-xs font-bold hover:bg-rose-600/30">Keluar</button>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-rose-600/20 text-rose-300 text-sm font-bold hover:bg-rose-600/30">Keluar</button>
                         </form>
                     </div>
                 </div>
-            </div>
+            </dialog>
 
             <!-- Content Area -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/90 dark:bg-slate-900">
+            <main class="admin-content flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/90 dark:bg-slate-900">
                 <!-- Flash Messages -->
                 @if(session('success'))
                     <div class="mb-6 p-4 rounded-2xl bg-emerald-500 text-white shadow-sm flex items-center justify-between">

@@ -3,9 +3,9 @@
 @section('title', 'Kelola Pengguna — Admin Tripin')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
     <!-- Top Stats -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="admin-stats grid grid-cols-3 gap-2 sm:gap-5">
         <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-between">
             <div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Terdaftar</p>
@@ -16,7 +16,7 @@
 
         <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-between">
             <div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Administrator</p>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Admin<span class="hidden sm:inline">istrator</span></p>
                 <p class="text-2xl font-black text-indigo-700 dark:text-indigo-300 mt-1">{{ $stats['admins'] }} Admin</p>
             </div>
             <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold text-xl">🛡️</div>
@@ -32,7 +32,7 @@
     </div>
 
     <!-- Main Card -->
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden p-6 sm:p-8 space-y-6">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden p-4 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Manajemen Pengguna</h2>
@@ -40,7 +40,7 @@
             </div>
 
             <!-- Search & Role Filter -->
-            <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('admin.users.index') }}" method="GET" class="admin-filter flex flex-wrap items-center gap-2">
                 <select name="role" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500">
                     <option value="">Semua Peran</option>
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
@@ -48,7 +48,7 @@
                 </select>
 
                 <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama / email..."
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Nama atau email"
                         class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:ring-2 focus:ring-emerald-500 outline-hidden">
                 </div>
 
@@ -65,8 +65,8 @@
         </div>
 
         <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <div class="@container overflow-x-auto">
+            <table class="record-table w-full text-left text-xs text-slate-600 dark:text-slate-300">
                 <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Pengguna</th>
@@ -97,7 +97,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td data-label="Peran" class="py-3.5 px-4">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $u->role === 'admin' ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30' : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30' }}">
                                         {{ $u->role === 'admin' ? 'Administrator' : 'Wisatawan' }}
@@ -109,16 +109,16 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
+                            <td data-label="Itinerary" class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
                                 {{ $u->itineraries_count }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
+                            <td data-label="Ulasan" class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
                                 {{ $u->reviews_count }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
+                            <td data-label="Favorit" class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
                                 {{ $u->favorites_count }}
                             </td>
-                            <td class="py-3.5 px-4 text-slate-400 dark:text-slate-500 text-[11px]">
+                            <td data-label="Bergabung" class="py-3.5 px-4 text-slate-400 dark:text-slate-500 text-[11px]">
                                 {{ $u->created_at->format('d M Y') }}
                             </td>
                             <td class="py-3.5 px-4 text-right space-x-1">

@@ -161,6 +161,22 @@
             font-size: 11px;
             color: #94a3b8;
         }
+        @media screen and (max-width: 40rem) {
+            body {
+                padding: 12px;
+                overflow-wrap: anywhere;
+            }
+            .sheet { padding: 14px; }
+            .toolbar, .day-banner { flex-wrap: wrap; }
+            .btn { min-height: 44px; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            table {
+                display: block;
+                overflow-x: auto;
+                overflow-wrap: normal;
+            }
+            th, td { padding: 8px; }
+        }
         @media print {
             body {
                 background: #ffffff;

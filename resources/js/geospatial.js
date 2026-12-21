@@ -602,6 +602,7 @@ export function initItineraryRouteMap({
     fallbackId = "itinerary-map-fallback",
     warningId = "itinerary-map-tile-warning",
     dayRoutes = [],
+    onDayChange,
     basemaps = null,
     defaultBasemap = "osm",
 }) {
@@ -627,7 +628,7 @@ export function initItineraryRouteMap({
     try {
         const L = window.L;
         const firstStop = validDays[0].stops[0];
-        const map = L.map(mapId).setView(
+        const map = L.map(mapId, { scrollWheelZoom: false }).setView(
             [firstStop.latitude, firstStop.longitude],
             11,
         );
@@ -674,13 +675,14 @@ export function initItineraryRouteMap({
                     destination: stop,
                 });
 
-                const marker = L.marker(latLng, { icon: markerIcon }).addTo(
-                    group,
-                );
+                const marker = L.marker(latLng, {
+                    icon: markerIcon,
+                    title: `Hari ${day.day_number} · ${stop.name}`,
+                }).addTo(group);
                 marker.bindPopup(
-                    `<div style="min-width:190px;">` +
+                    `<div style="overflow-wrap:anywhere;">` +
                         `<span style="display:inline-block;padding:2px 7px;border-radius:9999px;font-size:10px;font-weight:700;color:#fff;background:${escapeHtml(color)};margin-bottom:4px;">` +
-                        `Hari ${escapeHtml(day.day_number)} • Stop #${escapeHtml(stop.order_in_day)}` +
+                        `Hari ${escapeHtml(day.day_number)} • Tujuan ${escapeHtml(stop.order_in_day)}` +
                         `</span><br>` +
                         `<strong>${escapeHtml(stop.name)}</strong><br>` +
                         `<span style="color:#64748b;font-size:11px;">${escapeHtml(stop.location_name)}</span>` +
@@ -693,6 +695,7 @@ export function initItineraryRouteMap({
                             : '') +
                         `</div>` +
                         `</div>`,
+                    { maxWidth: 225, maxHeight: 155 },
                 );
 
                 markersByItemId[stop.item_id] = marker;
@@ -764,6 +767,7 @@ export function initItineraryRouteMap({
                 }
             });
 
+            onDayChange?.(key);
             fitGroupBounds(targetBounds);
         };
 
@@ -775,19 +779,14 @@ export function initItineraryRouteMap({
                 return;
             }
 
-            const dayKey = stopDayByItemId[itemId];
-            if (
-                dayKey &&
-                dayGroups[dayKey] &&
-                !map.hasLayer(dayGroups[dayKey])
-            ) {
-                dayGroups[dayKey].addTo(map);
+            if (!map.hasLayer(marker)) {
+                filterDay(stopDayByItemId[itemId]);
             }
 
-            mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 13), {
-                animate: true,
-            });
+            if (!window.matchMedia("(min-width: 64rem)").matches) {
+                mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 13), { animate: false });
             marker.openPopup();
         };
 
@@ -805,6 +804,61 @@ export function initItineraryRouteMap({
     }
 }
 
+export function initFavoritesMap({ mapEl, basemaps, defaultBasemap }) {
+    const L = window.L;
+    const fallback = document.getElementById("favorites-map-fallback");
+    const pins = document.querySelectorAll("[data-favorite-pin]");
+    if (!L || !pins.length) {
+        showMapFallback(mapEl, fallback);
+        return null;
+    }
+
+    const map = L.map(mapEl, { scrollWheelZoom: false });
+    attachBasemapSwitcher(map, basemaps, defaultBasemap, document.getElementById("favorites-map-warning"));
+    const markers = L.featureGroup().addTo(map);
+    const icon = L.divIcon({
+        className: "tripin-favorite-marker",
+        html: '<div class="grid size-8 place-items-center rounded-full bg-rose-500 text-white border-2 border-white shadow-md"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 21 3.5 12.5a5.7 5.7 0 0 1 8.5-7.6 5.7 5.7 0 0 1 8.5 7.6Z"/></svg></div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -14],
+    });
+
+    const fitFavorites = () => {
+        const bounds = markers.getBounds();
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
+        } else {
+            showMapFallback(mapEl, fallback);
+        }
+    };
+
+    pins.forEach(button => {
+        const card = button.closest("article");
+        const link = card.querySelector("h3 a");
+        const point = [Number(button.dataset.latitude), Number(button.dataset.longitude)];
+        const marker = L.marker(point, { icon, title: link.textContent }).addTo(markers);
+        marker.bindPopup(
+            `<strong>${escapeHtml(link.textContent)}</strong><br>` +
+            `<a href="${escapeHtml(link.href)}">Buka Detail →</a>`,
+            { maxWidth: 200 },
+        );
+        button.disabled = false;
+        button.addEventListener("click", () => {
+            map.setView(point, 13, { animate: false });
+            marker.openPopup();
+        });
+        card.addEventListener("favorite-removed", () => {
+            markers.removeLayer(marker);
+            fitFavorites();
+        });
+    });
+
+    attachResetZoomControl(map, fitFavorites);
+    fitFavorites();
+    return map;
+}
+
 export const TripinMap = {
     escapeHtml,
     getDayColor,
@@ -812,4 +866,5 @@ export const TripinMap = {
     buildGoogleMapsDirectionsUrl,
     initDestinationDetailMap,
     initItineraryRouteMap,
+    initFavoritesMap,
 };

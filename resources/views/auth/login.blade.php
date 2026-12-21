@@ -3,13 +3,13 @@
 @section('title', 'Masuk ke Tripin — Travel Planner & Panduan Wisata')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+<div class="max-w-xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-12 lg:py-16">
     <!-- Desktop: 1 unified card with 2 sides (Left: Info, Right: Form) -->
     <!-- Mobile: 2 separated cards stacked vertically (Top: Form, Bottom: Info) -->
     <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-0 lg:bg-white dark:lg:bg-slate-800 lg:rounded-3xl lg:shadow-2xl lg:shadow-slate-300/50 dark:lg:shadow-black/40 lg:border lg:border-slate-200/80 dark:lg:border-slate-700 lg:overflow-hidden items-stretch">
 
         <!-- Info Side (Desktop: Kiri / Mobile: Bawah) -->
-        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
+        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 text-white rounded-3xl lg:rounded-none p-5 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
             <!-- Background Decorative Glows -->
             <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -88,14 +88,14 @@
         </div>
 
         <!-- Form Side (Desktop: Kanan / Mobile: Atas) -->
-        <div class="order-1 lg:order-2 lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 dark:border-slate-700 lg:border-none flex flex-col justify-center space-y-6">
+        <div class="order-1 lg:order-2 lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl lg:rounded-none p-5 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 dark:border-slate-700 lg:border-none flex flex-col justify-center space-y-5 sm:space-y-6">
             <!-- Header -->
             <div class="space-y-2">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shadow-xs">
+                <div class="max-sm:float-left max-sm:mr-3 size-10 sm:size-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shadow-xs">
                     🔑
                 </div>
-                <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Selamat Datang Kembali</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Masuk untuk melanjutkan perencanaan liburan Anda</p>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Selamat Datang Kembali</h2>
+                <p class="clear-both text-xs text-slate-500 dark:text-slate-400">Masuk untuk melanjutkan perencanaan liburan Anda</p>
             </div>
 
             @if($googleAuthEnabled ?? false)
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-1">
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <label class="inline-flex items-center gap-2 cursor-pointer min-h-11 sm:min-h-0">
                         <input id="remember" name="remember" type="checkbox"
                             class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600 dark:bg-slate-900 rounded-sm">
                         <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Ingat Saya</span>
@@ -171,14 +171,14 @@
                 <!-- Quick Demo Credentials Picker -->
                 <div class="pt-5 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
                     <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Akun Uji Coba Cepat (Klik untuk Isi)</p>
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 min-[24rem]:grid-cols-2 gap-2.5">
                         <button type="button" onclick="fillCredentials('admin@tripin.test', 'password')"
-                            class="p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-500/10 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 text-left transition group">
+                            class="p-3 max-[24rem]:flex max-[24rem]:justify-between max-[24rem]:items-center max-[24rem]:gap-1 rounded-2xl border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-500/10 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 text-left transition group">
                             <p class="text-xs font-bold text-indigo-900 dark:text-indigo-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-100">Akun Admin</p>
                             <p class="text-[10px] text-indigo-500 dark:text-indigo-300 truncate">admin@tripin.test</p>
                         </button>
                         <button type="button" onclick="fillCredentials('user@tripin.test', 'password')"
-                            class="p-3 rounded-2xl border border-emerald-100 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 text-left transition group">
+                            class="p-3 max-[24rem]:flex max-[24rem]:justify-between max-[24rem]:items-center max-[24rem]:gap-1 rounded-2xl border border-emerald-100 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 text-left transition group">
                             <p class="text-xs font-bold text-emerald-900 dark:text-emerald-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-100">Akun Wisatawan</p>
                             <p class="text-[10px] text-emerald-500 dark:text-emerald-300 truncate">user@tripin.test</p>
                         </button>
