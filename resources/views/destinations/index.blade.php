@@ -57,6 +57,22 @@
         @endforeach
     </div>
 
+    <!-- SORTING DINAMIS: Dropdown Urutkan -->
+    <form method="GET" action="{{ route('destinations.index') }}" class="flex items-center justify-end gap-2">
+        @foreach(request()->except(['sort', 'page']) as $key => $value)
+            @if(is_string($value))
+                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+            @endif
+        @endforeach
+        <label for="sortSelect" class="text-xs font-bold text-slate-500 dark:text-slate-400">Urutkan:</label>
+        <select id="sortSelect" name="sort" onchange="this.form.submit()"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500">
+            @foreach($sortOptions as $key => $label)
+                <option value="{{ $key }}" @selected(request('sort', 'terbaru') === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </form>
+
     <!-- Destinations Grid -->
     @if($destinations->count() > 0)
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

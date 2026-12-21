@@ -7,6 +7,7 @@ use App\Services\MapsService;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DestinationController extends Controller
@@ -28,7 +29,12 @@ class DestinationController extends Controller
             });
         }
 
-        $destinations = $query->latest()->paginate(12)->withQueryString();
+        // SORTING DINAMIS: validasi pilihan urutan lalu terapkan
+        $validated = $request->validate([
+            'sort' => ['nullable', 'string', Rule::in(array_keys(Destination::SORT_OPTIONS))],
+        ]);
+
+        $destinations = $query->urutkan($validated['sort'] ?? null)->paginate(12)->withQueryString();
 
         $mapSuggestions = [];
         if ($request->filled('q')) {
@@ -48,7 +54,10 @@ class DestinationController extends Controller
             'lainnya' => 'Lainnya',
         ];
 
-        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions'));
+        // SORTING DINAMIS: daftar pilihan untuk dropdown
+        $sortOptions = Destination::SORT_OPTIONS;
+
+        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions', 'sortOptions'));
     }
 
     public function show(Destination $destination, WeatherService $weatherService, MapsService $mapsService): View
