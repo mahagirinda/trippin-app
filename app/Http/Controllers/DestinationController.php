@@ -80,6 +80,44 @@ class DestinationController extends Controller
         return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions', 'sortOptions', 'maxPrice'));
     }
 
+    // KOMPARASI: bandingkan 2-3 destinasi berdampingan
+    public function compare(Request $request, WeatherService $weatherService): View
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:2', 'max:3'],
+            'ids.*' => ['string', 'distinct', 'exists:destinations,slug'],
+        ]);
+
+        $slugs = array_values($validated['ids']);
+
+        $destinations = Destination::query()
+            ->whereIn('slug', $slugs)
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->get()
+            ->sortBy(fn (Destination $d) => array_search($d->slug, $slugs, true))
+            ->values();
+
+        $weathers = [];
+        foreach ($destinations as $dest) {
+            $weathers[$dest->id] = $weatherService->getCurrentWeather(
+                (float) $dest->latitude,
+                (float) $dest->longitude
+            );
+        }
+
+        // Fasilitas umum per kategori (tabel destinations belum punya kolom fasilitas)
+        $facilityMap = [
+            'pantai' => ['Area pantai & bersantai', 'Spot foto sunset', 'Aktivitas air'],
+            'gunung' => ['Jalur pendakian/trekking', 'Spot panorama alam', 'Area berkemah'],
+            'budaya' => ['Situs & bangunan bersejarah', 'Spot foto budaya', 'Wisata edukasi'],
+            'kuliner' => ['Aneka makanan khas', 'Area makan', 'Wisata belanja kuliner'],
+            'lainnya' => ['Wisata umum', 'Spot foto', 'Area rekreasi'],
+        ];
+
+        return view('destinations.compare', compact('destinations', 'weathers', 'facilityMap'));
+    }
+
     public function show(Destination $destination, WeatherService $weatherService, MapsService $mapsService): View
     {
         $destination->load(['reviews.user', 'creator']);

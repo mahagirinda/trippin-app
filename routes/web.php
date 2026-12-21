@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 // Public Landing Page & Catalog
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations.index');
+Route::get('/destinations/compare', [DestinationController::class, 'compare'])->name('destinations.compare');
 Route::get('/destinations/{destination:slug}', [DestinationController::class, 'show'])->name('destinations.show');
 Route::get('/privacy-policy', [LegalController::class, 'privacyPolicy'])->name('legal.privacy');
 Route::get('/terms-of-service', [LegalController::class, 'termsOfService'])->name('legal.terms');

@@ -243,9 +243,16 @@
                                     {{ $dest->price_estimate ? 'Rp ' . number_format($dest->price_estimate, 0, ',', '.') : 'Gratis' }}
                                 </p>
                             </div>
-                            <a href="{{ route('destinations.show', $dest) }}" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
-                                Rincian →
-                            </a>
+                            {{-- KOMPARASI: tombol bandingkan + rincian --}}
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)"
+                                    class="compare-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
+                                    + Bandingkan
+                                </button>
+                                <a href="{{ route('destinations.show', $dest) }}" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+                                    Rincian →
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -318,7 +325,86 @@
     @endif
 </div>
 
+<!-- KOMPARASI: bar destinasi yang dipilih -->
+<div id="compareBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+        <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Bandingkan Destinasi (<span id="compareCount">0</span>/3)</p>
+        <p id="compareNames" class="text-xs text-slate-200 truncate"></p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="clearCompare()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">Kosongkan</button>
+        <a id="compareGo" href="#" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Bandingkan Sekarang</a>
+    </div>
+</div>
+
 <script>
+// KOMPARASI: simpan pilihan (maks. 3) di sessionStorage supaya tetap ada saat filter/urutan diganti
+const COMPARE_KEY = 'tripinCompare';
+const COMPARE_URL = '{{ route("destinations.compare") }}';
+
+function loadCompare() {
+    try { return JSON.parse(sessionStorage.getItem(COMPARE_KEY)) || []; } catch (e) { return []; }
+}
+
+function saveCompare(list) {
+    try { sessionStorage.setItem(COMPARE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function toggleCompare(button) {
+    const slug = button.getAttribute('data-compare-slug');
+    const name = button.getAttribute('data-compare-name');
+    let list = loadCompare();
+    const exists = list.some(item => item.slug === slug);
+
+    if (exists) {
+        list = list.filter(item => item.slug !== slug);
+    } else {
+        if (list.length >= 3) {
+            if (typeof window.showToast === 'function') {
+                window.showToast('Maksimal 3 destinasi untuk dibandingkan.', 'error');
+            }
+            return;
+        }
+        list.push({ slug: slug, name: name });
+    }
+    saveCompare(list);
+    renderCompare();
+}
+
+function clearCompare() {
+    saveCompare([]);
+    renderCompare();
+}
+
+function renderCompare() {
+    const list = loadCompare();
+    const bar = document.getElementById('compareBar');
+    const go = document.getElementById('compareGo');
+
+    document.querySelectorAll('.compare-btn').forEach(function(btn) {
+        const active = list.some(item => item.slug === btn.getAttribute('data-compare-slug'));
+        btn.textContent = active ? '✓ Dipilih' : '+ Bandingkan';
+        btn.classList.toggle('bg-emerald-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-emerald-600', active);
+    });
+
+    if (!bar) return;
+    bar.classList.toggle('hidden', list.length === 0);
+    document.getElementById('compareCount').textContent = list.length;
+    document.getElementById('compareNames').textContent = list.map(item => item.name).join(' • ');
+
+    if (list.length >= 2) {
+        go.href = COMPARE_URL + '?' + list.map(item => 'ids[]=' + encodeURIComponent(item.slug)).join('&');
+        go.classList.remove('opacity-50', 'pointer-events-none');
+    } else {
+        go.href = '#';
+        go.classList.add('opacity-50', 'pointer-events-none');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', renderCompare);
+
 function toggleFavorite(button, slug) {
     fetch(`/destinations/${slug}/favorite`, {
         method: 'POST',
