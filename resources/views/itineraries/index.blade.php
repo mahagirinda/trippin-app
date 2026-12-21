@@ -13,7 +13,13 @@
             <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2">Rencana Perjalanan Saya</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $itineraries->total() }} rencana perjalanan · Atur jadwal, rute, dan anggaran Anda.</p>
         </div>
-        <div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            @if($aiEnabled)
+                <button type="button" onclick="document.getElementById('aiItineraryModal').showModal()"
+                    class="inline-flex max-sm:w-full items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm text-white bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500 shadow-md shadow-violet-600/20 transition transform hover:-translate-y-0.5">
+                    <span>Susun dengan Trippin Assistant ✨</span>
+                </button>
+            @endif
             <button type="button" onclick="document.getElementById('newItineraryModal').showModal()"
                 class="inline-flex max-sm:w-full items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -147,10 +153,18 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Mulai susun petualangan impian Anda dengan membuat rencana perjalanan pertama sekarang!
             </p>
-            <button type="button" onclick="document.getElementById('newItineraryModal').showModal()"
-                class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
-                + Buat Rencana Perjalanan
-            </button>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                @if($aiEnabled)
+                    <button type="button" onclick="document.getElementById('aiItineraryModal').showModal()"
+                        class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500 text-white text-xs font-bold transition">
+                        Susun dengan Trippin Assistant ✨
+                    </button>
+                @endif
+                <button type="button" onclick="document.getElementById('newItineraryModal').showModal()"
+                    class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                    + Buat Rencana Perjalanan
+                </button>
+            </div>
         </div>
     @endif
 </div>
@@ -290,6 +304,128 @@
     });
     renderCalendar();
 })();
+</script>
+@endif
+
+@if($aiEnabled)
+<!-- Modal Susun Itinerary Trippin Assistant -->
+<dialog id="aiItineraryModal" aria-labelledby="aiItineraryModalTitle" class="trip-dialog bg-white dark:bg-slate-800 text-inherit rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full">
+    <div class="p-5 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+            <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
+                    Trippin Assistant
+                </span>
+                <h3 id="aiItineraryModalTitle" class="font-extrabold text-slate-900 dark:text-white text-base mt-1">Susun Itinerary Otomatis</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('aiItineraryModal').close()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Tutup">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <x-assistant-loader id="aiItineraryLoader" title="Trippin Assistant sedang menyusun itinerary Anda..." subtitle="Memilih destinasi terbaik, menyusun urutan harian, dan mengoptimasi rute perjalanan." />
+
+        <form id="aiItineraryForm" action="{{ route('ai.itineraries.generate') }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+                <label for="ai_location" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tujuan / Kota (Opsional)</label>
+                <input type="text" id="ai_location" name="location" value="{{ old('location') }}" maxlength="120"
+                    placeholder="Contoh: Bali, Yogyakarta"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="ai_days" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Jumlah Hari *</label>
+                    <select id="ai_days" name="days" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        @for($d = 1; $d <= 7; $d++)
+                            <option value="{{ $d }}" {{ (int) old('days', 3) === $d ? 'selected' : '' }}>{{ $d }} Hari</option>
+                        @endfor
+                    </select>
+                </div>
+                <div>
+                    <label for="ai_destinations_per_day" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Destinasi per Hari *</label>
+                    <select id="ai_destinations_per_day" name="destinations_per_day" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        @for($perDay = 1; $perDay <= 6; $perDay++)
+                            <option value="{{ $perDay }}" {{ (int) old('destinations_per_day', 3) === $perDay ? 'selected' : '' }}>{{ $perDay }} Destinasi / hari</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <span class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Minat / Kategori (Opsional)</span>
+                <div class="flex flex-wrap gap-2">
+                    @foreach(['pantai' => 'Pantai', 'gunung' => 'Gunung', 'budaya' => 'Budaya', 'kuliner' => 'Kuliner', 'lainnya' => 'Lainnya'] as $catKey => $catLabel)
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 has-checked:border-violet-500 has-checked:bg-violet-50 dark:has-checked:bg-violet-500/20 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+                            <input type="checkbox" name="categories[]" value="{{ $catKey }}" class="rounded text-violet-600 focus:ring-violet-500">
+                            <span>{{ $catLabel }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="ai_budget" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Target Budget (Rp, Opsional)</label>
+                    <input type="number" id="ai_budget" name="budget" value="{{ old('budget') }}" min="0" step="50000"
+                        placeholder="Contoh: 1500000"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                </div>
+                <div>
+                    <label for="ai_start_date" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tanggal Mulai (Opsional)</label>
+                    <input type="date" id="ai_start_date" name="start_date" value="{{ old('start_date') }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                </div>
+            </div>
+
+            <div>
+                <label for="ai_preferences" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Preferensi Tambahan (Opsional)</label>
+                <textarea id="ai_preferences" name="preferences" rows="2" maxlength="300"
+                    placeholder="Contoh: liburan santai bersama keluarga, hindari jadwal terlalu padat..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">{{ old('preferences') }}</textarea>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" name="use_favorites" value="1" class="rounded text-violet-600 focus:ring-violet-500">
+                <span>Prioritaskan destinasi favorit saya jika relevan</span>
+            </label>
+
+            <div class="pt-2 flex items-center justify-end gap-2">
+                <button type="button" onclick="document.getElementById('aiItineraryModal').close()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    Batal
+                </button>
+                <button type="submit" id="aiItinerarySubmitBtn" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500 text-white text-xs font-bold shadow-md transition">
+                    Susun Itinerary ✨
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('aiItineraryModal');
+    const form = document.getElementById('aiItineraryForm');
+    const loader = document.getElementById('aiItineraryLoader');
+    const submitBtn = document.getElementById('aiItinerarySubmitBtn');
+    const params = new URLSearchParams(window.location.search);
+
+    if (modal && (params.get('open_assistant') === '1' || params.get('open_ai') === '1')) {
+        modal.showModal();
+    }
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', function () {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyusun rencana...';
+            if (loader) {
+                loader.classList.remove('hidden');
+                form.classList.add('opacity-50', 'pointer-events-none');
+            }
+        });
+    }
+});
 </script>
 @endif
 @endsection

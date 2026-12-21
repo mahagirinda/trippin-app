@@ -407,6 +407,34 @@
             </div>
         </div>
 
+        @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+            <!-- Ringkasan Ulasan Trippin Assistant (Async Loaded) -->
+            <div id="aiReviewSummaryCard" class="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/75 via-white to-indigo-50/50 dark:from-violet-950/35 dark:via-slate-900 dark:to-slate-900 border border-violet-200/80 dark:border-violet-500/30 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300 uppercase tracking-wider">
+                        Ringkasan Ulasan — Trippin Assistant
+                    </span>
+                    <span id="aiReviewSummaryStatus" class="hidden text-[11px] font-semibold text-violet-700 dark:text-violet-400"></span>
+                </div>
+                <x-assistant-loader id="aiReviewSummaryLoader" :hidden="false" :compact="true" title="Trippin Assistant merangkum ulasan pengunjung..." subtitle="Mengelompokkan kelebihan, catatan penting, dan tips kunjungan." />
+                <p id="aiReviewSummaryHeadline" class="text-sm font-bold text-slate-800 dark:text-slate-100 hidden"></p>
+                <div id="aiReviewSummaryColumns" class="hidden flex snap-x snap-mandatory overflow-x-auto gap-3 pb-2 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 pt-1">
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-emerald-100 dark:border-emerald-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Kelebihan</h4>
+                        <ul id="aiReviewPros" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-amber-100 dark:border-amber-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-amber-700 dark:text-amber-300 uppercase tracking-wider">Perlu Diperhatikan</h4>
+                        <ul id="aiReviewCons" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-violet-100 dark:border-violet-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-violet-700 dark:text-violet-300 uppercase tracking-wider">Tips Pengunjung</h4>
+                        <ul id="aiReviewTips" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <!-- Write / Update Review Form -->
         @auth
             <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 space-y-4">
@@ -704,6 +732,56 @@ document.addEventListener('DOMContentLoaded', function() {
             placeholder: '-- Pilih Rencana Perjalanan --'
         });
     }
+
+    @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+    (function () {
+        const card = document.getElementById('aiReviewSummaryCard');
+        const loader = document.getElementById('aiReviewSummaryLoader');
+        const statusEl = document.getElementById('aiReviewSummaryStatus');
+        const headlineEl = document.getElementById('aiReviewSummaryHeadline');
+        const colsEl = document.getElementById('aiReviewSummaryColumns');
+        const prosEl = document.getElementById('aiReviewPros');
+        const consEl = document.getElementById('aiReviewCons');
+        const tipsEl = document.getElementById('aiReviewTips');
+        if (!card) return;
+
+        function fillList(ul, items, fallback) {
+            ul.innerHTML = '';
+            const list = Array.isArray(items) && items.length ? items : [fallback];
+            list.forEach(function (text) {
+                const li = document.createElement('li');
+                li.textContent = text;
+                ul.appendChild(li);
+            });
+        }
+
+        fetch('{{ route('ai.destinations.review-summary', $destination) }}', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+            .then(function (res) {
+                if (loader) loader.classList.add('hidden');
+                statusEl.classList.remove('hidden');
+
+                if (!res.ok || res.body.status !== 'success' || !res.body.data || !res.body.data.available) {
+                    statusEl.textContent = (res.body && res.body.message) ? res.body.message : 'Ringkasan ulasan belum tersedia saat ini.';
+                    return;
+                }
+
+                const data = res.body.data;
+                statusEl.textContent = 'Dirangkum dari ' + data.review_count + ' ulasan' + (data.cached ? ' (cache)' : '');
+                headlineEl.textContent = data.headline;
+                headlineEl.classList.remove('hidden');
+                fillList(prosEl, data.pros, 'Pengunjung umumnya puas dengan destinasi ini.');
+                fillList(consEl, data.cons, 'Tidak ada keluhan utama yang menonjol.');
+                fillList(tipsEl, data.tips, 'Datang lebih pagi untuk pengalaman terbaik.');
+                colsEl.classList.remove('hidden');
+            })
+            .catch(function () {
+                if (loader) loader.classList.add('hidden');
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Ringkasan ulasan sementara tidak tersedia.';
+            });
+    })();
+    @endif
 });
 </script>
 @endpush

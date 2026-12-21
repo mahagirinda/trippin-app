@@ -107,6 +107,109 @@
         </nav>
     @endif
 
+    @if($aiEnabled && $itinerary->items->isNotEmpty())
+        <!-- Trippin Assistant Panel (Evaluasi Jadwal, Cuaca, Budget & Packing List) -->
+        <section id="aiTripAssistantSection" class="bg-gradient-to-br from-violet-50/80 via-white to-indigo-50/50 dark:from-violet-950/35 dark:via-slate-800 dark:to-slate-900 rounded-3xl border border-violet-200/80 dark:border-violet-500/30 p-4 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300 uppercase tracking-wider">
+                        Trippin Assistant
+                    </span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                        Evaluasi Jadwal, Cuaca, Budget &amp; Packing List
+                    </h2>
+                    <p id="aiAssistantMeta" class="text-xs text-slate-500 dark:text-slate-400">
+                        @if(!empty($aiAnalysis))
+                            Terakhir dianalisis: {{ $aiAnalysis['analyzed_at'] ?? '-' }} · Packing list otomatis disertakan saat Cetak &amp; Ekspor PDF.
+                        @else
+                            Evaluasi kepadatan rute, prakiraan cuaca, anggaran, serta checklist barang bawaan Anda.
+                        @endif
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                    <button type="button" id="aiAnalyzeBtn" data-refresh="{{ !empty($aiAnalysis) ? '1' : '0' }}"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500 text-white text-xs font-bold shadow-sm transition">
+                        <span id="aiAnalyzeBtnLabel">{{ !empty($aiAnalysis) ? 'Analisis Ulang ✨' : 'Analisis Rencana ✨' }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <x-assistant-loader id="aiAssistantLoader" title="Trippin Assistant sedang mengevaluasi rencana perjalanan..." subtitle="Menganalisis kepadatan rute harian, prakiraan cuaca, rincian anggaran, dan daftar barang bawaan." />
+
+            <div id="aiAssistantError" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>
+
+            <div id="aiAssistantContent" class="{{ empty($aiAnalysis) ? 'hidden' : '' }} space-y-4 pt-3 border-t border-violet-100 dark:border-slate-700">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 p-4 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-violet-100 dark:border-slate-700 shadow-2xs">
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="size-12 rounded-2xl bg-violet-600 text-white flex flex-col items-center justify-center leading-none shadow-xs">
+                            <span id="aiScoreValue" class="text-base font-black">{{ $aiAnalysis['schedule_score'] ?? '-' }}</span>
+                            <span class="text-[9px] uppercase opacity-80">/100</span>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Jadwal</p>
+                            <p id="aiScheduleStatus" class="text-sm font-extrabold text-violet-700 dark:text-violet-300">{{ $aiAnalysis['schedule_status'] ?? '-' }}</p>
+                        </div>
+                    </div>
+                    <p id="aiSummaryText" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed pt-2.5 border-t border-slate-100 dark:border-slate-800 sm:pt-0 sm:border-t-0 sm:border-l sm:border-slate-200 dark:sm:border-slate-700 sm:pl-4">
+                        {{ $aiAnalysis['summary'] ?? '' }}
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 md:hidden">
+                    <span>Ringkasan Rekomendasi</span>
+                    <span>Geser ke samping →</span>
+                </div>
+
+                <div class="-mx-4 px-4 md:mx-0 md:px-0 flex items-stretch snap-x snap-mandatory scroll-px-4 overflow-x-auto gap-3 pb-2 md:grid md:grid-cols-2 xl:grid-cols-4 md:gap-3.5 md:overflow-visible md:pb-0">
+                    <div class="w-[80%] max-w-[18.5rem] shrink-0 snap-start md:w-auto md:max-w-none flex flex-col p-4 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-700 shadow-2xs space-y-2.5">
+                        <div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="size-2 rounded-full bg-slate-600 dark:bg-slate-300 shrink-0"></span>
+                            <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Evaluasi Jadwal</h3>
+                        </div>
+                        <ul id="aiScheduleTips" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                            @foreach($aiAnalysis['schedule_tips'] ?? [] as $tip)
+                                <li>{{ $tip }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="w-[80%] max-w-[18.5rem] shrink-0 snap-start md:w-auto md:max-w-none flex flex-col p-4 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-sky-200/70 dark:border-sky-500/25 shadow-2xs space-y-2.5">
+                        <div class="flex items-center gap-2 pb-2 border-b border-sky-100 dark:border-slate-800">
+                            <span class="size-2 rounded-full bg-sky-500 shrink-0"></span>
+                            <h3 class="text-xs font-extrabold text-sky-700 dark:text-sky-300 uppercase tracking-wider">Adaptasi Cuaca</h3>
+                        </div>
+                        <ul id="aiWeatherAdvice" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                            @foreach($aiAnalysis['weather_advice'] ?? [] as $tip)
+                                <li>{{ $tip }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="w-[80%] max-w-[18.5rem] shrink-0 snap-start md:w-auto md:max-w-none flex flex-col p-4 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-emerald-200/70 dark:border-emerald-500/25 shadow-2xs space-y-2.5">
+                        <div class="flex items-center gap-2 pb-2 border-b border-emerald-100 dark:border-slate-800">
+                            <span class="size-2 rounded-full bg-emerald-500 shrink-0"></span>
+                            <h3 class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Tips Budget</h3>
+                        </div>
+                        <ul id="aiBudgetTips" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                            @foreach($aiAnalysis['budget_tips'] ?? [] as $tip)
+                                <li>{{ $tip }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="w-[80%] max-w-[18.5rem] shrink-0 snap-start md:w-auto md:max-w-none flex flex-col p-4 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-violet-200/80 dark:border-violet-500/30 shadow-2xs space-y-2.5">
+                        <div class="flex items-center gap-2 pb-2 border-b border-violet-100 dark:border-slate-800">
+                            <span class="size-2 rounded-full bg-violet-500 shrink-0"></span>
+                            <h3 class="text-xs font-extrabold text-violet-700 dark:text-violet-300 uppercase tracking-wider">Packing List</h3>
+                        </div>
+                        <ul id="aiPackingList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
+                            @foreach($aiAnalysis['packing_list'] ?? [] as $item)
+                                <li>{{ $item }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <div class="flex flex-col gap-4 sm:gap-8 lg:gap-5 {{ count($dayRoutes) ? 'lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start' : '' }}">
         @if(count($dayRoutes) > 0)
             <section id="itineraryRouteMapSection" class="max-lg:order-2 min-w-0 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs bg-white dark:bg-slate-800 p-4 sm:p-6 lg:p-5 flex flex-col gap-4 lg:sticky lg:top-[min(6.25rem,100dvh-25.5rem)] lg:gap-3 lg:h-[clamp(25rem,100dvh-16.5rem,60rem)]">
@@ -368,25 +471,25 @@
 
             <!-- Budget Breakdown & Trip Summary -->
             <div id="tripBudget" class="max-lg:order-1 lg:scroll-mt-25 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 lg:p-5 space-y-6">
-                <div class="flex flex-col sm:max-lg:flex-row sm:max-lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="space-y-4 pb-4 border-b border-slate-100 dark:border-slate-700">
                     <div>
                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 uppercase tracking-wider">
                             Budget Breakdown
                         </span>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Ringkasan Anggaran &amp; Perjalanan</h2>
                     </div>
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-3 lg:gap-2 lg:max-xl:grid">
-                        <div class="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 px-2.5 sm:px-4 lg:px-3 py-2.5 rounded-2xl">
-                            <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Total Estimasi Budget</p>
-                            <p class="text-sm sm:text-lg font-extrabold text-emerald-900 dark:text-emerald-200">Rp {{ number_format($budgetBreakdown['total_budget'], 0, ',', '.') }}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 items-stretch gap-2.5">
+                        <div class="flex flex-col justify-center min-h-[4.25rem] bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 px-3 sm:px-4 py-2.5 rounded-2xl">
+                            <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider leading-tight">Total Estimasi Budget</p>
+                            <p class="text-sm sm:text-base font-extrabold text-emerald-900 dark:text-emerald-200 mt-0.5 leading-snug">Rp {{ number_format($budgetBreakdown['total_budget'], 0, ',', '.') }}</p>
                         </div>
-                        <div class="bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-500/30 px-2.5 sm:px-4 lg:px-3 py-2.5 rounded-2xl">
-                            <p class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">Total Jarak / Waktu</p>
-                            <p class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200">{{ $budgetBreakdown['total_distance'] }} km • ~{{ $budgetBreakdown['total_travel_minutes'] }} mnt</p>
+                        <div class="flex flex-col justify-center min-h-[4.25rem] bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-500/30 px-3 sm:px-4 py-2.5 rounded-2xl">
+                            <p class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider leading-tight">Total Jarak / Waktu</p>
+                            <p class="text-sm sm:text-base font-extrabold text-indigo-900 dark:text-indigo-200 mt-0.5 leading-snug">{{ $budgetBreakdown['total_distance'] }} km · ~{{ $budgetBreakdown['total_travel_minutes'] }} mnt</p>
                         </div>
                         <button type="button" onclick="document.getElementById('addExpenseModal').showModal()"
-                            class="col-span-full inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 border border-amber-300/80 dark:border-amber-500/35 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            class="col-span-2 sm:col-span-1 h-full min-h-[3.25rem] sm:min-h-[4.25rem] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl font-bold text-xs text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 border border-amber-300/80 dark:border-amber-500/35 transition">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Tambah Pengeluaran</span>
                         </button>
                     </div>
@@ -1008,6 +1111,83 @@ document.addEventListener('DOMContentLoaded', function() {
     initDestinationTomSelect();
     initItineraryMap();
     loadItineraryWeather();
+
+    @if($aiEnabled && $itinerary->items->isNotEmpty())
+    (function () {
+        const btn = document.getElementById('aiAnalyzeBtn');
+        const btnLabel = document.getElementById('aiAnalyzeBtnLabel');
+        const loader = document.getElementById('aiAssistantLoader');
+        const content = document.getElementById('aiAssistantContent');
+        const errorBox = document.getElementById('aiAssistantError');
+        const metaEl = document.getElementById('aiAssistantMeta');
+        if (!btn || !content) return;
+
+        function populateList(id, items, fallback) {
+            const ul = document.getElementById(id);
+            if (!ul) return;
+            ul.innerHTML = '';
+            const list = Array.isArray(items) && items.length ? items : [fallback];
+            list.forEach(function (entry) {
+                const li = document.createElement('li');
+                li.textContent = entry;
+                ul.appendChild(li);
+            });
+        }
+
+        btn.addEventListener('click', function () {
+            const shouldRefresh = btn.getAttribute('data-refresh') === '1';
+            btn.disabled = true;
+            btnLabel.textContent = 'Menganalisis...';
+            errorBox.classList.add('hidden');
+            if (loader) loader.classList.remove('hidden');
+
+            fetch('{{ route('ai.itineraries.analyze', $itinerary) }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ refresh: shouldRefresh })
+            })
+            .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+            .then(function (res) {
+                if (loader) loader.classList.add('hidden');
+
+                if (!res.ok || res.body.status !== 'success') {
+                    errorBox.textContent = (res.body && res.body.message) ? res.body.message : 'Gagal menganalisis rencana perjalanan.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                const data = res.body.data;
+                document.getElementById('aiScoreValue').textContent = data.schedule_score;
+                document.getElementById('aiScheduleStatus').textContent = data.schedule_status;
+                document.getElementById('aiSummaryText').textContent = data.summary;
+                populateList('aiScheduleTips', data.schedule_tips, 'Jadwal sudah cukup seimbang.');
+                populateList('aiWeatherAdvice', data.weather_advice, 'Pantau cuaca pagi hari sebelum berangkat.');
+                populateList('aiBudgetTips', data.budget_tips, 'Siapkan dana cadangan 10-15% untuk biaya tak terduga.');
+                populateList('aiPackingList', data.packing_list, 'Pakaian nyaman, air minum, dan powerbank.');
+
+                metaEl.textContent = 'Terakhir dianalisis: ' + data.analyzed_at + ' · Packing list otomatis disertakan saat Cetak & Ekspor PDF.';
+                content.classList.remove('hidden');
+                btn.setAttribute('data-refresh', '1');
+                btnLabel.textContent = 'Analisis Ulang ✨';
+            })
+            .catch(function () {
+                if (loader) loader.classList.add('hidden');
+                errorBox.textContent = 'Terjadi gangguan jaringan saat menghubungi Trippin Assistant.';
+                errorBox.classList.remove('hidden');
+            })
+            .finally(function () {
+                btn.disabled = false;
+                if (btnLabel.textContent === 'Menganalisis...') {
+                    btnLabel.textContent = btn.getAttribute('data-refresh') === '1' ? 'Analisis Ulang ✨' : 'Analisis Rencana ✨';
+                }
+            });
+        });
+    })();
+    @endif
 });
 </script>
 @endsection

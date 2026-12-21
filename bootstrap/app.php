@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureDeepSeekConfigured;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'deepseek.enabled' => EnsureDeepSeekConfigured::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

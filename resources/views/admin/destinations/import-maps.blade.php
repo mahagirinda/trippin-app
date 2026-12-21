@@ -50,6 +50,9 @@
     <!-- Results Section -->
     @if($query !== '')
         <div class="space-y-4">
+            @if($aiEnabled)
+                <x-assistant-loader id="adminImportAiLoader" :compact="true" title="Trippin Assistant sedang melengkapi informasi destinasi..." subtitle="Menyusun deskripsi, jam buka, kategori, dan estimasi tiket sebelum mengimpor." />
+            @endif
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-black text-slate-900 dark:text-white">
                     Hasil Pencarian Maps untuk: <span class="text-emerald-600 dark:text-emerald-400">"{{ $query }}"</span>
@@ -94,18 +97,27 @@
                                         <span>✓</span> Sudah Ada di Katalog
                                     </div>
                                 @else
-                                    <form action="{{ route('admin.destinations.import-maps.store') }}" method="POST">
+                                    <form action="{{ route('admin.destinations.import-maps.store') }}" method="POST" class="space-y-2">
                                         @csrf
                                         <input type="hidden" name="name" value="{{ $place['name'] }}">
                                         <input type="hidden" name="location_name" value="{{ $place['location_name'] }}">
                                         <input type="hidden" name="latitude" value="{{ $place['latitude'] }}">
                                         <input type="hidden" name="longitude" value="{{ $place['longitude'] }}">
                                         <input type="hidden" name="category" value="{{ $place['category'] }}">
+                                        <input type="hidden" name="price_estimate" value="">
+                                        <input type="hidden" name="opening_hours" value="">
                                         <input type="hidden" name="description" value="{{ $place['display_name'] }}">
 
                                         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
                                             <span>+ Impor ke Katalog Sekarang</span>
                                         </button>
+
+                                        @if($aiEnabled)
+                                            <button type="button" data-ai-import-btn
+                                                class="w-full py-2 rounded-xl bg-violet-50 dark:bg-violet-500/15 hover:bg-violet-100 dark:hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                                <span>Lengkapi Trippin Assistant &amp; Impor ✨</span>
+                                            </button>
+                                        @endif
                                     </form>
                                 @endif
                             </div>
@@ -124,4 +136,66 @@
         </div>
     @endif
 </div>
+
+@if($aiEnabled)
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-ai-import-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const form = btn.closest('form');
+            const loader = document.getElementById('adminImportAiLoader');
+            if (!form) return;
+
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Melengkapi konten...';
+            if (loader) {
+                loader.classList.remove('hidden');
+                loader.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            fetch('{{ route('admin.ai.destinations.autofill') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: form.querySelector('input[name="name"]').value,
+                    location_name: form.querySelector('input[name="location_name"]').value,
+                    latitude: parseFloat(form.querySelector('input[name="latitude"]').value),
+                    longitude: parseFloat(form.querySelector('input[name="longitude"]').value)
+                })
+            })
+            .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+            .then(function (res) {
+                if (!res.ok || res.body.status !== 'success') {
+                    if (loader) loader.classList.add('hidden');
+                    alert((res.body && res.body.message) ? res.body.message : 'Gagal melengkapi deskripsi dengan Trippin Assistant.');
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    return;
+                }
+
+                const d = res.body.data;
+                if (d.category) form.querySelector('input[name="category"]').value = d.category;
+                if (d.description) form.querySelector('input[name="description"]').value = d.description;
+                if (d.opening_hours) form.querySelector('input[name="opening_hours"]').value = d.opening_hours;
+                if (d.price_estimate !== undefined) form.querySelector('input[name="price_estimate"]').value = d.price_estimate;
+                form.submit();
+            })
+            .catch(function () {
+                if (loader) loader.classList.add('hidden');
+                alert('Terjadi gangguan jaringan saat menghubungi Trippin Assistant.');
+                btn.disabled = false;
+                btn.textContent = originalText;
+            });
+        });
+    });
+});
+</script>
+@endpush
+@endif
 @endsection

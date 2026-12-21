@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Review;
+use App\Services\TravelAiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,7 @@ class ReviewController extends Controller
         return view('admin.reviews.index', compact('reviews', 'stats'));
     }
 
-    public function destroy(Request $request, Review $review): RedirectResponse
+    public function destroy(Request $request, Review $review, TravelAiService $travelAiService): RedirectResponse
     {
         $snapshot = [
             'review_id' => $review->id,
@@ -52,6 +53,7 @@ class ReviewController extends Controller
             'rating' => $review->rating,
         ];
         $review->delete();
+        $travelAiService->forgetReviewSummaryCache((int) $snapshot['destination_id']);
 
         AuditLog::record(
             event: 'admin_review_deleted',

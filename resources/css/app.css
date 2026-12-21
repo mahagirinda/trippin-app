@@ -15,6 +15,10 @@
 }
 
 /* Browser ikut memakai scrollbar/form bawaan versi gelap */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+}
 html.dark {
     color-scheme: dark;
 }
@@ -489,4 +493,150 @@ html:has(.trip-dialog[open]) {
 
 .calendar-trip-day:hover, .calendar-trip-day[aria-pressed="true"] {
     @apply bg-emerald-800 text-white dark:bg-emerald-300 dark:text-emerald-950;
+}
+
+/* Trippin Assistant — Ambient Pulsing & Orbital Spinner Loader (Violet/Purple Accent) */
+.assistant-loader-shell {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(245, 243, 255, 0.94), rgba(238, 242, 255, 0.96), rgba(248, 250, 252, 0.96));
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    box-shadow: 0 12px 32px -12px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.dark .assistant-loader-shell {
+    background: linear-gradient(135deg, rgba(76, 29, 149, 0.34), rgba(15, 23, 42, 0.9), rgba(49, 46, 129, 0.32));
+    border-color: rgba(167, 139, 250, 0.3);
+    box-shadow: 0 16px 40px -14px rgba(124, 58, 237, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.assistant-loader-orb {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(36px);
+    animation: assistant-ambient-pulse 3.2s ease-in-out infinite;
+}
+.assistant-loader-orb--primary {
+    top: -3rem;
+    left: -2rem;
+    width: 13rem;
+    height: 13rem;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.34), transparent 70%);
+}
+.assistant-loader-orb--secondary {
+    bottom: -3.5rem;
+    right: -2rem;
+    width: 14rem;
+    height: 14rem;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.28), transparent 70%);
+    animation-delay: 1.4s;
+}
+.assistant-loader-shell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(-100%);
+    background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+    animation: assistant-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.dark .assistant-loader-shell::after {
+    background: linear-gradient(105deg, transparent 25%, rgba(167, 139, 250, 0.16) 50%, transparent 75%);
+}
+.assistant-orbital-spinner {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+}
+.assistant-orbital-spinner::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.28), transparent 72%);
+    animation: assistant-ring-breathe 2.2s ease-in-out infinite;
+}
+.assistant-orbital-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 2.5px solid rgba(139, 92, 246, 0.2);
+    border-top-color: #7c3aed;
+    border-right-color: #6366f1;
+    animation: assistant-spin 0.95s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+.dark .assistant-orbital-ring {
+    border-color: rgba(167, 139, 250, 0.22);
+    border-top-color: #a78bfa;
+    border-right-color: #818cf8;
+}
+.assistant-orbital-core {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.65);
+    animation: assistant-core-pulse 1.5s ease-in-out infinite;
+}
+.dark .assistant-orbital-core {
+    background: linear-gradient(135deg, #a78bfa, #818cf8);
+}
+.assistant-shimmer-bar {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(139, 92, 246, 0.16);
+    animation: assistant-bar-pulse 1.8s ease-in-out infinite;
+}
+.dark .assistant-shimmer-bar {
+    background: rgba(167, 139, 250, 0.22);
+}
+@keyframes assistant-ambient-pulse {
+    0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.55;
+    }
+    50% {
+        transform: scale(1.18);
+        opacity: 0.95;
+    }
+}
+@keyframes assistant-sheen {
+    100% {
+        transform: translateX(100%);
+    }
+}
+@keyframes assistant-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@keyframes assistant-ring-breathe {
+    0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.45;
+    }
+    50% {
+        transform: scale(1.18);
+        opacity: 0.9;
+    }
+}
+@keyframes assistant-core-pulse {
+    0%, 100% {
+        transform: scale(0.85);
+        opacity: 0.75;
+    }
+    50% {
+        transform: scale(1.25);
+        opacity: 1;
+    }
+}
+@keyframes assistant-bar-pulse {
+    0%, 100% {
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 0.9;
+    }
 }

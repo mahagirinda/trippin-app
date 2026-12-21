@@ -9,6 +9,7 @@ use App\Models\ItineraryExpense;
 use App\Models\ItineraryItem;
 use App\Models\User;
 use App\Services\MapsService;
+use App\Services\TravelAiService;
 use App\Services\WeatherService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -28,10 +29,13 @@ class ItineraryController extends Controller
 
     protected WeatherService $weatherService;
 
-    public function __construct(MapsService $mapsService, WeatherService $weatherService)
+    protected TravelAiService $travelAiService;
+
+    public function __construct(MapsService $mapsService, WeatherService $weatherService, TravelAiService $travelAiService)
     {
         $this->mapsService = $mapsService;
         $this->weatherService = $weatherService;
+        $this->travelAiService = $travelAiService;
     }
 
     public function index(): View
@@ -113,6 +117,7 @@ class ItineraryController extends Controller
 
         $basemaps = config('tripin.basemaps', []);
         $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
+        $aiAnalysis = $this->travelAiService->getCachedItineraryAnalysis($itinerary);
 
         return view('itineraries.show', compact(
             'itinerary',
@@ -123,7 +128,8 @@ class ItineraryController extends Controller
             'dayColors',
             'mapDays',
             'basemaps',
-            'defaultBasemap'
+            'defaultBasemap',
+            'aiAnalysis'
         ));
     }
 
@@ -240,6 +246,7 @@ class ItineraryController extends Controller
             'dayRoutes' => $summary['dayRoutes'],
             'budgetBreakdown' => $summary['budgetBreakdown'],
             'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'aiAnalysis' => $this->travelAiService->getCachedItineraryAnalysis($itinerary),
             'generatedAt' => now(),
         ]);
     }
@@ -259,6 +266,7 @@ class ItineraryController extends Controller
             'dayRoutes' => $dayRoutes,
             'budgetBreakdown' => $budgetBreakdown,
             'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'aiAnalysis' => $this->travelAiService->getCachedItineraryAnalysis($itinerary),
             'generatedAt' => now(),
         ])->setPaper('a4', 'portrait');
 
@@ -422,6 +430,8 @@ class ItineraryController extends Controller
             'day_number' => $validated['day_number'] ?? null,
         ]);
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         return back()->with('success', 'Pengeluaran tambahan berhasil ditambahkan ke Budget Breakdown.');
     }
 
@@ -434,6 +444,7 @@ class ItineraryController extends Controller
         }
 
         $expense->delete();
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
 
         return back()->with('success', 'Pengeluaran tambahan berhasil dihapus.');
     }
@@ -599,6 +610,8 @@ class ItineraryController extends Controller
             'budget_category' => $validated['budget_category'] ?? 'tiket',
         ]);
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => 'success',
@@ -666,6 +679,8 @@ class ItineraryController extends Controller
             $item->update($updateData);
         }
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => 'success',
@@ -696,6 +711,8 @@ class ItineraryController extends Controller
                 ]);
         }
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Urutan destinasi berhasil diperbarui.',
@@ -716,6 +733,8 @@ class ItineraryController extends Controller
             ->where('day_number', $day)
             ->where('order_in_day', '>', $order)
             ->decrement('order_in_day');
+
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

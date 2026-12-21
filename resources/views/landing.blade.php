@@ -43,15 +43,21 @@
                                 Buat Akun Gratis
                             </a>
                         @else
-                            <a href="{{ route('itineraries.index') }}" class="hidden sm:inline-flex px-7 py-3.5 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 shadow-2xs transition transform hover:-translate-y-0.5 text-center items-center justify-center gap-2">
-                                <span>Buka Rencana Saya</span>
-                                <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                            </a>
+                            @if($aiEnabled)
+                                <a href="#trippin-assistant-spotlight" data-scroll-assistant class="w-full sm:w-auto px-7 py-3 sm:py-3.5 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 shadow-2xs transition transform hover:-translate-y-0.5 text-center inline-flex items-center justify-center gap-2">
+                                    <span>Coba Trippin Assistant ✨</span>
+                                </a>
+                            @else
+                                <a href="{{ route('itineraries.index') }}" class="hidden sm:inline-flex px-7 py-3.5 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 shadow-2xs transition transform hover:-translate-y-0.5 text-center items-center justify-center gap-2">
+                                    <span>Buka Rencana Saya</span>
+                                    <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                </a>
+                            @endif
                         @endguest
                     </div>
 
                     <!-- Trust indicators -->
-                    <div class="pt-4 hidden lg:flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <div class="pt-4 hidden lg:flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1.5">
                             <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             Peta OpenStreetMap
@@ -64,6 +70,16 @@
                             <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             Kalkulasi Geodesi Haversine
                         </div>
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Integrasi Login Google
+                        </div>
+                        @if($aiEnabled)
+                            <div class="flex items-center gap-1.5 text-violet-700 dark:text-violet-300">
+                                <svg class="w-4 h-4 text-violet-600 dark:text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                Trippin Assistant
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -211,6 +227,65 @@
     <!-- Core Features Grid -->
     <section class="py-10 sm:py-20 bg-slate-50 dark:bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @if($aiEnabled)
+                <!-- Trippin Assistant Spotlight -->
+                <div id="trippin-assistant-spotlight" class="scroll-mt-24 sm:scroll-mt-28 mb-12 sm:mb-16 rounded-3xl bg-gradient-to-br from-slate-900 via-violet-950 to-indigo-950 dark:from-slate-900 dark:via-violet-950/90 dark:to-slate-950 p-5 sm:p-8 text-white shadow-xl border border-violet-500/25 relative overflow-hidden">
+                    <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div class="space-y-1.5 max-w-2xl">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-[11px] font-bold text-violet-200 uppercase tracking-wider">
+                                    Trippin Assistant · Bantuan AI
+                                </span>
+                                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                                    Asisten Perjalanan Cerdas dengan Bantuan AI
+                                </h2>
+                                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                                    Cukup tulis keinginan liburanmu — Trippin Assistant membantu mencari destinasi dari katalog &amp; peta, menyusun itinerary multi-hari otomatis, hingga mengevaluasi jadwal, cuaca, dan anggaran.
+                                </p>
+                            </div>
+                            <div class="shrink-0">
+                                @auth
+                                    <a href="{{ route('itineraries.index', ['open_assistant' => 1]) }}" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs sm:text-sm font-bold shadow-md shadow-violet-950/40 transition">
+                                        <span>Buat Itinerary Otomatis ✨</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('register') }}" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs sm:text-sm font-bold shadow-md shadow-violet-950/40 transition">
+                                        <span>Mulai Gratis ✨</span>
+                                    </a>
+                                @endauth
+                            </div>
+                        </div>
+
+                        <form action="{{ route('destinations.index') }}" method="GET" class="space-y-2.5">
+                            <label for="landingAssistantSearchInput" class="sr-only">Cari destinasi dengan Trippin Assistant</label>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <input type="text" id="landingAssistantSearchInput" name="ai_q" required minlength="3" maxlength="250"
+                                    placeholder="Tulis rencana impianmu, mis. seafood di Denpasar, hotel dekat pantai Bali..."
+                                    class="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-transparent dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-violet-400 outline-hidden">
+                                <button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold transition shrink-0">
+                                    Cari Sekarang ✨
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span class="text-slate-400 font-medium">Coba tanya:</span>
+                                <button type="button" data-assistant-example="Pantai tenang di Bali dengan tiket di bawah 50 ribu" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-violet-500/30 text-slate-200 transition">Pantai murah di Bali</button>
+                                <button type="button" data-assistant-example="Seafood enak di Denpasar dan Badung" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-violet-500/30 text-slate-200 transition">Seafood Denpasar &amp; Badung</button>
+                                <button type="button" data-assistant-example="Hotel dekat pantai di Bali" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-violet-500/30 text-slate-200 transition">Hotel di Bali</button>
+                            </div>
+                        </form>
+
+                        <div class="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300 border-t border-white/10">
+                            <span class="inline-flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-violet-400"></span>Pencarian Bahasa Natural + Peta</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-violet-400"></span>Susun Itinerary Otomatis</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-violet-400"></span>Evaluasi Jadwal, Cuaca &amp; Packing List</span>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <div class="text-center max-w-3xl mx-auto space-y-3 mb-6 sm:mb-16">
                 <h2 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Fitur Unggulan Tripin</h2>
                 <h3 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Dirancang Khusus untuk Pengalaman Liburan Terbaik</h3>
@@ -219,9 +294,9 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
+            <div class="flex snap-x snap-mandatory overflow-x-auto gap-3.5 pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-8 sm:overflow-visible sm:pb-0">
                 <!-- Feature 1 -->
-                <div class="bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
+                <div class="w-[82%] shrink-0 snap-start sm:w-auto bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
                     <div class="max-sm:row-span-2 size-10 sm:size-12 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center text-2xl font-bold">
                         🔍
                     </div>
@@ -232,7 +307,7 @@
                 </div>
 
                 <!-- Feature 2 -->
-                <div class="bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
+                <div class="w-[82%] shrink-0 snap-start sm:w-auto bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
                     <div class="max-sm:row-span-2 size-10 sm:size-12 rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 flex items-center justify-center text-2xl font-bold">
                         🗺️
                     </div>
@@ -243,7 +318,7 @@
                 </div>
 
                 <!-- Feature 3 -->
-                <div class="bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
+                <div class="w-[82%] shrink-0 snap-start sm:w-auto bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
                     <div class="max-sm:row-span-2 size-10 sm:size-12 rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 flex items-center justify-center text-2xl font-bold">
                         📍
                     </div>
@@ -254,7 +329,7 @@
                 </div>
 
                 <!-- Feature 4 -->
-                <div class="bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
+                <div class="w-[82%] shrink-0 snap-start sm:w-auto bg-white dark:bg-slate-800 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-1 p-4 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition sm:space-y-4">
                     <div class="max-sm:row-span-2 size-10 sm:size-12 rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 flex items-center justify-center text-2xl font-bold">
                         ⛅
                     </div>
@@ -266,6 +341,28 @@
             </div>
         </div>
     </section>
+
+    @auth
+        @if($aiEnabled)
+            <!-- Personal Recommendations Section (Async Loaded) -->
+            <section id="landingAiRecommendationsSection" class="py-10 sm:py-16 bg-violet-50/45 dark:bg-slate-900/90 border-y border-violet-100 dark:border-violet-500/20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                        <div>
+                            <h2 class="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-widest">Dipilih Khusus Untukmu</h2>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Rekomendasi Trippin Assistant</h3>
+                            <p id="landingAiRecBasis" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1"></p>
+                        </div>
+                        <a href="{{ route('destinations.index') }}" class="text-xs sm:text-sm font-bold text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300">
+                            Jelajahi Katalog Lengkap →
+                        </a>
+                    </div>
+                    <x-assistant-loader id="landingAiRecLoader" :hidden="false" title="Trippin Assistant menyiapkan rekomendasi..." subtitle="Menyesuaikan pilihan destinasi dengan riwayat favorit dan perjalanan Anda." />
+                    <div id="landingAiRecGrid" class="hidden flex snap-x snap-mandatory overflow-x-auto gap-4 pb-2 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"></div>
+                </div>
+            </section>
+        @endif
+    @endauth
 
     <!-- Featured Destinations Section -->
     <section class="py-10 sm:py-20 bg-white dark:bg-slate-950">
@@ -370,9 +467,9 @@
             @foreach($vibes as $key => $vibe)
                 <div data-vibe-panel="{{ $key }}" role="tabpanel" class="{{ $loop->first ? '' : 'hidden' }}">
                     <p class="text-center text-sm text-slate-600 dark:text-slate-400 mb-4 sm:mb-8">{{ $vibe['description'] }}</p>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
+                    <div class="flex snap-x snap-mandatory overflow-x-auto gap-3.5 pb-2 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
                         @foreach($vibe['places'] as $place)
-                            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition space-y-3">
+                            <div class="w-[82%] shrink-0 snap-start md:w-auto bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition space-y-3">
                                 <div class="max-sm:float-left max-sm:mr-3 size-10 sm:size-12 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center text-2xl">
                                     {{ $vibe['emoji'] }}
                                 </div>
@@ -544,5 +641,118 @@
         // Pengaman: apa pun yang terjadi, skeleton hilang setelah 6 detik
         setTimeout(function () { boxes.forEach(done); }, 6000);
     })();
+
+    @if($aiEnabled)
+    // Scroll akurat ke spotlight Trippin Assistant dengan memperhitungkan tinggi navbar sticky
+    (function () {
+        document.querySelectorAll('[data-scroll-assistant]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                var target = document.getElementById('trippin-assistant-spotlight');
+                if (!target) return;
+                event.preventDefault();
+                var nav = document.querySelector('nav[aria-label="Menu utama"]');
+                var navHeight = nav ? nav.getBoundingClientRect().height : 80;
+                var y = target.getBoundingClientRect().top + window.scrollY - navHeight - 20;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                setTimeout(function () {
+                    var input = document.getElementById('landingAssistantSearchInput');
+                    if (input) input.focus({ preventScroll: true });
+                }, 450);
+            });
+        });
+    })();
+
+    // Chip contoh pencarian Trippin Assistant di landing page
+    (function () {
+        var input = document.getElementById('landingAssistantSearchInput');
+        if (!input) return;
+
+        document.querySelectorAll('[data-assistant-example]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                input.value = btn.getAttribute('data-assistant-example') || '';
+                input.focus();
+            });
+        });
+    })();
+
+    @auth
+    // Muat rekomendasi personal Trippin Assistant secara asynchronous
+    (function () {
+        var section = document.getElementById('landingAiRecommendationsSection');
+        var loader = document.getElementById('landingAiRecLoader');
+        var grid = document.getElementById('landingAiRecGrid');
+        var basisEl = document.getElementById('landingAiRecBasis');
+        if (!section || !grid) return;
+
+        fetch('{{ route('ai.recommendations') }}', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (payload) {
+                if (!payload || payload.status !== 'success' || !payload.data || !payload.data.recommendations || !payload.data.recommendations.length) {
+                    section.classList.add('hidden');
+                    return;
+                }
+
+                if (basisEl && payload.data.basis) {
+                    basisEl.textContent = payload.data.basis;
+                }
+
+                grid.innerHTML = '';
+                payload.data.recommendations.forEach(function (item) {
+                    var card = document.createElement('a');
+                    card.href = item.url;
+                    card.className = 'w-[84%] shrink-0 snap-start md:w-auto group bg-white dark:bg-slate-800 p-5 rounded-3xl border border-violet-200/70 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/50 shadow-xs hover:shadow-lg transition flex flex-col justify-between space-y-4';
+
+                    var top = document.createElement('div');
+                    top.className = 'space-y-2';
+
+                    var meta = document.createElement('div');
+                    meta.className = 'flex items-center justify-between gap-2 text-[11px] font-bold';
+
+                    var cat = document.createElement('span');
+                    cat.className = 'px-2.5 py-0.5 rounded-full bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 uppercase';
+                    cat.textContent = item.category;
+
+                    var rating = document.createElement('span');
+                    rating.className = 'text-amber-500';
+                    rating.textContent = '★ ' + (item.average_rating > 0 ? item.average_rating : 'Baru');
+
+                    meta.appendChild(cat);
+                    meta.appendChild(rating);
+
+                    var title = document.createElement('h4');
+                    title.className = 'text-base font-extrabold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition';
+                    title.textContent = item.name;
+
+                    var loc = document.createElement('p');
+                    loc.className = 'text-xs font-semibold text-slate-500 dark:text-slate-400';
+                    loc.textContent = item.location_name;
+
+                    var reason = document.createElement('p');
+                    reason.className = 'text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1';
+                    reason.textContent = item.reason;
+
+                    top.appendChild(meta);
+                    top.appendChild(title);
+                    top.appendChild(loc);
+                    top.appendChild(reason);
+
+                    var footer = document.createElement('div');
+                    footer.className = 'pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-400';
+                    footer.textContent = 'Lihat Detail Destinasi →';
+
+                    card.appendChild(top);
+                    card.appendChild(footer);
+                    grid.appendChild(card);
+                });
+
+                if (loader) loader.classList.add('hidden');
+                grid.classList.remove('hidden');
+            })
+            .catch(function () {
+                section.classList.add('hidden');
+            });
+    })();
+    @endauth
+    @endif
 </script>
 @endpush
