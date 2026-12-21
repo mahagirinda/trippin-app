@@ -110,7 +110,7 @@
                 <div class="flex items-center justify-between pt-1">
                     <a href="{{ route('profile.show') }}" class="flex items-center gap-2.5 overflow-hidden group" title="Kelola Profil & Keamanan">
                         @if(auth()->user()->avatarUrl())
-                            <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}"
+                            <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
                                 class="w-8 h-8 rounded-xl object-cover border border-emerald-500/30 shrink-0">
                         @else
                             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30 shrink-0">

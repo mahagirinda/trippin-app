@@ -98,6 +98,33 @@
                 <p class="text-xs text-slate-500">Masuk untuk melanjutkan perencanaan liburan Anda</p>
             </div>
 
+            @if($googleAuthEnabled ?? false)
+                <!-- Google OAuth Button -->
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <a href="{{ route('auth.google.redirect', ['intent' => 'login']) }}"
+                            class="w-full inline-flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 shadow-xs hover:shadow-sm transition">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"/>
+                                <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/>
+                            </svg>
+                            <span>Masuk atau Daftar dengan Google</span>
+                        </a>
+                        <p class="text-[11px] text-center text-slate-400">
+                            Akun baru otomatis dibuat jika email Google Anda belum terdaftar.
+                        </p>
+                    </div>
+
+                    <div class="relative flex items-center">
+                        <div class="flex-grow border-t border-slate-200"></div>
+                        <span class="mx-3 shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">atau dengan email</span>
+                        <div class="flex-grow border-t border-slate-200"></div>
+                    </div>
+                </div>
+            @endif
+
             <!-- Form -->
             <form class="space-y-4" action="{{ route('login') }}" method="POST">
                 @csrf
@@ -158,10 +185,16 @@
             </div>
 
             <!-- Footer Switch -->
-            <div class="text-center pt-2">
+            <div class="text-center pt-2 space-y-2">
                 <p class="text-xs text-slate-600">
                     Belum memiliki akun?
                     <a href="{{ route('register') }}" class="font-bold text-emerald-600 hover:text-emerald-700 underline">Daftar sekarang</a>
+                </p>
+                <p class="text-[11px] text-slate-400">
+                    Dengan masuk, Anda menyetujui
+                    <a href="{{ route('legal.terms') }}" class="underline hover:text-slate-600">Ketentuan Layanan</a>
+                    dan
+                    <a href="{{ route('legal.privacy') }}" class="underline hover:text-slate-600">Kebijakan Privasi</a>.
                 </p>
             </div>
         </div>

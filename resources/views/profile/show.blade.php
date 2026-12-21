@@ -13,7 +13,7 @@
             <div class="flex items-center gap-5">
                 <div class="relative shrink-0">
                     @if($user->avatarUrl())
-                        <img src="{{ $user->avatarUrl() }}" alt="Avatar {{ $user->name }}"
+                        <img src="{{ $user->avatarUrl() }}" alt="Avatar {{ $user->name }}" referrerpolicy="no-referrer"
                             class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-4 ring-white/15 shadow-lg">
                     @else
                         <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 flex items-center justify-center text-3xl font-black shadow-lg">
@@ -28,6 +28,17 @@
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider {{ $user->isAdmin() ? 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/40' : 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' }}">
                             {{ $user->isAdmin() ? 'Administrator' : 'Wisatawan' }}
                         </span>
+                        @if($user->hasGoogleAccount())
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white border border-white/20">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                                    <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"/>
+                                    <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/>
+                                </svg>
+                                Terhubung Google
+                            </span>
+                        @endif
                     </div>
                     <p class="text-sm text-slate-300">{{ $user->email }}</p>
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300/90 pt-1">
@@ -81,6 +92,7 @@
                         <img id="avatarPreviewImage"
                             src="{{ $user->avatarUrl() ?? '' }}"
                             alt="Preview Avatar"
+                            referrerpolicy="no-referrer"
                             class="w-16 h-16 rounded-2xl object-cover border border-slate-200 {{ $user->avatarUrl() ? '' : 'hidden' }}">
                         <div id="avatarFallbackInitial"
                             class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 font-black text-2xl flex items-center justify-center border border-emerald-200 {{ $user->avatarUrl() ? 'hidden' : '' }}">
@@ -160,8 +172,14 @@
         <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">Ganti Kata Sandi Aman</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Wajib memverifikasi kata sandi lama sebelum mengubah kata sandi</p>
+                    <h2 class="text-lg font-extrabold text-slate-900">
+                        {{ $user->hasPassword() ? 'Ganti Kata Sandi Aman' : 'Buat Kata Sandi Akun' }}
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        {{ $user->hasPassword()
+                            ? 'Wajib memverifikasi kata sandi lama sebelum mengubah kata sandi'
+                            : 'Akun Anda terdaftar melalui Google. Buat kata sandi agar juga dapat masuk menggunakan email dan kata sandi.' }}
+                    </p>
                 </div>
                 <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-200">
                     OWASP
@@ -172,21 +190,23 @@
                 @csrf
                 @method('PUT')
 
-                <div>
-                    <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama *</label>
-                    <div class="relative">
-                        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required
-                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
-                            placeholder="Masukkan kata sandi saat ini">
-                        <button type="button" data-toggle-password="current_password" aria-pressed="false"
-                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
-                            Lihat
-                        </button>
+                @if($user->hasPassword())
+                    <div>
+                        <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama *</label>
+                        <div class="relative">
+                            <input id="current_password" name="current_password" type="password" autocomplete="current-password" required
+                                class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                                placeholder="Masukkan kata sandi saat ini">
+                            <button type="button" data-toggle-password="current_password" aria-pressed="false"
+                                class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                                Lihat
+                            </button>
+                        </div>
+                        @error('current_password')
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                        @enderror
                     </div>
-                    @error('current_password')
-                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
+                @endif
 
                 <div data-password-strength-wrapper>
                     <label for="new_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru *</label>
@@ -259,7 +279,7 @@
                 <div class="pt-2">
                     <button type="submit"
                         class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
-                        Perbarui Kata Sandi
+                        {{ $user->hasPassword() ? 'Perbarui Kata Sandi' : 'Simpan Kata Sandi Akun' }}
                     </button>
                 </div>
             </form>
@@ -357,35 +377,44 @@
         </div>
 
         <!-- Revoke All Other Sessions Form -->
-        <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div class="space-y-1 max-w-xl">
-                <h3 class="text-sm font-extrabold text-rose-900">Keluar dari Semua Perangkat Lain</h3>
-                <p class="text-xs text-rose-700 leading-relaxed">
-                    Jika Anda mencurigai aktivitas mencurigakan atau lupa keluar di perangkat publik, masukkan kata sandi Anda untuk mencabut seluruh sesi perangkat lain secara instan.
-                </p>
-            </div>
-
-            <form action="{{ route('profile.sessions.revoke-others') }}" method="POST"
-                class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
-                @csrf
-                <div class="grow sm:w-64">
-                    <label for="revoke_password" class="block text-[11px] font-bold text-rose-800 uppercase tracking-wider mb-1">
-                        Konfirmasi Kata Sandi *
-                    </label>
-                    <input id="revoke_password" name="revoke_password" type="password" required autocomplete="current-password"
-                        placeholder="Masukkan kata sandi Anda"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-xs focus:ring-2 focus:ring-rose-500 outline-hidden">
-                    @error('revoke_password')
-                        <p class="mt-1 text-[11px] text-rose-700 font-semibold">{{ $message }}</p>
-                    @enderror
+        @if($user->hasPassword())
+            <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="space-y-1 max-w-xl">
+                    <h3 class="text-sm font-extrabold text-rose-900">Keluar dari Semua Perangkat Lain</h3>
+                    <p class="text-xs text-rose-700 leading-relaxed">
+                        Jika Anda mencurigai aktivitas mencurigakan atau lupa keluar di perangkat publik, masukkan kata sandi Anda untuk mencabut seluruh sesi perangkat lain secara instan.
+                    </p>
                 </div>
 
-                <button type="submit"
-                    class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-600/20 transition whitespace-nowrap">
-                    Keluar dari Semua Perangkat Lain
-                </button>
-            </form>
-        </div>
+                <form action="{{ route('profile.sessions.revoke-others') }}" method="POST"
+                    class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
+                    @csrf
+                    <div class="grow sm:w-64">
+                        <label for="revoke_password" class="block text-[11px] font-bold text-rose-800 uppercase tracking-wider mb-1">
+                            Konfirmasi Kata Sandi *
+                        </label>
+                        <input id="revoke_password" name="revoke_password" type="password" required autocomplete="current-password"
+                            placeholder="Masukkan kata sandi Anda"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-xs focus:ring-2 focus:ring-rose-500 outline-hidden">
+                        @error('revoke_password')
+                            <p class="mt-1 text-[11px] text-rose-700 font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-600/20 transition whitespace-nowrap">
+                        Keluar dari Semua Perangkat Lain
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                <h3 class="text-sm font-extrabold text-amber-900">Keluar dari Semua Perangkat Lain</h3>
+                <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                    Buat kata sandi akun pada bagian <strong>Buat Kata Sandi Akun</strong> di atas terlebih dahulu untuk mengaktifkan fitur cabut semua sesi sekaligus. Anda tetap dapat mengakhiri sesi perangkat lain satu per satu melalui tabel di atas.
+                </p>
+            </div>
+        @endif
     </section>
 
     <!-- User Security & Login History Table -->

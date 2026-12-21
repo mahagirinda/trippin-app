@@ -84,7 +84,7 @@
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-3">
                                     @if($u->avatarUrl())
-                                        <img src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}"
+                                        <img src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}" referrerpolicy="no-referrer"
                                             class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
                                     @else
                                         <div class="w-9 h-9 rounded-xl {{ $u->role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700' }} flex items-center justify-center font-bold text-xs shrink-0">

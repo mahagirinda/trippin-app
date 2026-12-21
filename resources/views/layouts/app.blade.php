@@ -82,7 +82,7 @@
                             class="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'hover:bg-slate-100' }}"
                             title="Kelola Profil & Keamanan">
                             @if(auth()->user()->avatarUrl())
-                                <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}"
+                                <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
                                     class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
                             @else
                                 <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center border border-emerald-200 shrink-0">
@@ -241,9 +241,17 @@
                 </div>
             </div>
 
-            <div class="border-t border-slate-200 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
+            <div class="border-t border-slate-200 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
                 <p>&copy; {{ date('Y') }} Tripin Travel Planner. Seluruh hak cipta dilindungi.</p>
-                <p class="mt-2 sm:mt-0">Dibuat dengan Laravel 13, Blade, dan Tailwind CSS.</p>
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <a href="{{ route('legal.privacy') }}" class="font-semibold text-slate-600 hover:text-emerald-600 transition">
+                        Kebijakan Privasi
+                    </a>
+                    <span class="text-slate-300">•</span>
+                    <a href="{{ route('legal.terms') }}" class="font-semibold text-slate-600 hover:text-emerald-600 transition">
+                        Ketentuan Layanan
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
