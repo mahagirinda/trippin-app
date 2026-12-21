@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AiController as AdminAiController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
@@ -105,9 +106,20 @@ Route::middleware('deepseek.enabled')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Destinations & Maps Importer
+    // Dashboard Analytics JSON endpoint (Chart.js)
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.data');
+
+    // Destinations, Maps Importer, CSV Import/Export, Bulk Actions & Trash
     Route::get('/destinations/import-maps', [AdminDestinationController::class, 'importMaps'])->name('destinations.import-maps');
     Route::post('/destinations/import-maps', [AdminDestinationController::class, 'storeImportMaps'])->name('destinations.import-maps.store');
+    Route::get('/destinations/export', [AdminDestinationController::class, 'export'])->name('destinations.export');
+    Route::get('/destinations/import/template', [AdminDestinationController::class, 'downloadTemplate'])->name('destinations.import.template');
+    Route::post('/destinations/import', [AdminDestinationController::class, 'import'])->name('destinations.import');
+    Route::post('/destinations/bulk-action', [AdminDestinationController::class, 'bulkAction'])->name('destinations.bulk-action');
+    Route::get('/destinations/trash', [AdminDestinationController::class, 'trash'])->name('destinations.trash');
+    Route::delete('/destinations/trash/empty', [AdminDestinationController::class, 'emptyTrash'])->name('destinations.trash.empty');
+    Route::post('/destinations/trash/{id}/restore', [AdminDestinationController::class, 'restore'])->whereNumber('id')->name('destinations.restore');
+    Route::delete('/destinations/trash/{id}/force-delete', [AdminDestinationController::class, 'forceDelete'])->whereNumber('id')->name('destinations.force-delete');
     Route::get('/destinations', [AdminDestinationController::class, 'index'])->name('destinations.index');
     Route::get('/destinations/create', [AdminDestinationController::class, 'create'])->name('destinations.create');
     Route::post('/destinations', [AdminDestinationController::class, 'store'])->name('destinations.store');

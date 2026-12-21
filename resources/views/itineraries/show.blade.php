@@ -351,15 +351,23 @@
                                             <div class="space-y-1">
                                                 <div class="flex items-center gap-2 flex-wrap">
                                                     <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
-                                                        <a href="{{ route('destinations.show', $item->destination) }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition" target="_blank" rel="noopener noreferrer">
-                                                            {{ $item->destination->name }}
-                                                        </a>
+                                                        @if($item->destination)
+                                                            <a href="{{ route('destinations.show', $item->destination) }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition" target="_blank" rel="noopener noreferrer">
+                                                                {{ $item->destination->name }}
+                                                            </a>
+                                                        @else
+                                                            <span class="text-slate-400 dark:text-slate-500 italic">Destinasi tidak tersedia</span>
+                                                        @endif
                                                     </h4>
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 uppercase">
-                                                        {{ $item->destination->category }}
-                                                    </span>
+                                                    @if($item->destination)
+                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 uppercase">
+                                                            {{ $item->destination->category }}
+                                                        </span>
+                                                    @endif
                                                 </div>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item->destination->location_name }}</p>
+                                                @if($item->destination)
+                                                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item->destination->location_name }}</p>
+                                                @endif
                                                 <div class="flex flex-wrap items-center gap-2 pt-1">
                                                     <span class="inline-flex flex-wrap items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200/70 dark:border-amber-500/30">
                                                         Rp {{ number_format($item->effective_budget, 0, ',', '.') }}
@@ -369,7 +377,7 @@
                                                         @endif
                                                     </span>
                                                     <button type="button"
-                                                        onclick="openEditBudgetModal({{ $item->id }}, {{ json_encode($item->destination->name) }}, {{ $item->custom_budget !== null ? $item->custom_budget : 'null' }}, {{ json_encode($item->budget_category ?? 'tiket') }}, {{ json_encode($item->notes ?? '') }}, {{ (int) ($item->destination->price_estimate ?? 0) }})"
+                                                        onclick="openEditBudgetModal({{ $item->id }}, {{ json_encode($item->destination?->name ?? 'Destinasi tidak tersedia') }}, {{ $item->custom_budget !== null ? $item->custom_budget : 'null' }}, {{ json_encode($item->budget_category ?? 'tiket') }}, {{ json_encode($item->notes ?? '') }}, {{ (int) ($item->destination?->price_estimate ?? 0) }})"
                                                         class="text-xs font-bold text-indigo-600 dark:text-indigo-300 hover:text-indigo-800 underline">
                                                         Atur biaya &amp; catatan
                                                     </button>

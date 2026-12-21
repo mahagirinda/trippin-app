@@ -69,6 +69,7 @@
                 </div>
 
                 <!-- Group: Destinasi & Maps -->
+                @php($sidebarTrashCount = \App\Models\Destination::onlyTrashed()->count())
                 <div class="space-y-1.5">
                     <p class="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Katalog & Peta</p>
                     <a href="{{ route('admin.destinations.index') }}"
@@ -80,6 +81,18 @@
                         class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('admin.destinations.import-maps') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>Ambil dari Maps</span>
+                    </a>
+                    <a href="{{ route('admin.destinations.trash') }}"
+                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('admin.destinations.trash') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <span>Tempat Sampah</span>
+                        </span>
+                        @if($sidebarTrashCount > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ request()->routeIs('admin.destinations.trash') ? 'bg-white text-emerald-700' : 'bg-rose-500 text-white' }}">
+                                {{ $sidebarTrashCount }}
+                            </span>
+                        @endif
                     </a>
                 </div>
 
@@ -188,8 +201,16 @@
 
                     <div class="flex-1 overflow-y-auto overscroll-contain py-4 space-y-2">
                         <a href="{{ route('admin.dashboard') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Dashboard</a>
-                        <a href="{{ route('admin.destinations.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.index') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Destinasi</a>
+                        <a href="{{ route('admin.destinations.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.index', 'admin.destinations.create', 'admin.destinations.edit') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Destinasi</a>
                         <a href="{{ route('admin.destinations.import-maps') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.import-maps') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Ambil dari Maps</a>
+                        <a href="{{ route('admin.destinations.trash') }}" class="flex items-center justify-between px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.destinations.trash') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
+                            <span>Tempat Sampah</span>
+                            @if($sidebarTrashCount > 0)
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ request()->routeIs('admin.destinations.trash') ? 'bg-white text-emerald-700' : 'bg-rose-500 text-white' }}">
+                                    {{ $sidebarTrashCount }}
+                                </span>
+                            @endif
+                        </a>
                         <a href="{{ route('admin.users.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Kelola Pengguna</a>
                         <a href="{{ route('admin.itineraries.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.itineraries.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Semua Itinerary</a>
                         <a href="{{ route('admin.reviews.index') }}" class="block px-3 py-3 rounded-xl text-sm font-bold {{ request()->routeIs('admin.reviews.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">Moderasi Ulasan</a>

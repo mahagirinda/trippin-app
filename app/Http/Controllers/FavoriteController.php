@@ -19,6 +19,7 @@ class FavoriteController extends Controller
         $search = $validated['q'] ?? '';
         $favorites = $request->user()->favorites()
             ->with('destination')
+            ->whereHas('destination')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->whereHas('destination', function (Builder $destination) use ($search): void {
                     $term = '%'.$search.'%';

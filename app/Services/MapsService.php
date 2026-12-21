@@ -271,7 +271,7 @@ class MapsService
         $baseSlug = Str::slug($name);
         $slug = $baseSlug ?: 'destinasi-'.time();
         $counter = 1;
-        while (Destination::where('slug', $slug)->exists()) {
+        while (Destination::withTrashed()->where('slug', $slug)->exists()) {
             $slug = ($baseSlug ?: 'destinasi').'-'.$counter++;
         }
 

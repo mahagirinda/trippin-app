@@ -66,8 +66,8 @@
                                     <li class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
                                         <span class="shrink-0 font-semibold">Hari {{ $item->day_number }}</span>
                                         <span aria-hidden="true" class="relative size-2.5 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/10 {{ !$loop->last ? 'after:absolute after:top-full after:left-1/2 after:border-l after:border-dashed after:border-emerald-400 after:h-5' : '' }}"></span>
-                                        <span class="truncate font-bold sm:text-sm text-slate-800 dark:text-slate-100">{{ $item->destination->name }}</span>
-                                        <span class="hidden lg:block truncate ml-auto">{{ $item->destination->location_name }}</span>
+                                        <span class="truncate font-bold sm:text-sm text-slate-800 dark:text-slate-100">{{ $item->destination?->name ?? 'Destinasi tidak tersedia' }}</span>
+                                        <span class="hidden lg:block truncate ml-auto">{{ $item->destination?->location_name ?? '' }}</span>
                                     </li>
                                 @endforeach
                                 @if($itinerary->items->count() > 3)

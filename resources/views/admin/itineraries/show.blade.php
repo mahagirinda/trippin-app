@@ -78,11 +78,17 @@
                                     </span>
                                     <div>
                                         <h4 class="font-bold text-slate-900 dark:text-white text-sm">
-                                            <a href="{{ route('destinations.show', $item->destination) }}" target="_blank" class="hover:text-emerald-600 dark:hover:text-emerald-400">
-                                                {{ $item->destination->name }} ↗
-                                            </a>
+                                            @if($item->destination)
+                                                <a href="{{ route('destinations.show', $item->destination) }}" target="_blank" class="hover:text-emerald-600 dark:hover:text-emerald-400">
+                                                    {{ $item->destination->name }} ↗
+                                                </a>
+                                            @else
+                                                <span class="text-slate-400 dark:text-slate-500 italic">Destinasi Terhapus</span>
+                                            @endif
                                         </h4>
-                                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item->destination->location_name }} • Kategori: <span class="uppercase font-semibold">{{ $item->destination->category }}</span></p>
+                                        @if($item->destination)
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item->destination->location_name }} • Kategori: <span class="uppercase font-semibold">{{ $item->destination->category }}</span></p>
+                                        @endif
                                         @if($item->notes)
                                             <p class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-md inline-block mt-1 font-medium">
                                                 Catatan: {{ $item->notes }}
@@ -91,7 +97,11 @@
                                     </div>
                                 </div>
                                 <div class="pl-9 sm:pl-0 sm:text-right text-[11px] text-slate-400 dark:text-slate-500">
-                                    {{ $item->destination->latitude }}, {{ $item->destination->longitude }}
+                                    @if($item->destination)
+                                        {{ $item->destination->latitude }}, {{ $item->destination->longitude }}
+                                    @else
+                                        -
+                                    @endif
                                 </div>
                             </div>
 

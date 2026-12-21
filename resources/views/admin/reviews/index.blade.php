@@ -87,9 +87,13 @@
                     @forelse($reviews as $rev)
                         <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('destinations.show', $rev->destination) }}" target="_blank" class="font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
-                                    {{ $rev->destination?->name ?? 'Destinasi Terhapus' }} ↗
-                                </a>
+                                @if($rev->destination)
+                                    <a href="{{ route('destinations.show', $rev->destination) }}" target="_blank" class="font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
+                                        {{ $rev->destination->name }} ↗
+                                    </a>
+                                @else
+                                    <span class="font-bold text-slate-400 dark:text-slate-500 italic">Destinasi Terhapus</span>
+                                @endif
                             </td>
                             <td data-label="Wisatawan" class="py-3.5 px-4">
                                 <p class="font-bold text-slate-800 dark:text-slate-100">{{ $rev->user?->name ?? 'Anonim' }}</p>
