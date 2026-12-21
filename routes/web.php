@@ -47,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/itineraries', [ItineraryController::class, 'index'])->name('itineraries.index');
     Route::post('/itineraries', [ItineraryController::class, 'store'])->name('itineraries.store');
     Route::get('/itineraries/{itinerary}', [ItineraryController::class, 'show'])->name('itineraries.show');
+    Route::post('/itineraries/{itinerary}/clone', [ItineraryController::class, 'clone'])->name('itineraries.clone');
+    Route::get('/itineraries/{itinerary}/print', [ItineraryController::class, 'print'])->name('itineraries.print');
+    Route::get('/itineraries/{itinerary}/export-pdf', [ItineraryController::class, 'exportPdf'])->name('itineraries.export-pdf');
+    Route::post('/itineraries/{itinerary}/optimize', [ItineraryController::class, 'optimizeRoute'])->name('itineraries.optimize');
     Route::get('/itineraries/{itinerary}/weather', [ItineraryController::class, 'weather'])->name('itineraries.weather');
     Route::delete('/itineraries/{itinerary}', [ItineraryController::class, 'destroy'])->name('itineraries.destroy');
 
@@ -54,6 +58,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/itineraries/{itinerary}/items/{item}', [ItineraryController::class, 'updateItem'])->name('itineraries.items.update');
     Route::post('/itineraries/{itinerary}/reorder', [ItineraryController::class, 'reorder'])->name('itineraries.items.reorder');
     Route::delete('/itineraries/{itinerary}/items/{item}', [ItineraryController::class, 'removeItem'])->name('itineraries.items.remove');
+
+    Route::post('/itineraries/{itinerary}/expenses', [ItineraryController::class, 'addExpense'])->name('itineraries.expenses.add');
+    Route::delete('/itineraries/{itinerary}/expenses/{expense}', [ItineraryController::class, 'removeExpense'])->name('itineraries.expenses.remove');
 });
 
 // Place Search & Live Maps API

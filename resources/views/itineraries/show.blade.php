@@ -33,7 +33,43 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            @if($itinerary->items->count() >= 2)
+                <form action="{{ route('itineraries.optimize', $itinerary) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition"
+                        title="Urutkan destinasi per hari berdasarkan jarak terdekat (Nearest Neighbor)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <span>Optimasi Rute</span>
+                    </button>
+                </form>
+            @endif
+
+            <form action="{{ route('itineraries.clone', $itinerary) }}" method="POST">
+                @csrf
+                <button type="submit"
+                    class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition"
+                    title="Buat salinan itinerary ini">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Kloning</span>
+                </button>
+            </form>
+
+            <a href="{{ route('itineraries.print', $itinerary) }}" target="_blank"
+                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition"
+                title="Buka tampilan ringkasan siap cetak">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Cetak Ringkasan</span>
+            </a>
+
+            <a href="{{ route('itineraries.export-pdf', $itinerary) }}"
+                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition"
+                title="Unduh ringkasan itinerary dalam format PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Ekspor PDF</span>
+            </a>
+
             <button type="button" onclick="openAddDestinationModal()"
                 class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition transform hover:-translate-y-0.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -48,6 +84,123 @@
                 </button>
             </form>
         </div>
+    </div>
+
+    <!-- Budget Breakdown & Trip Summary -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider">
+                    Budget Breakdown
+                </span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">Ringkasan Anggaran &amp; Perjalanan</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="bg-emerald-50 border border-emerald-200/70 px-4 py-2.5 rounded-2xl">
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Estimasi Budget</p>
+                    <p class="text-lg font-extrabold text-emerald-900">Rp {{ number_format($budgetBreakdown['total_budget'], 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200/70 px-4 py-2.5 rounded-2xl">
+                    <p class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Total Jarak / Waktu</p>
+                    <p class="text-sm font-extrabold text-indigo-900">{{ $budgetBreakdown['total_distance'] }} km • ~{{ $budgetBreakdown['total_travel_minutes'] }} mnt</p>
+                </div>
+                <button type="button" onclick="document.getElementById('addExpenseModal').classList.remove('hidden')"
+                    class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl font-bold text-xs text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300/80 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Tambah Pengeluaran</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Breakdown per Kategori -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Rincian per Kategori</h3>
+                <div class="space-y-2.5">
+                    @foreach($budgetBreakdown['by_category'] as $catKey => $cat)
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-700">{{ $cat['label'] }}</span>
+                                <span class="font-extrabold text-slate-900">
+                                    Rp {{ number_format($cat['amount'], 0, ',', '.') }}
+                                    <span class="text-[11px] font-semibold text-slate-400">({{ $cat['percentage'] }}%)</span>
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: {{ min(100, $cat['percentage']) }}%"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Breakdown per Hari -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Rincian per Hari</h3>
+                @if(count($budgetBreakdown['by_day']) > 0 || $budgetBreakdown['general_expenses'] > 0)
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach($budgetBreakdown['by_day'] as $dayNum => $dayAmount)
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">
+                                        {{ $dayNum }}
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-700">Hari ke-{{ $dayNum }}</span>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-900">Rp {{ number_format($dayAmount, 0, ',', '.') }}</span>
+                            </div>
+                        @endforeach
+                        @if($budgetBreakdown['general_expenses'] > 0)
+                            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-xl bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center">
+                                        ★
+                                    </span>
+                                    <span class="text-xs font-bold text-amber-900">Umum / Seluruh Trip</span>
+                                </div>
+                                <span class="text-xs font-extrabold text-amber-900">Rp {{ number_format($budgetBreakdown['general_expenses'], 0, ',', '.') }}</span>
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <p class="text-xs text-slate-400 italic">Belum ada rincian anggaran. Tambahkan destinasi atau pengeluaran tambahan.</p>
+                @endif
+            </div>
+        </div>
+
+        <!-- Daftar Pengeluaran Tambahan -->
+        @if($itinerary->expenses->count() > 0)
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Pengeluaran Tambahan (Hotel, Transport, Kuliner, dll.)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach($itinerary->expenses as $expense)
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-xs text-slate-900 truncate">{{ $expense->title }}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white border border-slate-200 text-slate-600">
+                                        {{ $budgetCategories[$expense->category] ?? $expense->category }}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    {{ $expense->day_number ? 'Hari ke-' . $expense->day_number : 'Umum (Seluruh Trip)' }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-extrabold text-slate-900">Rp {{ number_format($expense->amount, 0, ',', '.') }}</span>
+                                <form action="{{ route('itineraries.expenses.remove', [$itinerary, $expense]) }}" method="POST" onsubmit="return confirm('Hapus pengeluaran ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition" title="Hapus Pengeluaran">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </div>
 
     <!-- Days Container -->
@@ -67,20 +220,40 @@
                             </div>
                         </div>
 
-                        <!-- Distance & Travel Time Stats -->
-                        @if($data['total_distance'] > 0)
+                        <!-- Distance, Travel Time & Day Budget Stats -->
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            @if(count($data['items']) >= 2)
+                                <form action="{{ route('itineraries.optimize', $itinerary) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="day_number" value="{{ $day }}">
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition"
+                                        title="Optimalkan urutan destinasi Hari ke-{{ $day }} dengan Nearest Neighbor">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        <span>Optimalkan Rute Hari Ini</span>
+                                    </button>
+                                </form>
+                            @endif
+
                             <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
                                 <div class="text-right">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Jarak Antar Rute</p>
-                                    <p class="text-xs font-extrabold text-indigo-700">{{ $data['total_distance'] }} km</p>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Budget Hari Ini</p>
+                                    <p class="text-xs font-extrabold text-amber-700">Rp {{ number_format($data['day_budget'], 0, ',', '.') }}</p>
                                 </div>
-                                <div class="w-px h-6 bg-slate-200"></div>
-                                <div class="text-right">
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estimasi Waktu Tempuh</p>
-                                    <p class="text-xs font-extrabold text-emerald-700">~{{ $data['total_travel_minutes'] }} menit</p>
-                                </div>
+                                @if($data['total_distance'] > 0)
+                                    <div class="w-px h-6 bg-slate-200"></div>
+                                    <div class="text-right">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Jarak</p>
+                                        <p class="text-xs font-extrabold text-indigo-700">{{ $data['total_distance'] }} km</p>
+                                    </div>
+                                    <div class="w-px h-6 bg-slate-200"></div>
+                                    <div class="text-right">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Estimasi Tempuh</p>
+                                        <p class="text-xs font-extrabold text-emerald-700">~{{ $data['total_travel_minutes'] }} menit</p>
+                                    </div>
+                                @endif
                             </div>
-                        @endif
+                        </div>
                     </div>
 
                     <!-- Items Sequence -->
@@ -104,6 +277,20 @@
                                             </span>
                                         </div>
                                         <p class="text-xs text-slate-500">{{ $item->destination->location_name }}</p>
+                                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/70">
+                                                💰 Rp {{ number_format($item->effective_budget, 0, ',', '.') }}
+                                                <span class="font-semibold text-amber-600">• {{ $budgetCategories[$item->budget_category ?? 'tiket'] ?? 'Tiket & Masuk' }}</span>
+                                                @if($item->custom_budget !== null)
+                                                    <span class="text-[10px] text-amber-700">(Custom)</span>
+                                                @endif
+                                            </span>
+                                            <button type="button"
+                                                onclick="openEditBudgetModal({{ $item->id }}, {{ json_encode($item->destination->name) }}, {{ $item->custom_budget !== null ? $item->custom_budget : 'null' }}, {{ json_encode($item->budget_category ?? 'tiket') }}, {{ json_encode($item->notes ?? '') }}, {{ (int) ($item->destination->price_estimate ?? 0) }})"
+                                                class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
+                                                Atur Budget &amp; Catatan
+                                            </button>
+                                        </div>
                                         @if($item->notes)
                                             <p class="text-xs text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg border border-emerald-200/60 inline-block mt-1">
                                                 📝 {{ $item->notes }}
@@ -230,6 +417,23 @@
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
             </div>
 
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="modalBudgetCategory" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Budget</label>
+                    <select name="budget_category" id="modalBudgetCategory"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        @foreach($budgetCategories as $catKey => $catLabel)
+                            <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="modalCustomBudget" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Budget Custom (Rp)</label>
+                    <input type="number" name="custom_budget" id="modalCustomBudget" min="0" placeholder="Otomatis dari destinasi"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
             <div>
                 <label for="modalNotes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
                 <textarea name="notes" id="modalNotes" rows="2" placeholder="Contoh: Bawa kacamata hitam, berkumpul di lobi..."
@@ -248,7 +452,127 @@
     </div>
 </div>
 
+<!-- Modal Tambah Pengeluaran Tambahan -->
+<div id="addExpenseModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Tambah Pengeluaran Anggaran</h3>
+            <button type="button" onclick="document.getElementById('addExpenseModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form action="{{ route('itineraries.expenses.add', $itinerary) }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+                <label for="expenseTitle" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pengeluaran *</label>
+                <input type="text" name="title" id="expenseTitle" required placeholder="Contoh: Hotel 2 Malam / Sewa Mobil / Makan Malam"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="expenseCategory" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori *</label>
+                    <select name="category" id="expenseCategory" required
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                        @foreach($budgetCategories as $catKey => $catLabel)
+                            <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="expenseAmount" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nominal (Rp) *</label>
+                    <input type="number" name="amount" id="expenseAmount" min="0" required placeholder="150000"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div>
+                <label for="expenseDayNumber" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hari ke- (Opsional)</label>
+                <input type="number" name="day_number" id="expenseDayNumber" min="1" max="30" placeholder="Kosongkan jika berlaku untuk seluruh trip"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('addExpenseModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                    Simpan Pengeluaran
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit Budget & Catatan Item -->
+<div id="editBudgetModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="font-extrabold text-slate-900 text-base">Atur Budget &amp; Catatan</h3>
+                <p id="editBudgetDestName" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeEditBudgetModal()" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form id="editBudgetForm" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="editBudgetCategory" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Anggaran</label>
+                <select name="budget_category" id="editBudgetCategory"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                    @foreach($budgetCategories as $catKey => $catLabel)
+                        <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="editCustomBudget" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Budget Custom (Rp)</label>
+                <input type="number" name="custom_budget" id="editCustomBudget" min="0" placeholder="Kosongkan untuk pakai harga default destinasi"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                <p id="editBudgetDefaultHint" class="text-[11px] text-slate-400 mt-1"></p>
+            </div>
+
+            <div>
+                <label for="editItemNotes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Catatan</label>
+                <textarea name="notes" id="editItemNotes" rows="2" placeholder="Catatan untuk destinasi ini..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+                <button type="button" onclick="closeEditBudgetModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+function openEditBudgetModal(itemId, destName, customBudget, category, notes, defaultPrice) {
+    const form = document.getElementById('editBudgetForm');
+    form.action = `/itineraries/{{ $itinerary->id }}/items/${itemId}`;
+    document.getElementById('editBudgetDestName').textContent = destName;
+    document.getElementById('editBudgetCategory').value = category || 'tiket';
+    document.getElementById('editCustomBudget').value = customBudget !== null ? customBudget : '';
+    document.getElementById('editItemNotes').value = notes || '';
+    document.getElementById('editBudgetDefaultHint').textContent =
+        `Estimasi default destinasi: Rp ${Number(defaultPrice || 0).toLocaleString('id-ID')}. Kosongkan untuk memakai nilai default.`;
+    document.getElementById('editBudgetModal').classList.remove('hidden');
+}
+
+function closeEditBudgetModal() {
+    document.getElementById('editBudgetModal').classList.add('hidden');
+}
+
 let destinationTomSelect = null;
 
 function initDestinationTomSelect() {
