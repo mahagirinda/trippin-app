@@ -71,8 +71,27 @@ export function haversineDistanceKm(lat1, lon1, lat2, lon2) {
     return Math.round(6371.0 * c * 100) / 100;
 }
 
+function hasValidCoords(point) {
+    if (!point) {
+        return false;
+    }
+    const { latitude, longitude } = point;
+    if (
+        latitude === null ||
+        latitude === undefined ||
+        latitude === '' ||
+        longitude === null ||
+        longitude === undefined ||
+        longitude === ''
+    ) {
+        return false;
+    }
+
+    return Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
+}
+
 export function buildGoogleMapsDirectionsUrl({ destination, origin = null, waypoints = [] }) {
-    if (!destination || destination.latitude === undefined || destination.longitude === undefined) {
+    if (!hasValidCoords(destination)) {
         return null;
     }
 
@@ -82,13 +101,13 @@ export function buildGoogleMapsDirectionsUrl({ destination, origin = null, waypo
         travelmode: 'driving',
     });
 
-    if (origin && origin.latitude !== undefined && origin.longitude !== undefined) {
+    if (hasValidCoords(origin)) {
         params.set('origin', `${Number(origin.latitude)},${Number(origin.longitude)}`);
     }
 
     const validWaypoints = Array.isArray(waypoints)
         ? waypoints
-            .filter((wp) => wp && wp.latitude !== undefined && wp.longitude !== undefined)
+            .filter((wp) => hasValidCoords(wp))
             .map((wp) => `${Number(wp.latitude)},${Number(wp.longitude)}`)
         : [];
 
@@ -239,12 +258,12 @@ function attachGeolocationControl(map, { targetPoint = null, mapEl = null } = {}
         }
         if (!noticeEl) {
             noticeEl = document.createElement('div');
-            noticeEl.className = 'mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800 flex items-center justify-between gap-2';
+            noticeEl.className = 'mt-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-medium text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2';
             mapEl.parentElement.insertAdjacentElement('afterend', noticeEl);
         }
         noticeEl.innerHTML = `
             <span class="flex items-center gap-1.5"><span>📍</span><span>${escapeHtml(message)}</span></span>
-            <button type="button" class="text-amber-700 hover:text-amber-900 font-bold px-1">&times;</button>
+            <button type="button" class="text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 font-bold px-1">&times;</button>
         `;
         noticeEl.querySelector('button')?.addEventListener('click', () => {
             noticeEl?.remove();
@@ -328,7 +347,7 @@ function attachGeolocationControl(map, { targetPoint = null, mapEl = null } = {}
                         let distanceKm = null;
                         let gmapsHtml = '';
 
-                        if (targetPoint && targetPoint.latitude !== undefined && targetPoint.longitude !== undefined) {
+                        if (hasValidCoords(targetPoint)) {
                             distanceKm = haversineDistanceKm(
                                 userLat,
                                 userLng,
@@ -668,7 +687,7 @@ export function initItineraryRouteMap({
                         routeInfo +
                         notesHtml +
                         `<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">` +
-                        `<a href="${escapeHtml(stop.url)}" target="_blank" style="font-size:11px;font-weight:700;color:#0284c7;text-decoration:none;">Detail →</a>` +
+                        `<a href="${escapeHtml(stop.url)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:#0284c7;text-decoration:none;">Detail →</a>` +
                         (stopGmapsUrl
                             ? `<a href="${escapeHtml(stopGmapsUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:#2563eb;text-decoration:none;">↗ Google Maps</a>`
                             : '') +

@@ -69,12 +69,16 @@ class ItineraryController extends Controller
             $previousItem = null;
 
             foreach ($items as $item) {
-                if ($previousItem && $previousItem->destination && $item->destination) {
+                $hasValidCoords = $item->destination
+                    && $item->destination->latitude !== null
+                    && $item->destination->longitude !== null;
+
+                if ($previousItem && $hasValidCoords) {
                     $distance = $this->mapsService->calculateDistance(
-                        $previousItem->destination->latitude,
-                        $previousItem->destination->longitude,
-                        $item->destination->latitude,
-                        $item->destination->longitude
+                        (float) $previousItem->destination->latitude,
+                        (float) $previousItem->destination->longitude,
+                        (float) $item->destination->latitude,
+                        (float) $item->destination->longitude
                     );
                     $travelMinutes = $this->mapsService->estimateTravelMinutes($distance);
 
@@ -97,7 +101,10 @@ class ItineraryController extends Controller
                 } else {
                     $routes[$item->id] = null;
                 }
-                $previousItem = $item;
+
+                if ($hasValidCoords) {
+                    $previousItem = $item;
+                }
             }
 
             $dayRoutes[$day] = [

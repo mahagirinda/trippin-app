@@ -61,6 +61,7 @@ class WeatherServiceTest extends TestCase
         $this->assertFalse($weather['available']);
         $this->assertEquals('Cuaca tidak tersedia', $weather['description']);
         $this->assertNull($weather['temperature']);
+        $this->assertFalse(Cache::has('weather_0_0'));
     }
 
     public function test_get_weather_for_date_with_mocked_forecast_response_and_caching(): void

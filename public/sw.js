@@ -36,7 +36,11 @@ self.addEventListener('fetch', (event) => {
     // tampilkan halaman offline kalau koneksi putus.
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request).catch(() => caches.match(OFFLINE_URL))
+            fetch(request).catch(() =>
+                caches.match(OFFLINE_URL).then(
+                    (res) => res || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+                )
+            )
         );
         return;
     }
@@ -53,7 +57,7 @@ self.addEventListener('fetch', (event) => {
                         if (response.ok) cache.put(request, response.clone());
                         return response;
                     })
-                    .catch(() => cached);
+                    .catch(() => cached || new Response('', { status: 503 }));
                 return cached || network;
             })
         )

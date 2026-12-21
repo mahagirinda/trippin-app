@@ -17,8 +17,8 @@ export function evaluatePasswordStrength(password) {
             score: 0,
             percent: 0,
             label: 'Belum diisi',
-            barClass: 'bg-slate-200',
-            textClass: 'text-slate-400',
+            barClass: 'bg-slate-200 dark:bg-slate-700',
+            textClass: 'text-slate-400 dark:text-slate-500',
             checks,
         };
     }
@@ -43,31 +43,31 @@ export function evaluatePasswordStrength(password) {
             percent: 20,
             label: 'Sangat Lemah',
             barClass: 'bg-rose-500',
-            textClass: 'text-rose-600',
+            textClass: 'text-rose-600 dark:text-rose-400',
         },
         2: {
             percent: 40,
             label: 'Lemah',
             barClass: 'bg-orange-500',
-            textClass: 'text-orange-600',
+            textClass: 'text-orange-600 dark:text-orange-400',
         },
         3: {
             percent: 60,
             label: 'Cukup',
             barClass: 'bg-amber-500',
-            textClass: 'text-amber-600',
+            textClass: 'text-amber-600 dark:text-amber-400',
         },
         4: {
             percent: 80,
             label: 'Kuat',
             barClass: 'bg-teal-500',
-            textClass: 'text-teal-600',
+            textClass: 'text-teal-600 dark:text-teal-400',
         },
         5: {
             percent: 100,
             label: 'Sangat Kuat',
             barClass: 'bg-emerald-600',
-            textClass: 'text-emerald-700',
+            textClass: 'text-emerald-700 dark:text-emerald-400',
         },
     };
 
@@ -85,6 +85,7 @@ export function evaluatePasswordStrength(password) {
 
 const ALL_BAR_CLASSES = [
     'bg-slate-200',
+    'dark:bg-slate-700',
     'bg-rose-500',
     'bg-orange-500',
     'bg-amber-500',
@@ -94,11 +95,17 @@ const ALL_BAR_CLASSES = [
 
 const ALL_TEXT_CLASSES = [
     'text-slate-400',
+    'dark:text-slate-500',
     'text-rose-600',
+    'dark:text-rose-400',
     'text-orange-600',
+    'dark:text-orange-400',
     'text-amber-600',
+    'dark:text-amber-400',
     'text-teal-600',
+    'dark:text-teal-400',
     'text-emerald-700',
+    'dark:text-emerald-400',
 ];
 
 export function initPasswordStrengthMeters() {
@@ -133,10 +140,10 @@ export function initPasswordStrengthMeters() {
 
             if (pwd === confirmVal) {
                 matchFeedback.textContent = '✓ Konfirmasi kata sandi cocok';
-                matchFeedback.className = 'mt-1.5 text-[11px] font-semibold text-emerald-600';
+                matchFeedback.className = 'mt-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
             } else {
                 matchFeedback.textContent = '✕ Konfirmasi kata sandi belum cocok';
-                matchFeedback.className = 'mt-1.5 text-[11px] font-semibold text-rose-600';
+                matchFeedback.className = 'mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400';
             }
         };
 
@@ -146,11 +153,11 @@ export function initPasswordStrengthMeters() {
             bar.style.width = `${result.percent}%`;
             bar.setAttribute('aria-valuenow', String(result.percent));
             bar.classList.remove(...ALL_BAR_CLASSES);
-            bar.classList.add(result.barClass);
+            bar.classList.add(...result.barClass.split(' '));
 
             label.textContent = result.label;
             label.classList.remove(...ALL_TEXT_CLASSES);
-            label.classList.add(result.textClass);
+            label.classList.add(...result.textClass.split(' '));
 
             criteriaItems.forEach((item) => {
                 const key = item.getAttribute('data-password-criteria');
@@ -158,12 +165,16 @@ export function initPasswordStrengthMeters() {
                 const icon = item.querySelector('[data-criteria-icon]');
 
                 item.classList.toggle('text-emerald-700', met);
+                item.classList.toggle('dark:text-emerald-400', met);
                 item.classList.toggle('text-slate-500', !met);
+                item.classList.toggle('dark:text-slate-400', !met);
 
                 if (icon) {
                     icon.textContent = met ? '✓' : '○';
                     icon.classList.toggle('text-emerald-600', met);
+                    icon.classList.toggle('dark:text-emerald-400', met);
                     icon.classList.toggle('text-slate-400', !met);
+                    icon.classList.toggle('dark:text-slate-500', !met);
                 }
             });
 

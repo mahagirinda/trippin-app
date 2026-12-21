@@ -36,54 +36,61 @@ class WeatherService
     {
         $cacheKey = sprintf('weather_%s_%s', round($latitude, 4), round($longitude, 4));
 
-        return Cache::remember($cacheKey, 1800, function () use ($latitude, $longitude) {
-            try {
-                $response = Http::timeout(4)->get($this->baseUrl, [
-                    'latitude' => $latitude,
-                    'longitude' => $longitude,
-                    'current' => 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-                    'timezone' => 'auto',
-                ]);
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && ($cached['available'] ?? false)) {
+            return $cached;
+        }
 
-                if ($response->successful()) {
-                    $data = $response->json();
-                    $current = $data['current'] ?? null;
+        try {
+            $response = Http::timeout(4)->get($this->baseUrl, [
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'current' => 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+                'timezone' => 'auto',
+            ]);
 
-                    if ($current) {
-                        $code = (int) ($current['weather_code'] ?? 0);
-                        $meta = $this->interpretWeatherCode($code);
+            if ($response->successful()) {
+                $data = $response->json();
+                $current = $data['current'] ?? null;
 
-                        return [
-                            'available' => true,
-                            'temperature' => (float) ($current['temperature_2m'] ?? 0),
-                            'humidity' => isset($current['relative_humidity_2m']) ? (int) $current['relative_humidity_2m'] : null,
-                            'wind_speed' => isset($current['wind_speed_10m']) ? (float) $current['wind_speed_10m'] : null,
-                            'weather_code' => $code,
-                            'description' => $meta['description'],
-                            'icon' => $meta['icon'],
-                        ];
-                    }
+                if ($current) {
+                    $code = (int) ($current['weather_code'] ?? 0);
+                    $meta = $this->interpretWeatherCode($code);
+
+                    $result = [
+                        'available' => true,
+                        'temperature' => (float) ($current['temperature_2m'] ?? 0),
+                        'humidity' => isset($current['relative_humidity_2m']) ? (int) $current['relative_humidity_2m'] : null,
+                        'wind_speed' => isset($current['wind_speed_10m']) ? (float) $current['wind_speed_10m'] : null,
+                        'weather_code' => $code,
+                        'description' => $meta['description'],
+                        'icon' => $meta['icon'],
+                    ];
+
+                    Cache::put($cacheKey, $result, 1800);
+
+                    return $result;
                 }
-
-                Log::warning('Open-Meteo returned non-successful response', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-            } catch (Throwable $e) {
-                Log::warning('Failed fetching Open-Meteo weather data: '.$e->getMessage());
             }
 
-            return [
-                'available' => false,
-                'temperature' => null,
-                'humidity' => null,
-                'wind_speed' => null,
-                'weather_code' => null,
-                'description' => 'Cuaca tidak tersedia',
-                'icon' => '☁️',
-                'message' => 'Layanan cuaca sementara tidak dapat dihubungi.',
-            ];
-        });
+            Log::warning('Open-Meteo returned non-successful response', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+        } catch (Throwable $e) {
+            Log::warning('Failed fetching Open-Meteo weather data: '.$e->getMessage());
+        }
+
+        return [
+            'available' => false,
+            'temperature' => null,
+            'humidity' => null,
+            'wind_speed' => null,
+            'weather_code' => null,
+            'description' => 'Cuaca tidak tersedia',
+            'icon' => '☁️',
+            'message' => 'Layanan cuaca sementara tidak dapat dihubungi.',
+        ];
     }
 
     /**
@@ -136,62 +143,69 @@ class WeatherService
             $dateString = $targetDate->format('Y-m-d');
             $cacheKey = sprintf('weather_daily_%s_%s_%s', round($latitude, 4), round($longitude, 4), $dateString);
 
-            return Cache::remember($cacheKey, 3600, function () use ($latitude, $longitude, $dateString) {
-                try {
-                    $response = Http::timeout(4)->get($this->baseUrl, [
-                        'latitude' => $latitude,
-                        'longitude' => $longitude,
-                        'daily' => 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
-                        'timezone' => 'auto',
-                        'start_date' => $dateString,
-                        'end_date' => $dateString,
-                    ]);
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached) && ($cached['available'] ?? false)) {
+                return $cached;
+            }
 
-                    if ($response->successful()) {
-                        $data = $response->json();
-                        $daily = $data['daily'] ?? null;
+            try {
+                $response = Http::timeout(4)->get($this->baseUrl, [
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
+                    'daily' => 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
+                    'timezone' => 'auto',
+                    'start_date' => $dateString,
+                    'end_date' => $dateString,
+                ]);
 
-                        if ($daily && isset($daily['weather_code'][0])) {
-                            $code = (int) $daily['weather_code'][0];
-                            $meta = $this->interpretWeatherCode($code);
-                            $tempMax = isset($daily['temperature_2m_max'][0]) ? (float) $daily['temperature_2m_max'][0] : null;
-                            $tempMin = isset($daily['temperature_2m_min'][0]) ? (float) $daily['temperature_2m_min'][0] : null;
-                            $avgTemp = ($tempMax !== null && $tempMin !== null) ? round(($tempMax + $tempMin) / 2, 1) : $tempMax;
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $daily = $data['daily'] ?? null;
 
-                            return [
-                                'available' => true,
-                                'temperature' => $avgTemp,
-                                'temp_min' => $tempMin,
-                                'temp_max' => $tempMax,
-                                'humidity' => null,
-                                'wind_speed' => isset($daily['wind_speed_10m_max'][0]) ? (float) $daily['wind_speed_10m_max'][0] : null,
-                                'precipitation_probability' => isset($daily['precipitation_probability_max'][0]) ? (int) $daily['precipitation_probability_max'][0] : null,
-                                'weather_code' => $code,
-                                'description' => $meta['description'],
-                                'icon' => $meta['icon'],
-                                'is_forecast' => true,
-                                'fallback_current' => false,
-                                'date' => $dateString,
-                            ];
-                        }
+                    if ($daily && isset($daily['weather_code'][0])) {
+                        $code = (int) $daily['weather_code'][0];
+                        $meta = $this->interpretWeatherCode($code);
+                        $tempMax = isset($daily['temperature_2m_max'][0]) ? (float) $daily['temperature_2m_max'][0] : null;
+                        $tempMin = isset($daily['temperature_2m_min'][0]) ? (float) $daily['temperature_2m_min'][0] : null;
+                        $avgTemp = ($tempMax !== null && $tempMin !== null) ? round(($tempMax + $tempMin) / 2, 1) : $tempMax;
+
+                        $result = [
+                            'available' => true,
+                            'temperature' => $avgTemp,
+                            'temp_min' => $tempMin,
+                            'temp_max' => $tempMax,
+                            'humidity' => null,
+                            'wind_speed' => isset($daily['wind_speed_10m_max'][0]) ? (float) $daily['wind_speed_10m_max'][0] : null,
+                            'precipitation_probability' => isset($daily['precipitation_probability_max'][0]) ? (int) $daily['precipitation_probability_max'][0] : null,
+                            'weather_code' => $code,
+                            'description' => $meta['description'],
+                            'icon' => $meta['icon'],
+                            'is_forecast' => true,
+                            'fallback_current' => false,
+                            'date' => $dateString,
+                        ];
+
+                        Cache::put($cacheKey, $result, 3600);
+
+                        return $result;
                     }
-
-                    Log::warning('Open-Meteo daily forecast returned non-successful response', [
-                        'status' => $response->status(),
-                        'body' => $response->body(),
-                    ]);
-                } catch (Throwable $e) {
-                    Log::warning('Failed fetching Open-Meteo daily weather data: '.$e->getMessage());
                 }
 
-                // Fallback ke cuaca saat ini jika forecast gagal
-                $current = $this->getCurrentWeather($latitude, $longitude);
-                $current['is_forecast'] = false;
-                $current['fallback_current'] = true;
-                $current['date'] = $dateString;
+                Log::warning('Open-Meteo daily forecast returned non-successful response', [
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+            } catch (Throwable $e) {
+                Log::warning('Failed fetching Open-Meteo daily weather data: '.$e->getMessage());
+            }
 
-                return $current;
-            });
+            // Fallback ke cuaca saat ini jika forecast gagal (tidak di-cache agar retry bekerja)
+            $current = $this->getCurrentWeather($latitude, $longitude);
+            $current['is_forecast'] = false;
+            $current['fallback_current'] = true;
+            $current['date'] = $dateString;
+
+            return $current;
         } catch (Throwable $e) {
             Log::warning('Invalid date or error in getWeatherForDate: '.$e->getMessage());
 

@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#059669">
     <title>Tripin — Sedang Offline</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tripin-theme');
+                var isDark = saved
+                    ? saved === 'dark'
+                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (isDark) document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
     <style>
         :root { color-scheme: light dark; }
         * { box-sizing: border-box; }
@@ -41,11 +52,9 @@
             cursor: pointer;
         }
         button:hover { background: #047857; }
-        @media (prefers-color-scheme: dark) {
-            body { background: #0f172a; color: #e2e8f0; }
-            .card { background: #1e293b; border-color: #334155; }
-            p { color: #94a3b8; }
-        }
+        html.dark body { background: #0f172a; color: #e2e8f0; }
+        html.dark .card { background: #1e293b; border-color: #334155; }
+        html.dark p { color: #94a3b8; }
     </style>
 </head>
 <body>
