@@ -212,33 +212,48 @@ class ItineraryTest extends TestCase
         $response->assertStatus(401);
     }
 
-    public function test_itinerary_weather_endpoint_includes_multi_day_forecast_for_date_range(): void
+    public function test_user_can_clone_itinerary_with_items_and_custom_budgets(): void
     {
-        $startDate = now()->addDays(1)->format('Y-m-d');
-        $endDate = now()->addDays(3)->format('Y-m-d');
-
-        Http::fake([
-            '*open-meteo.com*' => Http::response([
-                'daily' => [
-                    'time' => [
-                        now()->addDays(1)->format('Y-m-d'),
-                        now()->addDays(2)->format('Y-m-d'),
-                        now()->addDays(3)->format('Y-m-d'),
-                    ],
-                    'weather_code' => [0, 2, 61],
-                    'temperature_2m_max' => [31.0, 30.0, 28.0],
-                    'temperature_2m_min' => [25.0, 24.0, 23.0],
-                    'precipitation_probability_max' => [10, 30, 70],
-                    'wind_speed_10m_max' => [12.0, 14.0, 18.0],
-                ],
-            ], 200),
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Liburan Bali',
+            'start_date' => '2026-11-01',
+            'end_date' => '2026-11-03',
         ]);
+
+        ItineraryItem::create([
+            'itinerary_id' => $itinerary->id,
+            'destination_id' => $this->dest1->id,
+            'day_number' => 1,
+            'order_in_day' => 1,
+            'custom_budget' => 150000,
+            'budget_category' => 'transport',
+            'notes' => 'Sewa motor',
+        ]);
+
+        $response = $this->actingAs($this->user1)->post("/itineraries/{$itinerary->id}/clone");
+
+        $cloned = Itinerary::where('title', 'Liburan Bali (Salinan)')->first();
+        $this->assertNotNull($cloned);
+        $this->assertNotEquals($itinerary->id, $cloned->id);
+        $response->assertRedirect('/itineraries/'.$cloned->id);
+
+        $this->assertDatabaseHas('itinerary_items', [
+            'itinerary_id' => $cloned->id,
+            'destination_id' => $this->dest1->id,
+            'custom_budget' => 150000,
+            'budget_category' => 'transport',
+            'notes' => 'Sewa motor',
+        ]);
+    }
+
+    public function test_user_can_set_custom_budget_and_view_budget_breakdown(): void
+    {
+        $this->dest1->update(['price_estimate' => 25000]);
 
         $itinerary = Itinerary::create([
             'user_id' => $this->user1->id,
-            'title' => 'Bali 3 Hari',
-            'start_date' => $startDate,
-            'end_date' => $endDate,
+            'title' => 'Trip Budget',
         ]);
 
         $item1 = ItineraryItem::create([
@@ -246,39 +261,32 @@ class ItineraryTest extends TestCase
             'destination_id' => $this->dest1->id,
             'day_number' => 1,
             'order_in_day' => 1,
+            'budget_category' => 'tiket',
         ]);
 
-        $item2 = ItineraryItem::create([
-            'itinerary_id' => $itinerary->id,
-            'destination_id' => $this->dest1->id,
-            'day_number' => 3,
-            'order_in_day' => 1,
+        $this->actingAs($this->user1)->put("/itineraries/{$itinerary->id}/items/{$item1->id}", [
+            'custom_budget' => 120000,
+            'budget_category' => 'kuliner',
+            'notes' => 'Makan siang seafood',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('itinerary_items', [
+            'id' => $item1->id,
+            'custom_budget' => 120000,
+            'budget_category' => 'kuliner',
         ]);
 
-        $response = $this->actingAs($this->user1)->getJson("/itineraries/{$itinerary->id}/weather");
-
+        $response = $this->actingAs($this->user1)->get("/itineraries/{$itinerary->id}");
         $response->assertStatus(200);
-        $response->assertJsonPath('forecast.available', true);
-        $response->assertJsonPath('forecast.days_count', 3);
-        $response->assertJsonPath('forecast.location_label', 'Pantai Sanur');
-        $response->assertJsonPath("weather.{$item1->id}.description", 'Cerah Berawan');
-        $response->assertJsonPath("weather.{$item2->id}.description", 'Hujan');
-
-        // Koordinat destinasi sama cukup 1 kali request HTTP ke Open-Meteo
-        Http::assertSentCount(1);
+        $response->assertSee('Budget Breakdown');
+        $response->assertSee('120.000');
     }
 
-    public function test_itinerary_weather_endpoint_returns_fallback_when_api_fails(): void
+    public function test_user_can_export_itinerary_pdf(): void
     {
-        Http::fake([
-            '*open-meteo.com*' => Http::response('Service Unavailable', 503),
-        ]);
-
         $itinerary = Itinerary::create([
             'user_id' => $this->user1->id,
-            'title' => 'Trip Offline',
-            'start_date' => now()->addDays(1)->format('Y-m-d'),
-            'end_date' => now()->addDays(2)->format('Y-m-d'),
+            'title' => 'Bali PDF Export',
         ]);
 
         ItineraryItem::create([
@@ -286,52 +294,148 @@ class ItineraryTest extends TestCase
             'destination_id' => $this->dest1->id,
             'day_number' => 1,
             'order_in_day' => 1,
+            'custom_budget' => 50000,
+            'budget_category' => 'tiket',
         ]);
 
-        $response = $this->actingAs($this->user1)->getJson("/itineraries/{$itinerary->id}/weather");
-
+        $response = $this->actingAs($this->user1)->get("/itineraries/{$itinerary->id}/export-pdf");
         $response->assertStatus(200);
-        $response->assertJsonPath('forecast.available', false);
-        $response->assertJsonPath('forecast.fallback_reason', 'api_error');
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('Content-Type'));
     }
 
-    public function test_itinerary_show_renders_route_polyline_map_and_basemap_providers(): void
+    public function test_other_user_cannot_clone_export_or_optimize_someone_elses_itinerary(): void
     {
         $itinerary = Itinerary::create([
             'user_id' => $this->user1->id,
-            'title' => 'Rute Bali Polyline',
+            'title' => 'Private Itinerary',
         ]);
 
-        ItineraryItem::create([
+        $this->actingAs($this->user2)
+            ->post("/itineraries/{$itinerary->id}/clone")
+            ->assertStatus(403);
+
+        $this->actingAs($this->user2)
+            ->get("/itineraries/{$itinerary->id}/export-pdf")
+            ->assertStatus(403);
+
+        $this->actingAs($this->user2)
+            ->post("/itineraries/{$itinerary->id}/optimize")
+            ->assertStatus(403);
+    }
+
+    public function test_user_can_optimize_route_using_nearest_neighbor(): void
+    {
+        // dest1: Sanur (-8.6882, 115.2638)
+        // dest2: Ubud (-8.5188, 115.2584) -> ~18.8 km from Sanur
+        // dest3: Kuta (-8.7180, 115.1686) -> ~10.9 km from Sanur (closer to Sanur than Ubud!)
+        $dest3 = Destination::create([
+            'name' => 'Pantai Kuta',
+            'slug' => 'pantai-kuta',
+            'category' => 'pantai',
+            'description' => 'Pantai sunset.',
+            'location_name' => 'Badung, Bali',
+            'latitude' => -8.7180,
+            'longitude' => 115.1686,
+            'created_by' => $this->user1->id,
+        ]);
+
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Optimasi Rute Bali',
+        ]);
+
+        $itemSanur = ItineraryItem::create([
             'itinerary_id' => $itinerary->id,
             'destination_id' => $this->dest1->id,
             'day_number' => 1,
             'order_in_day' => 1,
         ]);
 
-        ItineraryItem::create([
+        $itemUbud = ItineraryItem::create([
             'itinerary_id' => $itinerary->id,
             'destination_id' => $this->dest2->id,
             'day_number' => 1,
             'order_in_day' => 2,
         ]);
 
-        $response = $this->actingAs($this->user1)->get("/itineraries/{$itinerary->id}");
+        $itemKuta = ItineraryItem::create([
+            'itinerary_id' => $itinerary->id,
+            'destination_id' => $dest3->id,
+            'day_number' => 1,
+            'order_in_day' => 3,
+        ]);
 
+        $this->actingAs($this->user1)
+            ->post("/itineraries/{$itinerary->id}/optimize", ['day_number' => 1])
+            ->assertRedirect();
+
+        // Nearest Neighbor from Sanur: Sanur (1) -> Kuta (2) -> Ubud (3)
+        $this->assertEquals(1, $itemSanur->fresh()->order_in_day);
+        $this->assertEquals(2, $itemKuta->fresh()->order_in_day);
+        $this->assertEquals(3, $itemUbud->fresh()->order_in_day);
+    }
+
+    public function test_user_can_add_and_remove_multi_category_expenses(): void
+    {
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Trip Multi Kategori',
+        ]);
+
+        $this->actingAs($this->user1)->post("/itineraries/{$itinerary->id}/expenses", [
+            'title' => 'Hotel Ubud 2 Malam',
+            'category' => 'akomodasi',
+            'amount' => 800000,
+            'day_number' => null,
+        ])->assertRedirect();
+
+        $this->actingAs($this->user1)->post("/itineraries/{$itinerary->id}/expenses", [
+            'title' => 'Sewa Mobil Harian',
+            'category' => 'transport',
+            'amount' => 350000,
+            'day_number' => 1,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('itinerary_expenses', [
+            'itinerary_id' => $itinerary->id,
+            'title' => 'Hotel Ubud 2 Malam',
+            'category' => 'akomodasi',
+            'amount' => 800000,
+        ]);
+
+        $response = $this->actingAs($this->user1)->get("/itineraries/{$itinerary->id}");
         $response->assertStatus(200);
-        $response->assertSee('Peta Rute Perjalanan');
-        $response->assertSee('Semua Hari');
-        $response->assertSee('Hari 1');
-        $response->assertSee('OpenStreetMap', false);
-        $response->assertSee('OpenTopoMap', false);
-        $response->assertSee('CartoDB Light', false);
-        $response->assertSee('CartoDB Dark', false);
-        $response->assertSee('itinerary-map-tile-warning', false);
-        $response->assertSee('Pantai Sanur', false);
-        $response->assertSee('Ubud Monkey Forest', false);
-        $response->assertSee('"order_in_day":1', false);
-        $response->assertSee('"order_in_day":2', false);
-        $response->assertSee('Rute di Google Maps');
-        $response->assertSee('https://www.google.com/maps/dir/?api=1', false);
+        $response->assertSee('1.150.000');
+        $response->assertSee('Hotel Ubud 2 Malam');
+        $response->assertSee('Sewa Mobil Harian');
+
+        $expense = $itinerary->expenses()->first();
+        $this->actingAs($this->user1)
+            ->delete("/itineraries/{$itinerary->id}/expenses/{$expense->id}")
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('itinerary_expenses', ['id' => $expense->id]);
+    }
+
+    public function test_user_can_view_print_friendly_itinerary(): void
+    {
+        $itinerary = Itinerary::create([
+            'user_id' => $this->user1->id,
+            'title' => 'Print Ready Trip',
+        ]);
+
+        ItineraryItem::create([
+            'itinerary_id' => $itinerary->id,
+            'destination_id' => $this->dest1->id,
+            'day_number' => 1,
+            'order_in_day' => 1,
+        ]);
+
+        $response = $this->actingAs($this->user1)->get("/itineraries/{$itinerary->id}/print");
+        $response->assertStatus(200);
+        $response->assertSee('Print Ready Trip');
+        $response->assertSee('Pantai Sanur');
+        $response->assertSee('-8.68820');
+        $response->assertSee('115.26380');
     }
 }

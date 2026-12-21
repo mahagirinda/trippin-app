@@ -36,6 +36,11 @@ class Itinerary extends Model
         return $this->hasMany(ItineraryItem::class)->orderBy('day_number')->orderBy('order_in_day');
     }
 
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(ItineraryExpense::class)->orderBy('day_number')->orderBy('id');
+    }
+
     public function totalDestinationsCount(): int
     {
         return $this->items()->count();

@@ -5,14 +5,21 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreItineraryRequest;
 use App\Models\Destination;
 use App\Models\Itinerary;
+use App\Models\ItineraryExpense;
 use App\Models\ItineraryItem;
+use App\Models\User;
 use App\Services\MapsService;
 use App\Services\WeatherService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ItineraryController extends Controller
@@ -29,8 +36,7 @@ class ItineraryController extends Controller
 
     public function index(): View
     {
-        $itineraries = Auth::user()
-            ->itineraries()
+        $itineraries = Itinerary::where('user_id', Auth::id())
             ->with(['items.destination'])
             ->latest()
             ->paginate(9);
@@ -53,27 +59,242 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($itinerary);
 
+        $itinerary->load(['items.destination', 'expenses']);
+
+        $summary = $this->buildItinerarySummary($itinerary);
+        $dayRoutes = $summary['dayRoutes'];
+        $budgetBreakdown = $summary['budgetBreakdown'];
+
+        $allDestinations = Destination::orderBy('name')->get(['id', 'name', 'location_name', 'category']);
+        $budgetCategories = ItineraryItem::BUDGET_CATEGORIES;
+
+        $dayColors = ['#059669', '#2563eb', '#d97706', '#9333ea', '#e11d48', '#0891b2'];
+        $mapDays = [];
+
+        foreach ($dayRoutes as $day => $data) {
+            $stops = [];
+            foreach ($data['items'] as $item) {
+                if (! $item->destination || $item->destination->latitude === null || $item->destination->longitude === null) {
+                    continue;
+                }
+
+                $route = $data['routes'][$item->id] ?? null;
+                $stops[] = [
+                    'item_id' => $item->id,
+                    'order_in_day' => $item->order_in_day,
+                    'name' => $item->destination->name,
+                    'location_name' => $item->destination->location_name,
+                    'latitude' => (float) $item->destination->latitude,
+                    'longitude' => (float) $item->destination->longitude,
+                    'url' => route('destinations.show', $item->destination),
+                    'notes' => $item->notes,
+                    'distance_from_prev_km' => $route['distance_km'] ?? null,
+                    'travel_minutes_from_prev' => $route['travel_minutes'] ?? null,
+                ];
+            }
+
+            if (count($stops) > 0) {
+                $mapDays[] = [
+                    'day_number' => (int) $day,
+                    'color' => $dayColors[((int) $day - 1) % count($dayColors)],
+                    'total_distance' => $data['total_distance'],
+                    'stops' => $stops,
+                ];
+            }
+        }
+
+        $basemaps = config('tripin.basemaps', []);
+        $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
+
+        return view('itineraries.show', compact(
+            'itinerary',
+            'dayRoutes',
+            'budgetBreakdown',
+            'allDestinations',
+            'budgetCategories',
+            'mapDays',
+            'basemaps',
+            'defaultBasemap'
+        ));
+    }
+
+    public function clone(Itinerary $itinerary): RedirectResponse
+    {
+        $this->authorizeOwner($itinerary);
+
+        $itinerary->load(['items', 'expenses']);
+
+        $cloned = DB::transaction(function () use ($itinerary): Itinerary {
+            $newItinerary = $itinerary->replicate();
+            $newItinerary->user_id = Auth::id();
+            $newItinerary->title = Str::limit($itinerary->title, 235, '').' (Salinan)';
+            $newItinerary->save();
+
+            foreach ($itinerary->items as $item) {
+                $newItem = $item->replicate();
+                $newItem->itinerary_id = $newItinerary->id;
+                $newItem->save();
+            }
+
+            foreach ($itinerary->expenses as $expense) {
+                $newExpense = $expense->replicate();
+                $newExpense->itinerary_id = $newItinerary->id;
+                $newExpense->save();
+            }
+
+            return $newItinerary;
+        });
+
+        return redirect()->route('itineraries.show', $cloned)
+            ->with('success', 'Itinerary berhasil dikloning! Anda sekarang melihat versi salinan.');
+    }
+
+    public function optimizeRoute(Request $request, Itinerary $itinerary): RedirectResponse
+    {
+        $this->authorizeOwner($itinerary);
+
+        $validated = $request->validate([
+            'day_number' => ['nullable', 'integer', 'min:1'],
+        ]);
+
         $itinerary->load(['items.destination']);
 
-        // Group items by day_number
+        $targetDay = isset($validated['day_number']) ? (int) $validated['day_number'] : null;
+        $items = $targetDay !== null
+            ? $itinerary->items->where('day_number', $targetDay)
+            : $itinerary->items;
+
+        $itemsByDay = $items->toBase()->groupBy('day_number');
+
+        $optimizedDays = 0;
+
+        DB::transaction(function () use ($itemsByDay, &$optimizedDays): void {
+            foreach ($itemsByDay as $dayItems) {
+                if ($dayItems->count() < 2) {
+                    continue;
+                }
+
+                $orderedItems = $this->mapsService->optimizeRouteNearestNeighbor($dayItems);
+                $previousItem = null;
+
+                foreach ($orderedItems as $index => $item) {
+                    $travelMinutes = null;
+                    if ($previousItem && $previousItem->destination && $item->destination
+                        && $previousItem->destination->latitude !== null && $item->destination->latitude !== null) {
+                        $distance = $this->mapsService->calculateDistance(
+                            (float) $previousItem->destination->latitude,
+                            (float) $previousItem->destination->longitude,
+                            (float) $item->destination->latitude,
+                            (float) $item->destination->longitude
+                        );
+                        $travelMinutes = $this->mapsService->estimateTravelMinutes($distance);
+                    }
+
+                    $item->update([
+                        'order_in_day' => $index + 1,
+                        'estimated_travel_minutes' => $travelMinutes,
+                    ]);
+
+                    $previousItem = $item;
+                }
+
+                $optimizedDays++;
+            }
+        });
+
+        if ($optimizedDays === 0) {
+            return back()->with('info', 'Minimal 2 destinasi dalam satu hari diperlukan untuk optimasi rute.');
+        }
+
+        return back()->with('success', 'Rute berhasil dioptimalkan menggunakan algoritma Nearest Neighbor!');
+    }
+
+    public function print(Itinerary $itinerary): View
+    {
+        $this->authorizeOwner($itinerary);
+
+        $itinerary->load(['items.destination', 'expenses', 'user']);
+
+        $summary = $this->buildItinerarySummary($itinerary);
+
+        return view('itineraries.print', [
+            'itinerary' => $itinerary,
+            'dayRoutes' => $summary['dayRoutes'],
+            'budgetBreakdown' => $summary['budgetBreakdown'],
+            'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'generatedAt' => now(),
+        ]);
+    }
+
+    public function exportPdf(Itinerary $itinerary): Response
+    {
+        $this->authorizeOwner($itinerary);
+
+        $itinerary->load(['items.destination', 'expenses', 'user']);
+
+        $summary = $this->buildItinerarySummary($itinerary);
+        $dayRoutes = $summary['dayRoutes'];
+        $budgetBreakdown = $summary['budgetBreakdown'];
+
+        $pdf = Pdf::loadView('itineraries.pdf', [
+            'itinerary' => $itinerary,
+            'dayRoutes' => $dayRoutes,
+            'budgetBreakdown' => $budgetBreakdown,
+            'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'portrait');
+
+        $filename = Str::slug($itinerary->title ?: 'itinerary').'-tripin.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Menghitung ringkasan rute harian (jarak, waktu tempuh) serta rincian anggaran per hari dan per kategori.
+     *
+     * @return array{dayRoutes: array<int, array<string, mixed>>, budgetBreakdown: array<string, mixed>}
+     */
+    protected function buildItinerarySummary(Itinerary $itinerary): array
+    {
         $itemsByDay = $itinerary->items
             ->sortBy(['day_number', 'order_in_day'])
             ->groupBy('day_number');
 
-        // Calculate distances and travel times between consecutive stops per day
+        /** @var array<int, array{items: mixed, routes: array<int, mixed>, total_distance: float, total_travel_minutes: int, day_budget: int}> $dayRoutes */
         $dayRoutes = [];
+        $totalBudget = 0;
+        $totalDistance = 0.0;
+        $totalTravelMinutes = 0;
+        $budgetByDay = [];
+        $categoryTotals = [];
+
+        foreach (array_keys(ItineraryItem::BUDGET_CATEGORIES) as $catKey) {
+            $categoryTotals[$catKey] = 0;
+        }
+
         foreach ($itemsByDay as $day => $items) {
             $routes = [];
             $totalDayDistance = 0.0;
             $totalDayTravelMinutes = 0;
+            $dayBudget = 0;
             $previousItem = null;
 
             foreach ($items as $item) {
-                $hasValidCoords = $item->destination
+                $itemBudget = $item->effective_budget;
+                $dayBudget += $itemBudget;
+
+                $categoryKey = array_key_exists($item->budget_category ?? '', $categoryTotals)
+                    ? $item->budget_category
+                    : 'tiket';
+                $categoryTotals[$categoryKey] += $itemBudget;
+
+                $hasValidCoords = $item->destination !== null
                     && $item->destination->latitude !== null
                     && $item->destination->longitude !== null;
 
-                if ($previousItem && $hasValidCoords) {
+                if ($previousItem && $previousItem->destination && $hasValidCoords
+                    && $previousItem->destination->latitude !== null
+                    && $previousItem->destination->longitude !== null) {
                     $distance = $this->mapsService->calculateDistance(
                         (float) $previousItem->destination->latitude,
                         (float) $previousItem->destination->longitude,
@@ -94,7 +315,6 @@ class ItineraryController extends Controller
                     $totalDayDistance += $distance;
                     $totalDayTravelMinutes += $travelMinutes;
 
-                    // Update stored estimate if different
                     if ($item->estimated_travel_minutes !== $travelMinutes) {
                         $item->update(['estimated_travel_minutes' => $travelMinutes]);
                     }
@@ -107,96 +327,97 @@ class ItineraryController extends Controller
                 }
             }
 
-            $dayRoutes[$day] = [
+            $roundedDayDistance = round($totalDayDistance, 2);
+            $totalBudget += $dayBudget;
+            $totalDistance += $roundedDayDistance;
+            $totalTravelMinutes += $totalDayTravelMinutes;
+            $budgetByDay[$day] = $dayBudget;
+
+            $dayRoutes[(int) $day] = [
                 'items' => $items,
                 'routes' => $routes,
-                'total_distance' => round($totalDayDistance, 2),
+                'total_distance' => $roundedDayDistance,
                 'total_travel_minutes' => $totalDayTravelMinutes,
+                'day_budget' => $dayBudget,
             ];
         }
 
-        $dayColors = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#e11d48', '#0891b2'];
-        $mapDays = [];
+        $byCategory = [];
+        $generalExpenses = 0;
 
-        foreach ($dayRoutes as $day => $data) {
-            $stops = [];
-            foreach ($data['items'] as $item) {
-                if (! $item->destination || $item->destination->latitude === null || $item->destination->longitude === null) {
-                    continue;
+        foreach ($itinerary->expenses as $expense) {
+            $amount = (int) $expense->amount;
+            $catKey = array_key_exists($expense->category, $categoryTotals) ? $expense->category : 'lainnya';
+            $categoryTotals[$catKey] += $amount;
+            $totalBudget += $amount;
+
+            if ($expense->day_number !== null) {
+                $dayNum = (int) $expense->day_number;
+                $budgetByDay[$dayNum] = ($budgetByDay[$dayNum] ?? 0) + $amount;
+                if (isset($dayRoutes[$dayNum])) {
+                    $dayRoutes[$dayNum]['day_budget'] = (int) $dayRoutes[$dayNum]['day_budget'] + $amount;
                 }
-
-                $routeInfo = $data['routes'][$item->id] ?? null;
-
-                $stops[] = [
-                    'item_id' => $item->id,
-                    'order_in_day' => $item->order_in_day,
-                    'name' => $item->destination->name,
-                    'slug' => $item->destination->slug,
-                    'location_name' => $item->destination->location_name,
-                    'category' => $item->destination->category,
-                    'latitude' => (float) $item->destination->latitude,
-                    'longitude' => (float) $item->destination->longitude,
-                    'notes' => $item->notes,
-                    'url' => route('destinations.show', $item->destination),
-                    'distance_from_prev_km' => $routeInfo['distance_km'] ?? null,
-                    'travel_minutes_from_prev' => $routeInfo['travel_minutes'] ?? null,
-                ];
+            } else {
+                $generalExpenses += $amount;
             }
+        }
 
-            $dayGoogleMapsUrl = null;
-            if (count($stops) === 1) {
-                $dayGoogleMapsUrl = sprintf(
-                    'https://www.google.com/maps/dir/?api=1&destination=%s,%s&travelmode=driving',
-                    $stops[0]['latitude'],
-                    $stops[0]['longitude']
-                );
-            } elseif (count($stops) >= 2) {
-                $firstStop = $stops[0];
-                $lastStop = $stops[count($stops) - 1];
-                $middleStops = array_slice($stops, 1, -1);
+        ksort($budgetByDay);
 
-                $queryParams = [
-                    'api' => '1',
-                    'origin' => $firstStop['latitude'].','.$firstStop['longitude'],
-                    'destination' => $lastStop['latitude'].','.$lastStop['longitude'],
-                    'travelmode' => 'driving',
-                ];
-
-                if (! empty($middleStops)) {
-                    $queryParams['waypoints'] = implode('|', array_map(
-                        static fn (array $stop): string => $stop['latitude'].','.$stop['longitude'],
-                        $middleStops
-                    ));
-                }
-
-                $dayGoogleMapsUrl = 'https://www.google.com/maps/dir/?'.http_build_query($queryParams);
-            }
-
-            $dayRoutes[$day]['google_maps_url'] = $dayGoogleMapsUrl;
-
-            $mapDays[] = [
-                'day_number' => (int) $day,
-                'color' => $dayColors[max(0, ((int) $day) - 1) % count($dayColors)],
-                'total_distance' => $data['total_distance'],
-                'total_travel_minutes' => $data['total_travel_minutes'],
-                'google_maps_url' => $dayGoogleMapsUrl,
-                'stops' => $stops,
+        foreach (ItineraryItem::BUDGET_CATEGORIES as $key => $label) {
+            $amount = $categoryTotals[$key] ?? 0;
+            $byCategory[$key] = [
+                'label' => $label,
+                'amount' => $amount,
+                'percentage' => $totalBudget > 0 ? round(($amount / $totalBudget) * 100, 1) : 0.0,
             ];
         }
 
-        $basemaps = config('tripin.basemaps', []);
-        $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
+        return [
+            'dayRoutes' => $dayRoutes,
+            'budgetBreakdown' => [
+                'total_budget' => $totalBudget,
+                'general_expenses' => $generalExpenses,
+                'by_day' => $budgetByDay,
+                'by_category' => $byCategory,
+                'total_distance' => round($totalDistance, 2),
+                'total_travel_minutes' => $totalTravelMinutes,
+            ],
+        ];
+    }
 
-        $allDestinations = Destination::orderBy('name')->get(['id', 'name', 'location_name', 'category']);
+    public function addExpense(Request $request, Itinerary $itinerary): RedirectResponse
+    {
+        $this->authorizeOwner($itinerary);
 
-        return view('itineraries.show', compact(
-            'itinerary',
-            'dayRoutes',
-            'mapDays',
-            'basemaps',
-            'defaultBasemap',
-            'allDestinations'
-        ));
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'category' => ['required', 'string', Rule::in(array_keys(ItineraryItem::BUDGET_CATEGORIES))],
+            'amount' => ['required', 'integer', 'min:0'],
+            'day_number' => ['nullable', 'integer', 'min:1', 'max:30'],
+        ]);
+
+        $itinerary->expenses()->create([
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'amount' => $validated['amount'],
+            'day_number' => $validated['day_number'] ?? null,
+        ]);
+
+        return back()->with('success', 'Pengeluaran tambahan berhasil ditambahkan ke Budget Breakdown.');
+    }
+
+    public function removeExpense(Itinerary $itinerary, ItineraryExpense $expense): RedirectResponse
+    {
+        $this->authorizeOwner($itinerary);
+
+        if ($expense->itinerary_id !== $itinerary->id) {
+            abort(404, 'Pengeluaran tidak ditemukan di itinerary ini.');
+        }
+
+        $expense->delete();
+
+        return back()->with('success', 'Pengeluaran tambahan berhasil dihapus.');
     }
 
     public function weather(Itinerary $itinerary): JsonResponse
@@ -342,6 +563,8 @@ class ItineraryController extends Controller
             'destination_id' => ['required', 'exists:destinations,id'],
             'day_number' => ['required', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'custom_budget' => ['nullable', 'integer', 'min:0'],
+            'budget_category' => ['nullable', 'string', Rule::in(array_keys(ItineraryItem::BUDGET_CATEGORIES))],
         ]);
 
         $maxOrder = ItineraryItem::where('itinerary_id', $itinerary->id)
@@ -354,6 +577,8 @@ class ItineraryController extends Controller
             'day_number' => $validated['day_number'],
             'order_in_day' => $maxOrder + 1,
             'notes' => $validated['notes'] ?? null,
+            'custom_budget' => $validated['custom_budget'] ?? null,
+            'budget_category' => $validated['budget_category'] ?? 'tiket',
         ]);
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -376,6 +601,8 @@ class ItineraryController extends Controller
             'day_number' => ['nullable', 'integer', 'min:1'],
             'order_in_day' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'custom_budget' => ['nullable', 'integer', 'min:0'],
+            'budget_category' => ['nullable', 'string', Rule::in(array_keys(ItineraryItem::BUDGET_CATEGORIES))],
             'direction' => ['nullable', 'in:up,down'],
         ]);
 
@@ -405,7 +632,20 @@ class ItineraryController extends Controller
                 $item->save();
             }
         } else {
-            $item->update(array_filter($validated));
+            $updateData = array_filter(
+                collect($validated)->only(['day_number', 'order_in_day', 'notes', 'budget_category'])->all(),
+                fn ($value) => $value !== null
+            );
+
+            if ($request->exists('custom_budget')) {
+                $updateData['custom_budget'] = $validated['custom_budget'];
+            }
+
+            if ($request->exists('notes')) {
+                $updateData['notes'] = $validated['notes'];
+            }
+
+            $item->update($updateData);
         }
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -480,7 +720,10 @@ class ItineraryController extends Controller
 
     protected function authorizeOwner(Itinerary $itinerary): void
     {
-        if ($itinerary->user_id !== Auth::id() && ! (Auth::user()?->isAdmin())) {
+        $user = Auth::user();
+        $isAdmin = $user instanceof User && $user->isAdmin();
+
+        if ($itinerary->user_id !== Auth::id() && ! $isAdmin) {
             abort(403, 'Anda tidak memiliki akses ke rencana perjalanan ini.');
         }
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Destination;
+use App\Models\ItineraryItem;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -296,5 +297,70 @@ class MapsService
             'opening_hours' => $placeData['opening_hours'] ?? '08.00 - 17.00 WIB',
             'created_by' => $creatorId,
         ]);
+    }
+
+    /**
+     * Mengurutkan daftar item itinerary dalam satu hari menggunakan algoritma Nearest Neighbor
+     * berdasarkan jarak Haversine dari titik awal (item urutan pertama).
+     *
+     * @param  Collection<int, ItineraryItem>  $items
+     * @return array<int, ItineraryItem>
+     */
+    public function optimizeRouteNearestNeighbor(Collection $items): array
+    {
+        $ordered = $items->sortBy('order_in_day')->values();
+
+        if ($ordered->count() <= 2) {
+            return $ordered->all();
+        }
+
+        $withCoords = $ordered->filter(function (ItineraryItem $item): bool {
+            return $item->destination !== null
+                && $item->destination->latitude !== null
+                && $item->destination->longitude !== null;
+        })->values();
+
+        $withoutCoords = $ordered->reject(function (ItineraryItem $item): bool {
+            return $item->destination !== null
+                && $item->destination->latitude !== null
+                && $item->destination->longitude !== null;
+        })->values();
+
+        if ($withCoords->count() <= 2) {
+            return $ordered->all();
+        }
+
+        $remaining = $withCoords->all();
+        $current = array_shift($remaining);
+        $result = [$current];
+
+        while (count($remaining) > 0) {
+            $nearestIndex = 0;
+            $nearestDistance = INF;
+
+            foreach ($remaining as $index => $candidate) {
+                $distance = $this->calculateDistance(
+                    (float) $current->destination->latitude,
+                    (float) $current->destination->longitude,
+                    (float) $candidate->destination->latitude,
+                    (float) $candidate->destination->longitude
+                );
+
+                if ($distance < $nearestDistance) {
+                    $nearestDistance = $distance;
+                    $nearestIndex = $index;
+                }
+            }
+
+            $current = $remaining[$nearestIndex];
+            array_splice($remaining, $nearestIndex, 1);
+            $result[] = $current;
+        }
+
+        foreach ($withoutCoords as $item) {
+            $result[] = $item;
+        }
+
+        return $result;
     }
 }
