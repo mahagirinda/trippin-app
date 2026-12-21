@@ -10,17 +10,26 @@ use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\MapsService;
+// [IMPROVISASI - Task 2]
+use App\Services\DestinationImportExportService;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+// [IMPROVISASI - Task 3]
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+// [IMPROVISASI - Task 4]
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
     public function __construct(
-        protected MapsService $mapsService
+        protected MapsService $mapsService,
+        // [IMPROVISASI - Task 2] Handler ekspor & impor CSV destinasi
+        protected DestinationImportExportService $importExportService
     ) {}
 
     public function importMaps(Request $request): View
@@ -98,8 +107,10 @@ class DestinationController extends Controller
         }
 
         $destinations = $query->latest()->paginate(10)->withQueryString();
+        // [IMPROVISASI - Task 4] Jumlah data di Tempat Sampah untuk badge tombol
+        $trashedCount = Destination::onlyTrashed()->count();
 
-        return view('admin.destinations.index', compact('stats', 'destinations'));
+        return view('admin.destinations.index', compact('stats', 'destinations', 'trashedCount'));
     }
 
     public function create(): View
@@ -114,9 +125,12 @@ class DestinationController extends Controller
         $slug = Str::slug($validated['name']);
         $originalSlug = $slug;
         $counter = 1;
-        while (Destination::where('slug', $slug)->exists()) {
+
+        // [IMPROVISASI - Task 4] Sertakan data trashed agar tidak bentrok UNIQUE slug
+        while (Destination::withTrashed()->where('slug', $slug)->exists()) {
             $slug = $originalSlug.'-'.$counter++;
         }
+
         $validated['slug'] = $slug;
         $validated['created_by'] = Auth::id();
 
@@ -159,7 +173,8 @@ class DestinationController extends Controller
             $slug = Str::slug($validated['name']);
             $originalSlug = $slug;
             $counter = 1;
-            while (Destination::where('slug', $slug)->where('id', '!=', $destination->id)->exists()) {
+            // [IMPROVISASI - Task 4] Sertakan data trashed agar tidak bentrok UNIQUE slug
+            while (Destination::withTrashed()->where('slug', $slug)->where('id', '!=', $destination->id)->exists()) {
                 $slug = $originalSlug.'-'.$counter++;
             }
             $validated['slug'] = $slug;
@@ -196,22 +211,304 @@ class DestinationController extends Controller
             ->with('success', 'Destinasi wisata berhasil diperbarui!');
     }
 
-    public function destroy(Request $request, Destination $destination): RedirectResponse
+   public function destroy(Request $request, Destination $destination): RedirectResponse
     {
-        if ($destination->cover_image && Storage::disk('public')->exists($destination->cover_image)) {
-            Storage::disk('public')->delete($destination->cover_image);
-        }
-
+        // [IMPROVISASI - Task 4] Jangan hapus file cover_image saat soft delete
+        // agar gambar tetap utuh jika destinasi dipulihkan (restore) dari Tempat Sampah.
         $snapshot = [
             'destination_id' => $destination->id,
             'destination_name' => $destination->name,
             'slug' => $destination->slug,
+            'soft_delete' => true,
         ];
         $destination->delete();
 
         AuditLog::record(
             event: 'admin_destination_deleted',
-            description: "Admin menghapus destinasi '{$snapshot['destination_name']}'.",
+            description: "Admin memindahkan destinasi '{$snapshot['destination_name']}' ke Tempat Sampah.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: $destination,
+            metadata: $snapshot,
+            request: $request,
+        );
+
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destinasi dipindahkan ke Tempat Sampah dan dapat dipulihkan.');
+    }
+
+    // [IMPROVISASI - Task 2] START: Ekspor, Template & Impor Massal CSV Destinasi
+
+    public function export(Request $request): StreamedResponse
+    {
+        $search = $request->filled('q') ? (string) $request->query('q') : null;
+        $category = $request->filled('category') ? (string) $request->query('category') : null;
+
+        AuditLog::record(
+            event: 'admin_destinations_exported',
+            description: 'Admin mengekspor data destinasi ke file CSV.',
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: null,
+            metadata: [
+                'search_filter' => $search,
+                'category_filter' => $category,
+            ],
+            request: $request,
+        );
+
+        return $this->importExportService->exportCsv($search, $category);
+    }
+
+    public function downloadTemplate(): StreamedResponse
+    {
+        return $this->importExportService->downloadTemplateCsv();
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'max:5120', 'mimes:csv,txt', 'extensions:csv'],
+            'skip_duplicates' => ['nullable', 'boolean'],
+        ], [
+            'file.required' => 'Pilih file CSV destinasi terlebih dahulu.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+            'file.mimes' => 'Format file harus berupa CSV yang valid.',
+            'file.extensions' => 'Ekstensi file wajib .csv.',
+        ]);
+
+        $skipDuplicates = $request->boolean('skip_duplicates', true);
+
+        try {
+            $result = $this->importExportService->importCsv(
+                file: $validated['file'],
+                userId: (int) Auth::id(),
+                skipDuplicates: $skipDuplicates,
+            );
+        } catch (\RuntimeException $e) {
+            return redirect()->route('admin.destinations.index')
+                ->with('error', $e->getMessage());
+        }
+
+        AuditLog::record(
+            event: 'admin_destinations_imported_bulk',
+            description: "Admin mengimpor {$result['imported']} destinasi dari CSV (dilewati: {$result['skipped']}, gagal: {$result['failed']}).",
+            user: Auth::user(),
+            category: 'admin',
+            status: $result['imported'] > 0 ? 'success' : 'warning',
+            auditable: null,
+            metadata: [
+                'filename' => $validated['file']->getClientOriginalName(),
+                'imported' => $result['imported'],
+                'skipped' => $result['skipped'],
+                'failed' => $result['failed'],
+                'skip_duplicates' => $skipDuplicates,
+            ],
+            request: $request,
+        );
+
+        $message = "Impor CSV selesai: {$result['imported']} berhasil, {$result['skipped']} dilewati, {$result['failed']} gagal.";
+
+        return redirect()->route('admin.destinations.index')
+            ->with($result['imported'] > 0 || $result['failed'] === 0 ? 'success' : 'error', $message)
+            ->with('import_summary', $result);
+    }
+
+    // [IMPROVISASI - Task 2] END
+
+    // [IMPROVISASI - Task 3] START: Tindakan Massal (Bulk Delete & Bulk Update Category)
+
+    public function bulkAction(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'in:delete,update_category'],
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            // [IMPROVISASI - Task 4] Hanya terima destinasi aktif (belum di Tempat Sampah)
+            'ids.*' => ['required', 'integer', 'distinct', Rule::exists('destinations', 'id')->whereNull('deleted_at')],
+            'category' => ['required_if:action,update_category', 'nullable', 'in:pantai,gunung,budaya,kuliner,lainnya'],
+        ], [
+            'action.required' => 'Pilih tindakan massal terlebih dahulu.',
+            'action.in' => 'Tindakan massal tidak valid.',
+            'ids.required' => 'Pilih minimal satu destinasi terlebih dahulu.',
+            'ids.min' => 'Pilih minimal satu destinasi terlebih dahulu.',
+            'ids.max' => 'Maksimal 200 destinasi per tindakan massal.',
+            'ids.*.exists' => 'Sebagian destinasi yang dipilih tidak ditemukan.',
+            'category.required_if' => 'Pilih kategori tujuan untuk pembaruan massal.',
+            'category.in' => 'Kategori harus salah satu dari: pantai, gunung, budaya, kuliner, lainnya.',
+        ]);
+
+        $action = $validated['action'];
+        $ids = array_map('intval', $validated['ids']);
+        $search = $request->filled('current_q') ? trim((string) $request->input('current_q')) : null;
+        $redirectParams = $search !== null && $search !== '' ? ['q' => $search] : [];
+
+        if ($action === 'update_category') {
+            $targetCategory = $validated['category'];
+
+            $result = DB::transaction(function () use ($ids, $targetCategory) {
+                $destinations = Destination::whereIn('id', $ids)->get(['id', 'name', 'category']);
+
+                $updatedIds = [];
+                $unchangedCount = 0;
+
+                foreach ($destinations as $destination) {
+                    if ($destination->category === $targetCategory) {
+                        $unchangedCount++;
+                        continue;
+                    }
+                    $updatedIds[] = $destination->id;
+                }
+
+                if (! empty($updatedIds)) {
+                    Destination::whereIn('id', $updatedIds)->update([
+                        'category' => $targetCategory,
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                return [
+                    'updated' => count($updatedIds),
+                    'unchanged' => $unchangedCount,
+                    'names' => $destinations->pluck('name')->all(),
+                ];
+            });
+
+            AuditLog::record(
+                event: 'admin_destinations_bulk_updated',
+                description: "Admin memperbarui kategori massal {$result['updated']} destinasi menjadi '{$targetCategory}'.",
+                user: Auth::user(),
+                category: 'admin',
+                status: 'success',
+                auditable: null,
+                metadata: [
+                    'destination_ids' => $ids,
+                    'target_category' => $targetCategory,
+                    'updated_count' => $result['updated'],
+                    'unchanged_count' => $result['unchanged'],
+                    'destination_names' => $result['names'],
+                ],
+                request: $request,
+            );
+
+            $label = ucfirst($targetCategory);
+            $message = $result['updated'] > 0
+                ? "Kategori {$result['updated']} destinasi berhasil diperbarui menjadi {$label}"
+                    .($result['unchanged'] > 0 ? " ({$result['unchanged']} sudah berkategori {$label})." : '.')
+                : "Semua {$result['unchanged']} destinasi terpilih sudah berkategori {$label}.";
+
+            return redirect()->route('admin.destinations.index', $redirectParams)
+                ->with('success', $message);
+        }
+
+        // Action: delete (hapus massal)
+        $deletedSnapshots = [];
+
+DB::transaction(function () use ($ids, &$deletedSnapshots) {
+            $destinations = Destination::whereIn('id', $ids)->get();
+
+            foreach ($destinations as $destination) {
+                $deletedSnapshots[] = [
+                    'destination_id' => $destination->id,
+                    'destination_name' => $destination->name,
+                    'slug' => $destination->slug,
+                ];
+
+                $destination->delete();
+            }
+        });
+
+
+        $deletedCount = count($deletedSnapshots);
+
+AuditLog::record(
+            event: 'admin_destinations_bulk_deleted',
+            description: "Admin memindahkan massal {$deletedCount} destinasi ke Tempat Sampah.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: null,
+            metadata: [
+                'deleted_count' => $deletedCount,
+                'soft_delete' => true,
+                'destinations' => $deletedSnapshots,
+            ],
+            request: $request,
+        );
+
+        return redirect()->route('admin.destinations.index', $redirectParams)
+            ->with('success', "{$deletedCount} destinasi dipindahkan ke Tempat Sampah dan masih dapat dipulihkan.");
+    }
+
+    // [IMPROVISASI - Task 3] END
+
+    // [IMPROVISASI - Task 4] START: Tempat Sampah (Trash Bin), Restore & Force Delete
+
+    public function trash(Request $request): View
+    {
+        $query = Destination::onlyTrashed()
+            ->with(['creator'])
+            ->withCount(['reviews', 'itineraryItems']);
+
+        if ($request->filled('q')) {
+            $searchTerm = '%'.trim((string) $request->q).'%';
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', $searchTerm)
+                    ->orWhere('location_name', 'like', $searchTerm);
+            });
+        }
+
+        $trashedDestinations = $query->orderByDesc('deleted_at')->paginate(10)->withQueryString();
+        $trashedCount = Destination::onlyTrashed()->count();
+
+        return view('admin.trash', compact('trashedDestinations', 'trashedCount'));
+    }
+
+    public function restore(Request $request, int $id): RedirectResponse
+    {
+        $destination = Destination::onlyTrashed()->findOrFail($id);
+        $destination->restore();
+
+        AuditLog::record(
+            event: 'admin_destination_restored',
+            description: "Admin memulihkan destinasi '{$destination->name}' dari Tempat Sampah.",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: $destination,
+            metadata: [
+                'destination_id' => $destination->id,
+                'destination_name' => $destination->name,
+                'slug' => $destination->slug,
+            ],
+            request: $request,
+        );
+
+        return redirect()->route('admin.destinations.trash')
+            ->with('success', "Destinasi '{$destination->name}' berhasil dipulihkan ke katalog!");
+    }
+
+    public function forceDelete(Request $request, int $id): RedirectResponse
+    {
+        $destination = Destination::onlyTrashed()->findOrFail($id);
+        $imagePath = $destination->cover_image;
+        $snapshot = [
+            'destination_id' => $destination->id,
+            'destination_name' => $destination->name,
+            'slug' => $destination->slug,
+        ];
+
+        $destination->forceDelete();
+
+        // Hapus file cover_image setelah baris DB benar-benar terhapus permanen
+        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+            Storage::disk('public')->delete($imagePath);
+        }
+
+        AuditLog::record(
+            event: 'admin_destination_force_deleted',
+            description: "Admin menghapus permanen destinasi '{$snapshot['destination_name']}' dari Tempat Sampah.",
             user: Auth::user(),
             category: 'admin',
             status: 'warning',
@@ -220,7 +517,63 @@ class DestinationController extends Controller
             request: $request,
         );
 
-        return redirect()->route('admin.destinations.index')
-            ->with('success', 'Destinasi wisata berhasil dihapus!');
+        return redirect()->route('admin.destinations.trash')
+            ->with('success', "Destinasi '{$snapshot['destination_name']}' berhasil dihapus permanen.");
     }
+
+    public function emptyTrash(Request $request): RedirectResponse
+    {
+        $trashedCount = Destination::onlyTrashed()->count();
+        if ($trashedCount === 0) {
+            return redirect()->route('admin.destinations.trash')
+                ->with('error', 'Tempat Sampah sudah kosong.');
+        }
+
+        $deletedSnapshots = [];
+        $coverImagesToDelete = [];
+
+        DB::transaction(function () use (&$deletedSnapshots, &$coverImagesToDelete) {
+            $items = Destination::onlyTrashed()->get();
+
+            foreach ($items as $item) {
+                $deletedSnapshots[] = [
+                    'destination_id' => $item->id,
+                    'destination_name' => $item->name,
+                    'slug' => $item->slug,
+                ];
+
+                if ($item->cover_image) {
+                    $coverImagesToDelete[] = $item->cover_image;
+                }
+
+                $item->forceDelete();
+            }
+        });
+
+        foreach ($coverImagesToDelete as $imagePath) {
+            if (Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
+        }
+
+        AuditLog::record(
+            event: 'admin_destinations_trash_emptied',
+            description: "Admin mengosongkan Tempat Sampah ({$trashedCount} destinasi dihapus permanen).",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'warning',
+            auditable: null,
+            metadata: [
+                'deleted_count' => $trashedCount,
+                'destinations' => $deletedSnapshots,
+            ],
+            request: $request,
+        );
+
+        return redirect()->route('admin.destinations.trash')
+            ->with('success', "Tempat Sampah dikosongkan ({$trashedCount} destinasi dihapus permanen).");
+    }
+
+    // [IMPROVISASI - Task 4] END
+
 }

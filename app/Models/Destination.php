@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+// [IMPROVISASI - Task 4]
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Destination extends Model
 {
-    use HasFactory;
+    // [IMPROVISASI - Task 4] Aktifkan SoftDeletes
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'name',

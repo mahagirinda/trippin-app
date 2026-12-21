@@ -76,6 +76,140 @@
         </a>
     </div>
 
+    {{-- [IMPROVISASI - Task 1] START: Dashboard Analitik Interaktif (Chart.js) --}}
+    <section
+        id="analyticsSection"
+        data-endpoint="{{ route('admin.analytics.data') }}"
+        class="space-y-6"
+    >
+        <!-- Header Analitik + Filter Periode -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">Analitik & Statistik</h2>
+                    <span
+                        id="analyticsLoadingBadge"
+                        class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    >
+                        Memuat data...
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500 mt-0.5">Visualisasi distribusi kategori destinasi, kepuasan wisatawan, dan tren pertumbuhan data platform.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <label for="analyticsMonthsFilter" class="text-xs font-bold text-slate-500 dark:text-slate-400">Periode:</label>
+                <select
+                    id="analyticsMonthsFilter"
+                    class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                    <option value="3">3 Bulan Terakhir</option>
+                    <option value="6" selected>6 Bulan Terakhir</option>
+                    <option value="12">12 Bulan Terakhir</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div
+            id="analyticsErrorBanner"
+            class="hidden p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-200 text-xs font-semibold"
+        ></div>
+
+        <!-- Baris 1: Distribusi Kategori & Rating Kepuasan -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Grafik 1: Distribusi Destinasi per Kategori -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-xs flex flex-col">
+                <div class="flex items-start justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-700">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Distribusi Destinasi</h3>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Berdasarkan kategori wisata</p>
+                    </div>
+                    <span
+                        id="analyticsTotalDestinations"
+                        class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex-shrink-0"
+                    >
+                        0 destinasi
+                    </span>
+                </div>
+                <div class="relative h-64 mt-4 flex-1">
+                    <canvas id="chartCategoryDistribution"></canvas>
+                </div>
+            </div>
+
+            <!-- Grafik 2: Rata-rata Rating Kepuasan Wisatawan -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-xs flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Rating Kepuasan Wisatawan</h3>
+                            <span
+                                id="analyticsOverallRating"
+                                class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold"
+                            >
+                                ★ 0.0 / 5.0
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                            Total ulasan tercatat: <span id="analyticsReviewCount" class="font-semibold text-slate-600 dark:text-slate-300">0 ulasan</span>
+                        </p>
+                    </div>
+
+                    <div class="inline-flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            data-rating-mode="category"
+                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                        >
+                            Per Kategori
+                        </button>
+                        <button
+                            type="button"
+                            data-rating-mode="stars"
+                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                        >
+                            Bintang 1–5
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-64 mt-4 flex-1">
+                    <canvas id="chartSatisfactionRating"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Baris 2: Statistik Pertumbuhan Data -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Statistik Pertumbuhan Data</h3>
+                    <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Perkembangan pengguna, destinasi, itinerary, dan ulasan</p>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        data-growth-mode="monthly"
+                        class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    >
+                        Bulanan
+                    </button>
+                    <button
+                        type="button"
+                        data-growth-mode="cumulative"
+                        class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    >
+                        Kumulatif
+                    </button>
+                </div>
+            </div>
+            <div class="relative h-72 mt-4">
+                <canvas id="chartDataGrowth"></canvas>
+            </div>
+        </div>
+    </section>
+    {{-- [IMPROVISASI - Task 1] END --}}
+
     <!-- Recent Activities Grid (Users, Itineraries, Reviews) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Pengguna Baru -->
