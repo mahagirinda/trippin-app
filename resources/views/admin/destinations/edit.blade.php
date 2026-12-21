@@ -5,16 +5,16 @@
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
     <!-- Breadcrumbs -->
-    <nav class="flex items-center text-xs font-semibold text-slate-500 gap-2">
-        <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 transition">Admin Destinasi</a>
+    <nav class="flex items-center text-xs font-semibold text-slate-500 dark:text-slate-400 gap-2">
+        <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">Admin Destinasi</a>
         <span>/</span>
-        <span class="text-slate-800 truncate">Edit {{ $destination->name }}</span>
+        <span class="text-slate-800 dark:text-slate-200 truncate">Edit {{ $destination->name }}</span>
     </nav>
 
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-10 space-y-8">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-10 space-y-8">
         <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Edit Destinasi Wisata</h1>
-            <p class="text-xs text-slate-500">Perbarui data destinasi wisata dan simpan perubahan</p>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Edit Destinasi Wisata</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui data destinasi wisata dan simpan perubahan</p>
         </div>
 
         <form action="{{ route('admin.destinations.update', $destination) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -24,103 +24,103 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <!-- Name -->
                 <div class="sm:col-span-2">
-                    <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Destinasi *</label>
+                    <label for="name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama Destinasi *</label>
                     <input type="text" id="name" name="name" value="{{ old('name', $destination->name) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('name') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Category -->
                 <div>
-                    <label for="category" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori *</label>
-                    <select id="category" name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                    <label for="category" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kategori *</label>
+                    <select id="category" name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
                         <option value="pantai" {{ old('category', $destination->category) == 'pantai' ? 'selected' : '' }}>Pantai</option>
                         <option value="gunung" {{ old('category', $destination->category) == 'gunung' ? 'selected' : '' }}>Gunung</option>
                         <option value="budaya" {{ old('category', $destination->category) == 'budaya' ? 'selected' : '' }}>Budaya & Sejarah</option>
                         <option value="kuliner" {{ old('category', $destination->category) == 'kuliner' ? 'selected' : '' }}>Kuliner</option>
                         <option value="lainnya" {{ old('category', $destination->category) == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
                     </select>
-                    @error('category') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                    @error('category') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Location Name -->
                 <div>
-                    <label for="location_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kota / Lokasi Wilayah *</label>
+                    <label for="location_name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kota / Lokasi Wilayah *</label>
                     <input type="text" id="location_name" name="location_name" value="{{ old('location_name', $destination->location_name) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('location_name') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('location_name') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Coordinates Preset Helper & Interactive Map Picker -->
-                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <span>📍</span> Geser Pin atau Klik Peta untuk Menyesuaikan Koordinat:
                         </p>
-                        <p class="text-[11px] text-slate-400">Koordinat akan terisi otomatis</p>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500">Koordinat akan terisi otomatis</p>
                     </div>
 
-                    <div id="pickerMap" class="w-full h-56 rounded-xl border border-slate-200 z-10"></div>
+                    <div id="pickerMap" class="w-full h-56 rounded-xl border border-slate-200 dark:border-slate-700 z-10"></div>
                 </div>
 
                 <!-- Latitude -->
                 <div>
-                    <label for="latitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Latitude *</label>
+                    <label for="latitude" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Latitude *</label>
                     <input type="number" step="any" id="latitude" name="latitude" value="{{ old('latitude', $destination->latitude) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('latitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('latitude') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Longitude -->
                 <div>
-                    <label for="longitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Longitude *</label>
+                    <label for="longitude" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Longitude *</label>
                     <input type="number" step="any" id="longitude" name="longitude" value="{{ old('longitude', $destination->longitude) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('longitude') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('longitude') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Price Estimate -->
                 <div>
-                    <label for="price_estimate" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estimasi Tiket (Rupiah)</label>
+                    <label for="price_estimate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Estimasi Tiket (Rupiah)</label>
                     <input type="number" id="price_estimate" name="price_estimate" value="{{ old('price_estimate', $destination->price_estimate) }}" min="0"
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('price_estimate') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('price_estimate') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Opening Hours -->
                 <div>
-                    <label for="opening_hours" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Jam Buka / Operasional</label>
+                    <label for="opening_hours" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Jam Buka / Operasional</label>
                     <input type="text" id="opening_hours" name="opening_hours" value="{{ old('opening_hours', $destination->opening_hours) }}"
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
-                    @error('opening_hours') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @error('opening_hours') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Cover Image Upload & Current Preview -->
                 <div class="sm:col-span-2 space-y-2">
-                    <label for="cover_image" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Foto Cover (Kosongkan jika tidak ingin mengubah)</label>
+                    <label for="cover_image" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Foto Cover (Kosongkan jika tidak ingin mengubah)</label>
                     @if($destination->cover_image)
-                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                            <img src="{{ asset('storage/' . $destination->cover_image) }}" alt="{{ $destination->name }}" class="w-16 h-16 object-cover rounded-xl border border-slate-200">
-                            <p class="text-xs text-slate-500">Foto cover saat ini tersimpan.</p>
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                            <img src="{{ asset('storage/' . $destination->cover_image) }}" alt="{{ $destination->name }}" class="w-16 h-16 object-cover rounded-xl border border-slate-200 dark:border-slate-700">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Foto cover saat ini tersimpan.</p>
                         </div>
                     @endif
                     <input type="file" id="cover_image" name="cover_image" accept="image/jpeg,image/png,image/jpg"
-                        class="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                    @error('cover_image') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 dark:file:bg-emerald-500/20 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100 dark:hover:file:bg-emerald-500/30">
+                    @error('cover_image') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <!-- Description -->
                 <div class="sm:col-span-2">
-                    <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Lengkap *</label>
+                    <label for="description" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Deskripsi Lengkap *</label>
                     <textarea id="description" name="description" rows="4" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">{{ old('description', $destination->description) }}</textarea>
-                    @error('description') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">{{ old('description', $destination->description) }}</textarea>
+                    @error('description') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <!-- Form Actions -->
-            <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.destinations.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <div class="pt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-3">
+                <a href="{{ route('admin.destinations.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
                     Batal
                 </a>
                 <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">

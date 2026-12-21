@@ -21,14 +21,14 @@
     </div>
 
     <!-- Search Box Card -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 space-y-4 shadow-xs">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8 space-y-4 shadow-xs">
         <form action="{{ route('admin.destinations.import-maps') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <input type="text" name="q" value="{{ $query }}" placeholder="Ketik nama tempat wisata, misal: 'Kawah Putih Ciwidey' atau 'Pantai Nusa Dua'..."
-                    required class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    required class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
             </div>
             <button type="submit" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
                 Cari di Maps
@@ -40,7 +40,7 @@
             <span class="text-slate-400 font-bold">Pencarian Cepat:</span>
             @foreach(['Wisata Bandung', 'Pantai Bali', 'Candi Yogyakarta', 'Wisata Malang', 'Labuan Bajo', 'Danau Toba', 'Lombok'] as $preset)
                 <a href="{{ route('admin.destinations.import-maps', ['q' => $preset]) }}"
-                    class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 font-semibold text-slate-600 transition">
+                    class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-500/20 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold text-slate-600 dark:text-slate-200 transition">
                     {{ $preset }}
                 </a>
             @endforeach
@@ -51,8 +51,8 @@
     @if($query !== '')
         <div class="space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-black text-slate-900">
-                    Hasil Pencarian Maps untuk: <span class="text-emerald-600">"{{ $query }}"</span>
+                <h2 class="text-lg font-black text-slate-900 dark:text-white">
+                    Hasil Pencarian Maps untuk: <span class="text-emerald-600 dark:text-emerald-400">"{{ $query }}"</span>
                 </h2>
                 <span class="text-xs font-bold text-slate-400">{{ count($places) }} Tempat Ditemukan</span>
             </div>
@@ -60,37 +60,37 @@
             @if(count($places) > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach($places as $index => $place)
-                        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-emerald-300 transition">
+                        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-emerald-300 dark:hover:border-emerald-500/50 transition">
                             <div class="space-y-2">
                                 <div class="flex items-start justify-between gap-2">
-                                    <h3 class="font-extrabold text-slate-900 text-base leading-snug">
+                                    <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-snug">
                                         {{ $place['name'] }}
                                     </h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex-shrink-0">
                                         {{ $place['category'] }}
                                     </span>
                                 </div>
 
-                                <p class="text-xs text-slate-500 line-clamp-2">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
                                     📍 {{ $place['display_name'] }}
                                 </p>
 
-                                <div class="p-3 bg-slate-50 rounded-xl text-[11px] text-slate-600 space-y-1">
+                                <div class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
                                     <div class="flex justify-between">
-                                        <span class="text-slate-400">Wilayah:</span>
-                                        <span class="font-bold text-slate-800">{{ $place['location_name'] }}</span>
+                                        <span class="text-slate-400 dark:text-slate-500">Wilayah:</span>
+                                        <span class="font-bold text-slate-800 dark:text-slate-100">{{ $place['location_name'] }}</span>
                                     </div>
                                     <div class="flex justify-between">
-                                        <span class="text-slate-400">Koordinat:</span>
-                                        <span class="font-mono text-slate-700">{{ round($place['latitude'], 4) }}, {{ round($place['longitude'], 4) }}</span>
+                                        <span class="text-slate-400 dark:text-slate-500">Koordinat:</span>
+                                        <span class="font-mono text-slate-700 dark:text-slate-200">{{ round($place['latitude'], 4) }}, {{ round($place['longitude'], 4) }}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Import Form -->
-                            <div class="pt-3 border-t border-slate-100">
+                            <div class="pt-3 border-t border-slate-100 dark:border-slate-700">
                                 @if(!empty($place['already_in_catalog']))
-                                    <div class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                                    <div class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-400 text-xs font-bold text-center flex items-center justify-center gap-1.5">
                                         <span>✓</span> Sudah Ada di Katalog
                                     </div>
                                 @else
@@ -113,10 +113,10 @@
                     @endforeach
                 </div>
             @else
-                <div class="bg-white rounded-3xl p-12 text-center border border-slate-200/80 space-y-3">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-12 text-center border border-slate-200/80 dark:border-slate-700 space-y-3">
                     <div class="text-4xl">🗺️</div>
-                    <h3 class="font-bold text-slate-800 text-base">Tidak Ada Tempat Ditemukan</h3>
-                    <p class="text-xs text-slate-500 max-w-sm mx-auto">
+                    <h3 class="font-bold text-slate-800 dark:text-white text-base">Tidak Ada Tempat Ditemukan</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                         Coba gunakan kata kunci yang lebih spesifik, seperti nama pantai, candi, kota, atau daerah di Indonesia.
                     </p>
                 </div>

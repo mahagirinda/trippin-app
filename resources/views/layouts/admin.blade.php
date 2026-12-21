@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-100">
+<html lang="id" class="h-full bg-slate-100 dark:bg-slate-950">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Backoffice — Tripin Travel Planner')</title>
+
+    <!-- Anti-flicker: pasang tema sebelum halaman tampil -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tripin-theme');
+                var isDark = saved
+                    ? saved === 'dark'
+                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', isDark);
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -27,7 +40,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="h-full flex flex-col antialiased text-slate-800 bg-slate-100 selection:bg-emerald-500 selection:text-white">
+<body class="h-full flex flex-col antialiased text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-950 selection:bg-emerald-500 selection:text-white">
 
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar Desktop -->
@@ -135,19 +148,25 @@
         <!-- Main Wrapper -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             <!-- Mobile / Desktop Top Header -->
-            <header class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-8 z-20">
+            <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 sm:px-8 z-20">
                 <div class="flex items-center gap-3">
-                    <button type="button" onclick="document.getElementById('mobileAdminSidebar').classList.toggle('hidden')" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                    <button type="button" onclick="document.getElementById('mobileAdminSidebar').classList.toggle('hidden')" class="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <div class="flex items-center gap-2">
-                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
-                        <h1 class="text-sm font-extrabold text-slate-800">Tripin Admin Workspace</h1>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100 dark:ring-emerald-500/20"></span>
+                        <h1 class="text-sm font-extrabold text-slate-800 dark:text-white">Tripin Admin Workspace</h1>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('home') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Theme Toggle (Dark/Light) -->
+                    <button type="button" id="adminThemeToggle" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </button>
+
+                    <a href="{{ route('home') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
                         <span>Web Publik</span>
                         <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
@@ -188,7 +207,7 @@
             </div>
 
             <!-- Content Area -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/90">
+            <main class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100/90 dark:bg-slate-900">
                 <!-- Flash Messages -->
                 @if(session('success'))
                     <div class="mb-6 p-4 rounded-2xl bg-emerald-500 text-white shadow-sm flex items-center justify-between">
@@ -211,7 +230,7 @@
                 @endif
 
                 @if($errors->any())
-                    <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                    <div class="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 text-xs space-y-1">
                         <p class="font-bold flex items-center gap-1.5">
                             <span>❌</span> Terjadi kesalahan pengisian formulir:
                         </p>
@@ -230,6 +249,19 @@
 
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Theme Toggle -->
+    <script>
+        var adminThemeToggle = document.getElementById('adminThemeToggle');
+        if (adminThemeToggle) {
+            adminThemeToggle.addEventListener('click', function () {
+                var isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('tripin-theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+            });
+        }
+    </script>
 
     @stack('scripts')
 </body>

@@ -71,13 +71,13 @@
     <!-- Top Forms Grid: Edit Profile & Change Password -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Edit Profile & Avatar Card -->
-        <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
-            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">Informasi Profil & Avatar</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Perbarui identitas wisatawan, kontak, dan foto profil Anda</p>
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Informasi Profil & Avatar</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Perbarui identitas wisatawan, kontak, dan foto profil Anda</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-200 dark:border-emerald-500/30">
                     Data Diri
                 </span>
             </div>
@@ -87,32 +87,32 @@
                 @method('PUT')
 
                 <!-- Avatar Upload -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700">
                     <div class="shrink-0">
                         <img id="avatarPreviewImage"
                             src="{{ $user->avatarUrl() ?? '' }}"
                             alt="Preview Avatar"
                             referrerpolicy="no-referrer"
-                            class="w-16 h-16 rounded-2xl object-cover border border-slate-200 {{ $user->avatarUrl() ? '' : 'hidden' }}">
+                            class="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 {{ $user->avatarUrl() ? '' : 'hidden' }}">
                         <div id="avatarFallbackInitial"
-                            class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 font-black text-2xl flex items-center justify-center border border-emerald-200 {{ $user->avatarUrl() ? 'hidden' : '' }}">
+                            class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-black text-2xl flex items-center justify-center border border-emerald-200 dark:border-emerald-500/30 {{ $user->avatarUrl() ? 'hidden' : '' }}">
                             {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                         </div>
                     </div>
 
                     <div class="grow space-y-2">
-                        <label for="avatar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        <label for="avatar" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                             Foto Avatar (JPG, PNG, WEBP • Maks. 2MB)
                         </label>
                         <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"
-                            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                            class="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
                         @error('avatar')
-                            <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                            <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                         @enderror
 
                         @if($user->avatar)
-                            <label class="inline-flex items-center gap-2 text-xs font-medium text-rose-600 cursor-pointer pt-1">
-                                <input type="checkbox" name="remove_avatar" value="1" class="rounded-sm border-slate-300 text-rose-600 focus:ring-rose-500">
+                            <label class="inline-flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 cursor-pointer pt-1">
+                                <input type="checkbox" name="remove_avatar" value="1" class="rounded-sm border-slate-300 dark:border-slate-600 dark:bg-slate-900 text-rose-600 focus:ring-rose-500">
                                 <span>Hapus foto avatar saat ini</span>
                             </label>
                         @endif
@@ -121,41 +121,41 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="profile_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap *</label>
+                        <label for="profile_name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama Lengkap *</label>
                         <input id="profile_name" name="name" type="text" required value="{{ old('name', $user->name) }}"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
                         @error('name')
-                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
-                        <label for="profile_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email *</label>
+                        <label for="profile_email" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Alamat Email *</label>
                         <input id="profile_email" name="email" type="email" required value="{{ old('email', $user->email) }}"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
                         @error('email')
-                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label for="profile_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nomor Telepon (Opsional)</label>
+                    <label for="profile_phone" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nomor Telepon (Opsional)</label>
                     <input id="profile_phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}"
                         placeholder="Contoh: +62 812-3456-7890"
-                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">
                     @error('phone')
-                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="profile_bio" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Bio Singkat (Opsional)</label>
+                    <label for="profile_bio" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Bio Singkat (Opsional)</label>
                     <textarea id="profile_bio" name="bio" rows="3" maxlength="500"
                         placeholder="Ceritakan minat perjalanan atau destinasi favorit Anda..."
-                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">{{ old('bio', $user->bio) }}</textarea>
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition">{{ old('bio', $user->bio) }}</textarea>
                     @error('bio')
-                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -169,19 +169,19 @@
         </section>
 
         <!-- Change Password Card -->
-        <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
-            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <section class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">
                         {{ $user->hasPassword() ? 'Ganti Kata Sandi Aman' : 'Buat Kata Sandi Akun' }}
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {{ $user->hasPassword()
                             ? 'Wajib memverifikasi kata sandi lama sebelum mengubah kata sandi'
                             : 'Akun Anda terdaftar melalui Google. Buat kata sandi agar juga dapat masuk menggunakan email dan kata sandi.' }}
                     </p>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-200">
+                <span class="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-500/30">
                     OWASP
                 </span>
             </div>
@@ -192,84 +192,84 @@
 
                 @if($user->hasPassword())
                     <div>
-                        <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama *</label>
+                        <label for="current_password" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kata Sandi Lama *</label>
                         <div class="relative">
                             <input id="current_password" name="current_password" type="password" autocomplete="current-password" required
-                                class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                                class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
                                 placeholder="Masukkan kata sandi saat ini">
                             <button type="button" data-toggle-password="current_password" aria-pressed="false"
-                                class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                                class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
                                 Lihat
                             </button>
                         </div>
                         @error('current_password')
-                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
                 @endif
 
                 <div data-password-strength-wrapper>
-                    <label for="new_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru *</label>
+                    <label for="new_password" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kata Sandi Baru *</label>
                     <div class="relative">
                         <input id="new_password" name="password" type="password" autocomplete="new-password" required
                             data-password-strength-input
                             data-confirm-target="#new_password_confirmation"
                             data-match-feedback="#profile-password-match"
-                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
                             placeholder="Minimal 8 karakter">
                         <button type="button" data-toggle-password="new_password" aria-pressed="false"
-                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
                             Lihat
                         </button>
                     </div>
 
                     <!-- Real-time Password Strength Meter -->
-                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-semibold text-slate-600">Kekuatan Kata Sandi</span>
-                            <span data-password-strength-label aria-live="polite" class="font-bold text-slate-400">Belum diisi</span>
+                            <span class="font-semibold text-slate-600 dark:text-slate-300">Kekuatan Kata Sandi</span>
+                            <span data-password-strength-label aria-live="polite" class="font-bold text-slate-400 dark:text-slate-500">Belum diisi</span>
                         </div>
-                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div data-password-strength-bar role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-                                class="h-full w-0 bg-slate-200 rounded-full transition-all duration-300"></div>
+                                class="h-full w-0 bg-slate-200 dark:bg-slate-600 rounded-full transition-all duration-300"></div>
                         </div>
                         <ul class="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[11px] font-medium">
-                            <li data-password-criteria="length" class="flex items-center gap-1.5 text-slate-500">
-                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                            <li data-password-criteria="length" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                <span data-criteria-icon class="font-bold text-slate-400 dark:text-slate-500">○</span>
                                 <span>Min. 8 karakter</span>
                             </li>
-                            <li data-password-criteria="upper" class="flex items-center gap-1.5 text-slate-500">
-                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                            <li data-password-criteria="upper" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                <span data-criteria-icon class="font-bold text-slate-400 dark:text-slate-500">○</span>
                                 <span>Huruf besar</span>
                             </li>
-                            <li data-password-criteria="lower" class="flex items-center gap-1.5 text-slate-500">
-                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                            <li data-password-criteria="lower" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                <span data-criteria-icon class="font-bold text-slate-400 dark:text-slate-500">○</span>
                                 <span>Huruf kecil</span>
                             </li>
-                            <li data-password-criteria="number" class="flex items-center gap-1.5 text-slate-500">
-                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                            <li data-password-criteria="number" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                <span data-criteria-icon class="font-bold text-slate-400 dark:text-slate-500">○</span>
                                 <span>Angka (0-9)</span>
                             </li>
-                            <li data-password-criteria="symbol" class="flex items-center gap-1.5 text-slate-500 col-span-2">
-                                <span data-criteria-icon class="font-bold text-slate-400">○</span>
+                            <li data-password-criteria="symbol" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 col-span-2">
+                                <span data-criteria-icon class="font-bold text-slate-400 dark:text-slate-500">○</span>
                                 <span>Simbol khusus (!@#$%^&*)</span>
                             </li>
                         </ul>
                     </div>
 
                     @error('password')
-                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="new_password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi Baru *</label>
+                    <label for="new_password_confirmation" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi Baru *</label>
                     <div class="relative">
                         <input id="new_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
+                            class="w-full px-4 py-3 pr-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden transition"
                             placeholder="Ulangi kata sandi baru">
                         <button type="button" data-toggle-password="new_password_confirmation" aria-pressed="false"
-                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 hover:text-emerald-700 transition">
+                            class="absolute inset-y-0 right-3 my-auto text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
                             Lihat
                         </button>
                     </div>
@@ -278,7 +278,7 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                        class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
+                        class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 shadow-sm transition">
                         {{ $user->hasPassword() ? 'Perbarui Kata Sandi' : 'Simpan Kata Sandi Akun' }}
                     </button>
                 </div>
@@ -287,16 +287,16 @@
     </div>
 
     <!-- Session Manager Card -->
-    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-5">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-lg font-extrabold text-slate-900">Session Manager & Sesi Login Aktif</h2>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Session Manager & Sesi Login Aktif</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
                         {{ $sessions->count() }} Sesi Terdeteksi
                     </span>
                 </div>
-                <p class="text-xs text-slate-500 mt-1">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Pantau seluruh perangkat yang sedang masuk ke akun Anda melalui driver session database Laravel.
                 </p>
             </div>
@@ -304,8 +304,8 @@
 
         <!-- Active Sessions Table -->
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
-                <thead class="bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100">
+            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Perangkat & Browser</th>
                         <th class="py-3.5 px-4">Alamat IP</th>
@@ -313,12 +313,12 @@
                         <th class="py-3.5 px-4 text-right">Status / Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                     @forelse($sessions as $session)
-                        <tr class="hover:bg-slate-50/80 transition">
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl {{ $session->is_current_device ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }} flex items-center justify-center shrink-0">
+                                    <div class="w-10 h-10 rounded-xl {{ $session->is_current_device ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600' }} flex items-center justify-center shrink-0">
                                         @if($session->agent['is_desktop'])
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                         @else
@@ -326,25 +326,25 @@
                                         @endif
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="font-bold text-slate-900">
+                                        <p class="font-bold text-slate-900 dark:text-white">
                                             {{ $session->agent['platform'] }} — {{ $session->agent['browser'] }}
                                         </p>
-                                        <p class="text-[11px] text-slate-400 truncate max-w-md" title="{{ $session->user_agent }}">
+                                        <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-md" title="{{ $session->user_agent }}">
                                             {{ $session->agent['device'] }} • {{ \Illuminate\Support\Str::limit($session->user_agent ?? 'Tidak tersedia', 70) }}
                                         </p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-4 font-mono text-xs text-slate-700">
+                            <td class="py-4 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
                                 {{ $session->ip_address }}
                             </td>
                             <td class="py-4 px-4">
-                                <p class="font-semibold text-slate-800">{{ $session->last_active_human }}</p>
-                                <p class="text-[11px] text-slate-400">{{ $session->last_active_at->format('d M Y, H:i:s') }}</p>
+                                <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $session->last_active_human }}</p>
+                                <p class="text-[11px] text-slate-400 dark:text-slate-500">{{ $session->last_active_at->format('d M Y, H:i:s') }}</p>
                             </td>
                             <td class="py-4 px-4 text-right">
                                 @if($session->is_current_device)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                         Perangkat Ini
                                     </span>
@@ -354,7 +354,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
-                                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition">
+                                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-200/80 dark:border-rose-500/30 transition">
                                             Akhiri Sesi
                                         </button>
                                     </form>
@@ -363,11 +363,11 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 px-4 text-center text-slate-500">
+                            <td colspan="4" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
                                 @if($usesDatabaseSession)
                                     Belum ada sesi aktif lain yang tercatat di database.
                                 @else
-                                    Driver sesi saat ini bukan database ({{ config('session.driver') }}). Aktifkan <code class="font-mono text-slate-700">SESSION_DRIVER=database</code> untuk melacak sesi lintas perangkat.
+                                    Driver sesi saat ini bukan database ({{ config('session.driver') }}). Aktifkan <code class="font-mono text-slate-700 dark:text-slate-200">SESSION_DRIVER=database</code> untuk melacak sesi lintas perangkat.
                                 @endif
                             </td>
                         </tr>
@@ -378,10 +378,10 @@
 
         <!-- Revoke All Other Sessions Form -->
         @if($user->hasPassword())
-            <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div class="p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/30 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div class="space-y-1 max-w-xl">
-                    <h3 class="text-sm font-extrabold text-rose-900">Keluar dari Semua Perangkat Lain</h3>
-                    <p class="text-xs text-rose-700 leading-relaxed">
+                    <h3 class="text-sm font-extrabold text-rose-900 dark:text-rose-200">Keluar dari Semua Perangkat Lain</h3>
+                    <p class="text-xs text-rose-700 dark:text-rose-300/90 leading-relaxed">
                         Jika Anda mencurigai aktivitas mencurigakan atau lupa keluar di perangkat publik, masukkan kata sandi Anda untuk mencabut seluruh sesi perangkat lain secara instan.
                     </p>
                 </div>
@@ -390,14 +390,14 @@
                     class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
                     @csrf
                     <div class="grow sm:w-64">
-                        <label for="revoke_password" class="block text-[11px] font-bold text-rose-800 uppercase tracking-wider mb-1">
+                        <label for="revoke_password" class="block text-[11px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider mb-1">
                             Konfirmasi Kata Sandi *
                         </label>
                         <input id="revoke_password" name="revoke_password" type="password" required autocomplete="current-password"
                             placeholder="Masukkan kata sandi Anda"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-xs focus:ring-2 focus:ring-rose-500 outline-hidden">
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/40 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:ring-2 focus:ring-rose-500 outline-hidden">
                         @error('revoke_password')
-                            <p class="mt-1 text-[11px] text-rose-700 font-semibold">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] text-rose-700 dark:text-rose-400 font-semibold">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -408,9 +408,9 @@
                 </form>
             </div>
         @else
-            <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-                <h3 class="text-sm font-extrabold text-amber-900">Keluar dari Semua Perangkat Lain</h3>
-                <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+            <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30">
+                <h3 class="text-sm font-extrabold text-amber-900 dark:text-amber-200">Keluar dari Semua Perangkat Lain</h3>
+                <p class="text-xs text-amber-800 dark:text-amber-300/90 mt-1 leading-relaxed">
                     Buat kata sandi akun pada bagian <strong>Buat Kata Sandi Akun</strong> di atas terlebih dahulu untuk mengaktifkan fitur cabut semua sesi sekaligus. Anda tetap dapat mengakhiri sesi perangkat lain satu per satu melalui tabel di atas.
                 </p>
             </div>
@@ -418,23 +418,23 @@
     </section>
 
     <!-- User Security & Login History Table -->
-    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-4">
             <div>
-                <h2 class="text-lg font-extrabold text-slate-900">Riwayat Login & Aktivitas Keamanan</h2>
-                <p class="text-xs text-slate-500 mt-0.5">20 aktivitas keamanan terakhir yang tercatat untuk akun Anda</p>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Riwayat Login & Aktivitas Keamanan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">20 aktivitas keamanan terakhir yang tercatat untuk akun Anda</p>
             </div>
             @if($user->isAdmin())
                 <a href="{{ route('admin.audit-logs.index') }}"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 transition">
                     Lihat Audit Log Seluruh Sistem →
                 </a>
             @endif
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
-                <thead class="bg-slate-50 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100">
+            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-y border-slate-100 dark:border-slate-700">
                     <tr>
                         <th class="py-3.5 px-4">Aktivitas</th>
                         <th class="py-3.5 px-4">Status</th>
@@ -443,46 +443,46 @@
                         <th class="py-3.5 px-4 text-right">Waktu</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                     @forelse($auditLogs as $log)
                         @php($parsedAgent = \App\Models\AuditLog::parseUserAgent($log->user_agent))
-                        <tr class="hover:bg-slate-50/80 transition">
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
                             <td class="py-3.5 px-4">
-                                <p class="font-bold text-slate-900">{{ $log->eventLabel() }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $log->description }}</p>
+                                <p class="font-bold text-slate-900 dark:text-white">{{ $log->eventLabel() }}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $log->description }}</p>
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($log->status === 'success')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                                         Berhasil
                                     </span>
                                 @elseif($log->status === 'warning')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                                         Peringatan
                                     </span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                                         Gagal
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 font-mono text-xs text-slate-700">
+                            <td class="py-3.5 px-4 font-mono text-xs text-slate-700 dark:text-slate-200">
                                 {{ $log->ip_address ?? '-' }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <p class="font-semibold text-slate-800">{{ $parsedAgent['platform'] }} • {{ $parsedAgent['browser'] }}</p>
-                                <p class="text-[11px] text-slate-400 truncate max-w-xs" title="{{ $log->user_agent }}">
+                                <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $parsedAgent['platform'] }} • {{ $parsedAgent['browser'] }}</p>
+                                <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-xs" title="{{ $log->user_agent }}">
                                     {{ \Illuminate\Support\Str::limit($log->user_agent ?? '-', 55) }}
                                 </p>
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <p class="font-semibold text-slate-800">{{ $log->created_at->format('d M Y, H:i:s') }}</p>
-                                <p class="text-[11px] text-slate-400">{{ $log->created_at->diffForHumans() }}</p>
+                                <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $log->created_at->format('d M Y, H:i:s') }}</p>
+                                <p class="text-[11px] text-slate-400 dark:text-slate-500">{{ $log->created_at->diffForHumans() }}</p>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 px-4 text-center text-slate-500">
+                            <td colspan="5" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
                                 Belum ada aktivitas keamanan yang tercatat.
                             </td>
                         </tr>
