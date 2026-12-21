@@ -315,7 +315,7 @@
                             {{-- KOMPARASI: tombol bandingkan + rincian --}}
                             <div class="flex items-center gap-2">
                                 <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)"
-                                    class="compare-btn inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
+                                    class="compare-btn relative z-10 inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
                                     + Bandingkan
                                 </button>
                                 <a href="{{ route('destinations.show', $dest) }}" class="inline-flex min-h-11 lg:min-h-0 items-center px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
@@ -395,7 +395,7 @@
 </div>
 
 <!-- KOMPARASI: bar destinasi yang dipilih -->
-<div id="compareBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex items-center justify-between gap-3">
+<div id="compareBar" class="hidden fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex items-center justify-between gap-3">
     <div class="min-w-0">
         <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Bandingkan Destinasi (<span id="compareCount">0</span>/3)</p>
         <p id="compareNames" class="text-xs text-slate-200 truncate"></p>
