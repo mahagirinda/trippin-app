@@ -3,6 +3,15 @@
 @section('title', 'Katalog Destinasi Wisata — Tripin')
 
 @section('content')
+@php
+    // MULTI-FILTER: nilai filter yang sedang aktif
+    $selectedCategories = (array) request('category', []);
+    $selectedCategories = array_values(array_filter($selectedCategories, 'is_string'));
+    $minPriceValue = (int) request('min_price', 0);
+    $maxPriceValue = (int) request('max_price', $maxPrice);
+    $minRatingValue = (int) request('min_rating', 0);
+    $hasActiveFilter = request()->hasAny(['q', 'category', 'min_price', 'max_price', 'min_rating']);
+@endphp
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header & Search Bar -->
     <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative">
@@ -19,9 +28,18 @@
 
             <!-- Search Form with Tom Select -->
             <form id="catalogSearchForm" action="{{ route('destinations.index') }}" method="GET" class="pt-4 flex items-center gap-3">
-                @if(request('category'))
-                    <input type="hidden" name="category" value="{{ request('category') }}">
-                @endif
+                {{-- MULTI-FILTER: bawa filter aktif saat mencari --}}
+                @foreach(request()->except(['q', 'page']) as $key => $value)
+                    @if(is_array($value))
+                        @foreach($value as $item)
+                            @if(is_string($item))
+                                <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                            @endif
+                        @endforeach
+                    @elseif(is_string($value))
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endif
+                @endforeach
                 <div class="relative flex-1">
                     <select id="catalogSearchSelect" name="q" class="w-full text-slate-900">
                         @if(request('q'))
@@ -29,7 +47,7 @@
                         @endif
                     </select>
                 </div>
-                @if(request('q') || (request('category') && request('category') !== 'semua'))
+                @if($hasActiveFilter)
                     <a href="{{ route('destinations.index') }}" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
                         Reset
                     </a>
@@ -38,16 +56,27 @@
         </div>
     </div>
 
-    <!-- Category Filter Pills -->
+    <!-- Category Filter Pills (MULTI-FILTER: bisa pilih lebih dari satu) -->
     <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         @foreach($categories as $key => $label)
             @php
-                $isActive = (request('category') == $key) || (!request('category') && $key == 'semua');
                 $params = request()->query();
-                if ($key == 'semua') {
+                unset($params['page']);
+
+                if ($key === 'semua') {
+                    $isActive = empty($selectedCategories);
                     unset($params['category']);
                 } else {
-                    $params['category'] = $key;
+                    $isActive = in_array($key, $selectedCategories, true);
+                    $next = $isActive
+                        ? array_values(array_diff($selectedCategories, [$key]))
+                        : array_values(array_merge($selectedCategories, [$key]));
+
+                    if (empty($next)) {
+                        unset($params['category']);
+                    } else {
+                        $params['category'] = $next;
+                    }
                 }
             @endphp
             <a href="{{ route('destinations.index', $params) }}"
@@ -57,10 +86,73 @@
         @endforeach
     </div>
 
+    <!-- MULTI-FILTER: Panel Harga & Rating -->
+    <form id="priceRatingForm" method="GET" action="{{ route('destinations.index') }}"
+        class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700 space-y-4">
+        @foreach(request()->except(['min_price', 'max_price', 'min_rating', 'page']) as $key => $value)
+            @if(is_array($value))
+                @foreach($value as $item)
+                    @if(is_string($item))
+                        <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                    @endif
+                @endforeach
+            @elseif(is_string($value))
+                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+            @endif
+        @endforeach
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="space-y-2">
+                <label for="minPriceRange" class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <span>Harga minimum</span>
+                    <span id="minPriceLabel" class="text-emerald-600 dark:text-emerald-400"></span>
+                </label>
+                <input id="minPriceRange" type="range" name="min_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($minPriceValue, $maxPrice) }}" class="w-full accent-emerald-600">
+            </div>
+
+            <div class="space-y-2">
+                <label for="maxPriceRange" class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <span>Harga maksimum</span>
+                    <span id="maxPriceLabel" class="text-emerald-600 dark:text-emerald-400"></span>
+                </label>
+                <input id="maxPriceRange" type="range" name="max_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($maxPriceValue, $maxPrice) }}" class="w-full accent-emerald-600">
+            </div>
+
+            <div class="space-y-2">
+                <label for="minRatingSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300">Rating minimal</label>
+                <select id="minRatingSelect" name="min_rating"
+                    class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Semua rating</option>
+                    @foreach([5, 4, 3, 2, 1] as $star)
+                        <option value="{{ $star }}" @selected($minRatingValue === $star)>★ {{ $star }} ke atas</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+            @php
+                $clearParams = request()->except(['min_price', 'max_price', 'min_rating', 'page']);
+            @endphp
+            <a href="{{ route('destinations.index', $clearParams) }}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                Hapus harga & rating
+            </a>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Terapkan Filter
+            </button>
+        </div>
+    </form>
+
     <!-- SORTING DINAMIS: Dropdown Urutkan -->
     <form method="GET" action="{{ route('destinations.index') }}" class="flex items-center justify-end gap-2">
         @foreach(request()->except(['sort', 'page']) as $key => $value)
-            @if(is_string($value))
+            @if(is_array($value))
+                @foreach($value as $item)
+                    @if(is_string($item))
+                        <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                    @endif
+                @endforeach
+            @elseif(is_string($value))
                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
             @endif
         @endforeach
@@ -280,6 +372,52 @@ function handleImportPlace(event, form) {
         btn.disabled = false;
     });
 }
+
+// MULTI-FILTER: label slider harga dan pencegahan min > max
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('priceRatingForm');
+    if (!form) return;
+
+    const minRange = document.getElementById('minPriceRange');
+    const maxRange = document.getElementById('maxPriceRange');
+    const minLabel = document.getElementById('minPriceLabel');
+    const maxLabel = document.getElementById('maxPriceLabel');
+    const ratingSelect = document.getElementById('minRatingSelect');
+    const ceiling = parseInt(maxRange.max, 10);
+
+    const rupiah = function(value) {
+        return 'Rp ' + Number(value).toLocaleString('id-ID');
+    };
+
+    const refresh = function(changed) {
+        let min = parseInt(minRange.value, 10);
+        let max = parseInt(maxRange.value, 10);
+
+        if (min > max) {
+            if (changed === 'min') {
+                maxRange.value = min;
+                max = min;
+            } else {
+                minRange.value = max;
+                min = max;
+            }
+        }
+
+        minLabel.textContent = rupiah(min);
+        maxLabel.textContent = max >= ceiling ? rupiah(max) + ' (semua)' : rupiah(max);
+    };
+
+    minRange.addEventListener('input', function() { refresh('min'); });
+    maxRange.addEventListener('input', function() { refresh('max'); });
+    refresh();
+
+    // Nilai bawaan tidak ikut terkirim supaya URL tetap bersih
+    form.addEventListener('submit', function() {
+        if (parseInt(minRange.value, 10) === 0) minRange.disabled = true;
+        if (parseInt(maxRange.value, 10) >= ceiling) maxRange.disabled = true;
+        if (!ratingSelect.value) ratingSelect.disabled = true;
+    });
+});
 
 document.addEventListener('DOMContentLoaded', function() {
     const el = document.getElementById('catalogSearchSelect');

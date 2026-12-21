@@ -14,11 +14,41 @@ class DestinationController extends Controller
 {
     public function index(Request $request, MapsService $mapsService): View
     {
+        $categories = [
+            'semua' => 'Semua Kategori',
+            'pantai' => 'Pantai',
+            'gunung' => 'Gunung',
+            'budaya' => 'Budaya & Sejarah',
+            'kuliner' => 'Kuliner',
+            'lainnya' => 'Lainnya',
+        ];
+
+        // MULTI-FILTER: dukung link lama ?category=pantai (string) menjadi array
+        if (is_string($request->query('category'))) {
+            $legacy = $request->query('category');
+            $request->query->set('category', ($legacy === '' || $legacy === 'semua') ? [] : [$legacy]);
+        }
+
+        // MULTI-FILTER + SORTING: validasi semua input katalog
+        $validated = $request->validate([
+            'sort' => ['nullable', 'string', Rule::in(array_keys(Destination::SORT_OPTIONS))],
+            'category' => ['nullable', 'array'],
+            'category.*' => ['string', Rule::in(array_keys(array_diff_key($categories, ['semua' => true])))],
+            'min_price' => ['nullable', 'integer', 'min:0'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'min_rating' => ['nullable', 'integer', 'between:1,5'],
+        ]);
+
+        // MULTI-FILTER: tukar jika min lebih besar dari max
+        if (isset($validated['min_price'], $validated['max_price'])
+            && (int) $validated['min_price'] > (int) $validated['max_price']) {
+            [$validated['min_price'], $validated['max_price']] = [$validated['max_price'], $validated['min_price']];
+        }
+
         $query = Destination::query()->with(['reviews']);
 
-        if ($request->filled('category') && $request->category !== 'semua') {
-            $query->where('category', $request->category);
-        }
+        // MULTI-FILTER: terapkan filter kategori, harga, rating
+        $query->filter($validated);
 
         if ($request->filled('q')) {
             $searchTerm = '%'.$request->q.'%';
@@ -28,11 +58,6 @@ class DestinationController extends Controller
                     ->orWhere('description', 'like', $searchTerm);
             });
         }
-
-        // SORTING DINAMIS: validasi pilihan urutan lalu terapkan
-        $validated = $request->validate([
-            'sort' => ['nullable', 'string', Rule::in(array_keys(Destination::SORT_OPTIONS))],
-        ]);
 
         $destinations = $query->urutkan($validated['sort'] ?? null)->paginate(12)->withQueryString();
 
@@ -45,19 +70,14 @@ class DestinationController extends Controller
             ? Auth::user()->favorites()->pluck('destination_id')->toArray()
             : [];
 
-        $categories = [
-            'semua' => 'Semua Kategori',
-            'pantai' => 'Pantai',
-            'gunung' => 'Gunung',
-            'budaya' => 'Budaya & Sejarah',
-            'kuliner' => 'Kuliner',
-            'lainnya' => 'Lainnya',
-        ];
-
         // SORTING DINAMIS: daftar pilihan untuk dropdown
         $sortOptions = Destination::SORT_OPTIONS;
 
-        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions', 'sortOptions'));
+        // MULTI-FILTER: batas atas slider harga (dibulatkan ke 10.000)
+        $highestPrice = (int) Destination::max('price_estimate');
+        $maxPrice = $highestPrice > 0 ? (int) (ceil($highestPrice / 10000) * 10000) : 100000;
+
+        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions', 'sortOptions', 'maxPrice'));
     }
 
     public function show(Destination $destination, WeatherService $weatherService, MapsService $mapsService): View

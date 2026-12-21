@@ -69,6 +69,39 @@ class Destination extends Model
         return $this->hasMany(ItineraryItem::class);
     }
 
+    // MULTI-FILTER: scope filter multi-kategori, rentang harga, dan rating minimal
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        $categories = $filters['category'] ?? [];
+        $minPrice = $filters['min_price'] ?? null;
+        $maxPrice = $filters['max_price'] ?? null;
+        $minRating = $filters['min_rating'] ?? null;
+
+        if (! empty($categories)) {
+            $query->whereIn('category', $categories);
+        }
+
+        if ($minPrice !== null && $minPrice !== '' && (int) $minPrice > 0) {
+            $query->where('price_estimate', '>=', (int) $minPrice);
+        }
+
+        if ($maxPrice !== null && $maxPrice !== '') {
+            $query->where(function (Builder $q) use ($maxPrice) {
+                $q->where('price_estimate', '<=', (int) $maxPrice)
+                    ->orWhereNull('price_estimate');
+            });
+        }
+
+        if ($minRating !== null && $minRating !== '') {
+            $query->whereIn('id', Review::query()
+                ->select('destination_id')
+                ->groupBy('destination_id')
+                ->havingRaw('AVG(rating) >= ?', [(int) $minRating]));
+        }
+
+        return $query;
+    }
+
     // SORTING DINAMIS: scope pengurutan katalog
     public function scopeUrutkan(Builder $query, ?string $sort): Builder
     {
