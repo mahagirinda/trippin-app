@@ -75,7 +75,7 @@
                             @endfor
                         </div>
                         <span class="text-sm font-extrabold text-slate-800 dark:text-slate-100">{{ $destination->average_rating }}</span>
-                        <span class="text-xs text-slate-500 dark:text-slate-400">({{ $destination->reviews->count() }} ulasan)</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">({{ $totalReviewsCount }} ulasan)</span>
                     </div>
 
                     <!-- Meta Grid -->
@@ -388,26 +388,65 @@
     </section>
 
     <!-- Reviews & Ratings Section -->
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-700">
-            <div>
+    <div id="reviews" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6 sm:space-y-8 scroll-mt-24">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-700">
+            <div class="space-y-2">
                 <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Ulasan &amp; Pengalaman Wisatawan</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Transparansi penilaian langsung dari komunitas Tripin</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Transparansi penilaian, foto dokumentasi asli, dan apresiasi komunitas Tripin</p>
+
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    @auth
+                        <button type="button" onclick="openReviewModal()"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span>{{ $userReview ? 'Perbarui Ulasan Anda' : 'Tulis Ulasan & Unggah Foto' }}</span>
+                        </button>
+                    @else
+                        <a href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                            <span>Masuk untuk Mengulas</span>
+                        </a>
+                    @endauth
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">{{ $destination->average_rating }}</span>
-                <div>
-                    <div class="flex text-amber-400 text-sm">
-                        @for($i = 1; $i <= 5; $i++)
-                            <span>★</span>
-                        @endfor
+
+            <!-- Overall Rating & Distribution Bars -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 lg:min-w-[380px]">
+                <div class="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-1 shrink-0 sm:pr-5 sm:border-r border-slate-200 dark:border-slate-700">
+                    <span class="text-4xl font-black text-slate-900 dark:text-white tabular-nums leading-none">{{ number_format($destination->average_rating, 1) }}</span>
+                    <div>
+                        <div class="flex text-amber-400 text-sm">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span class="{{ $i <= round($destination->average_rating) ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600' }}">★</span>
+                            @endfor
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 sm:text-center mt-0.5">{{ $totalReviewsCount }} ulasan</p>
                     </div>
-                    <p class="text-[11px] text-slate-400 dark:text-slate-500">Berdasarkan {{ $destination->reviews->count() }} ulasan</p>
+                </div>
+
+                <div class="flex-1 space-y-1.5 min-w-[200px]">
+                    @foreach($ratingBreakdown as $star => $info)
+                        @php
+                            $isStarActive = $activeRatingFilter === $star;
+                            $barUrl = route('destinations.show', array_filter([
+                                'destination' => $destination,
+                                'rating' => $isStarActive ? null : $star,
+                                'sort' => $activeSort !== 'latest' ? $activeSort : null,
+                            ])) . '#reviews';
+                        @endphp
+                        <a href="{{ $barUrl }}" class="group flex items-center gap-2 text-[11px] font-semibold transition {{ $isStarActive ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400' }}">
+                            <span class="w-8 shrink-0 text-right tabular-nums">{{ $star }} ★</span>
+                            <div class="flex-1 h-2 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-300 {{ $isStarActive ? 'bg-amber-500' : 'bg-amber-400 group-hover:bg-amber-500' }}" style="width: {{ $info['percent'] }}%"></div>
+                            </div>
+                            <span class="w-7 shrink-0 text-right text-slate-500 dark:text-slate-400 tabular-nums">{{ $info['count'] }}</span>
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>
 
-        @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+        @if($aiEnabled && $commentedReviewsCount >= 2)
             <!-- Ringkasan Ulasan Trippin Assistant (Async Loaded) -->
             <div id="aiReviewSummaryCard" class="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/75 via-white to-indigo-50/50 dark:from-violet-950/35 dark:via-slate-900 dark:to-slate-900 border border-violet-200/80 dark:border-violet-500/30 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -435,86 +474,334 @@
             </div>
         @endif
 
-        <!-- Write / Update Review Form -->
-        @auth
-            <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 space-y-4">
-                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">
-                    {{ $userReview ? 'Perbarui Ulasan Anda' : 'Tulis Ulasan untuk Destinasi Ini' }}
-                </h3>
+        <!-- Filter & Sorting Bar -->
+        @if($totalReviewsCount > 0)
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700">
+                <!-- Filter Bintang -->
+                <div class="flex flex-wrap items-center gap-1.5" role="navigation" aria-label="Filter ulasan berdasarkan bintang">
+                    @php
+                        $allFilterUrl = route('destinations.show', array_filter([
+                            'destination' => $destination,
+                            'sort' => $activeSort !== 'latest' ? $activeSort : null,
+                        ])) . '#reviews';
+                    @endphp
+                    <a href="{{ $allFilterUrl }}"
+                        aria-current="{{ $activeRatingFilter === null ? 'true' : 'false' }}"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $activeRatingFilter === null ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-2xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400' }}">
+                        Semua ({{ $totalReviewsCount }})
+                    </a>
+                    @for($star = 5; $star >= 1; $star--)
+                        @php
+                            $starActive = $activeRatingFilter === $star;
+                            $starUrl = route('destinations.show', array_filter([
+                                'destination' => $destination,
+                                'rating' => $star,
+                                'sort' => $activeSort !== 'latest' ? $activeSort : null,
+                            ])) . '#reviews';
+                        @endphp
+                        <a href="{{ $starUrl }}"
+                            aria-current="{{ $starActive ? 'true' : 'false' }}"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $starActive ? 'bg-amber-500 text-white shadow-2xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400' }}">
+                            <span>{{ $star }}</span>
+                            <span class="{{ $starActive ? 'text-white' : 'text-amber-400' }}">★</span>
+                            <span class="opacity-75">({{ $ratingBreakdown[$star]['count'] }})</span>
+                        </a>
+                    @endfor
+                </div>
 
-                <form action="{{ route('reviews.store', $destination) }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Pilih Rating Bintang</label>
-                        <div class="grid grid-cols-5 gap-1 sm:flex sm:gap-3">
-                            @for($i = 1; $i <= 5; $i++)
-                                <label class="cursor-pointer flex items-center justify-center min-h-11 sm:min-h-0 gap-1.5 sm:px-3 py-1.5 rounded-xl has-checked:border-amber-400 has-checked:bg-amber-50 dark:has-checked:bg-amber-500/20 focus-within:ring-2 focus-within:ring-amber-400 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 transition">
-                                    <input type="radio" name="rating" value="{{ $i }}" {{ (old('rating', $userReview->rating ?? 5) == $i) ? 'checked' : '' }} class="max-sm:sr-only text-amber-500 focus:ring-amber-400">
-                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">{{ $i }} ★</span>
-                                </label>
-                            @endfor
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="comment" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Komentar / Saran Wisata (Maks. 1000 karakter)</label>
-                        <textarea id="comment" name="comment" rows="3" maxlength="1000"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden bg-white dark:bg-slate-900"
-                            placeholder="Bagikan tips menarik, waktu terbaik berkunjung, atau pengalaman Anda di sini...">{{ old('comment', $userReview->comment ?? '') }}</textarea>
-                    </div>
-
-                    <button type="submit" class="max-sm:w-full px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                        {{ $userReview ? 'Simpan Perubahan Ulasan' : 'Kirim Ulasan Saya' }}
-                    </button>
+                <!-- Urutkan -->
+                <form action="{{ route('destinations.show', $destination) }}#reviews" method="GET" class="flex items-center gap-2 shrink-0">
+                    @if($activeRatingFilter !== null)
+                        <input type="hidden" name="rating" value="{{ $activeRatingFilter }}">
+                    @endif
+                    <label for="reviewSortSelect" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">Urutkan:</label>
+                    <select id="reviewSortSelect" name="sort" onchange="this.form.submit()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500 outline-hidden cursor-pointer">
+                        <option value="latest" {{ $activeSort === 'latest' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="helpful" {{ $activeSort === 'helpful' ? 'selected' : '' }}>Paling Bermanfaat</option>
+                    </select>
                 </form>
             </div>
-        @else
-            <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-center space-y-2">
-                <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Ingin memberikan ulasan & rating?</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Silakan masuk ke akun Tripin Anda terlebih dahulu.</p>
-                <div class="pt-2">
-                    <a href="{{ route('login') }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
-                        Masuk untuk Mengulas
-                    </a>
-                </div>
-            </div>
-        @endauth
+        @endif
 
         <!-- Reviews List -->
-        <div class="space-y-4 pt-2">
-            @forelse($destination->reviews as $rev)
-                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 shadow-2xs space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">
-                                {{ strtoupper(substr($rev->user->name, 0, 1)) }}
-                            </div>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100">{{ $rev->user->name }}</h4>
+        <div class="space-y-4">
+            @forelse($reviews as $rev)
+                @php
+                    $isOwnReview = Auth::check() && $rev->user_id === Auth::id();
+                    $hasVoted = in_array($rev->id, $userVotedReviewIds, true);
+                    $helpfulCount = (int) ($rev->votes_count ?? 0);
+                    $photoUrls = $rev->photos->map(fn ($photo) => $photo->url)->values()->all();
+                @endphp
+                <article id="review-{{ $rev->id }}" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700 shadow-2xs space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            @if($rev->user && $rev->user->avatarUrl())
+                                <img src="{{ $rev->user->avatarUrl() }}" alt="{{ $rev->user->name }}" referrerpolicy="no-referrer"
+                                    class="shrink-0 w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700">
+                            @else
+                                <div class="shrink-0 w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">
+                                    {{ mb_strtoupper(mb_substr($rev->user?->name ?? 'A', 0, 1)) }}
+                                </div>
+                            @endif
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{{ $rev->user?->name ?? 'Wisatawan' }}</h4>
+                                    @if($isOwnReview)
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                                            Ulasan Anda
+                                        </span>
+                                    @endif
+                                </div>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $rev->created_at->diffForHumans() }}</p>
                             </div>
                         </div>
 
-                        <div class="flex shrink-0 items-center gap-1 text-amber-400 text-xs">
-                            @for($i = 1; $i <= $rev->rating; $i++)
-                                <span>★</span>
+                        <div class="flex shrink-0 items-center gap-0.5 text-amber-400 text-xs sm:text-sm">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span class="{{ $i <= $rev->rating ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700' }}">★</span>
                             @endfor
-                            <span class="text-slate-600 dark:text-slate-300 text-xs font-bold ml-1">{{ $rev->rating }}.0</span>
+                            <span class="text-slate-700 dark:text-slate-200 text-xs font-bold ml-1.5 tabular-nums">{{ $rev->rating }}.0</span>
                         </div>
                     </div>
 
                     @if($rev->comment)
-                        <p class="text-sm sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed sm:pl-11">
+                        <p class="text-sm sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed sm:pl-12">
                             {{ $rev->comment }}
                         </p>
                     @endif
-                </div>
+
+                    @if($rev->photos->isNotEmpty())
+                        <div class="sm:pl-12 flex flex-wrap gap-2.5 pt-1">
+                            @foreach($rev->photos as $photoIndex => $photo)
+                                <button type="button"
+                                    data-lightbox-photos="{{ json_encode($photoUrls) }}"
+                                    data-lightbox-index="{{ $photoIndex }}"
+                                    data-lightbox-author="{{ $rev->user?->name ?? 'Wisatawan' }}"
+                                    onclick="openReviewLightbox(this)"
+                                    class="group relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                                    aria-label="Lihat foto ulasan {{ $photoIndex + 1 }} dari {{ $rev->user?->name ?? 'Wisatawan' }}">
+                                    <img src="{{ $photo->url }}" alt="Foto ulasan {{ $destination->name }}" loading="lazy"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="sm:pl-12 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                        @auth
+                            @if($isOwnReview)
+                                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+                                    <span class="tabular-nums">{{ $helpfulCount }} orang merasa ulasan Anda membantu</span>
+                                </div>
+                                <button type="button" onclick="openReviewModal()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+                                    Edit ulasan
+                                </button>
+                            @else
+                                <button type="button"
+                                    data-helpful-url="{{ route('reviews.helpful', $rev) }}"
+                                    aria-pressed="{{ $hasVoted ? 'true' : 'false' }}"
+                                    onclick="toggleHelpfulVote(this)"
+                                    class="helpful-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer {{ $hasVoted ? 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-300' }}">
+                                    <svg class="w-4 h-4 transition {{ $hasVoted ? 'fill-emerald-600 dark:fill-emerald-400 text-emerald-600 dark:text-emerald-400' : 'fill-none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                                    </svg>
+                                    <span>Membantu</span>
+                                    <span class="helpful-count inline-flex items-center justify-center min-w-[1.25rem] px-1.5 py-0.5 rounded-full text-[11px] tabular-nums {{ $hasVoted ? 'bg-emerald-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200' }}">{{ $helpfulCount }}</span>
+                                </button>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-bold transition"
+                                title="Masuk untuk menandai ulasan membantu">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                                </svg>
+                                <span>Membantu</span>
+                                <span class="inline-flex items-center justify-center min-w-[1.25rem] px-1.5 py-0.5 rounded-full text-[11px] tabular-nums bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">{{ $helpfulCount }}</span>
+                            </a>
+                        @endauth
+                    </div>
+                </article>
             @empty
-                <p class="text-xs text-slate-400 dark:text-slate-500 text-center py-6">Belum ada ulasan untuk destinasi ini. Jadilah yang pertama memberikan ulasan!</p>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
+                    @if($activeRatingFilter !== null)
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Belum ada ulasan {{ $activeRatingFilter }} bintang</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Coba pilih filter rating lain untuk melihat pengalaman wisatawan lainnya.</p>
+                        <div class="pt-2">
+                            <a href="{{ route('destinations.show', $destination) }}#reviews" class="inline-block px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:border-emerald-300 transition">
+                                Tampilkan Semua Ulasan
+                            </a>
+                        </div>
+                    @else
+                        <p class="text-2xl">💬</p>
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Belum ada ulasan untuk destinasi ini</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Jadilah yang pertama berbagi pengalaman dan foto wisata!</p>
+                    @endif
+                </div>
             @endforelse
         </div>
     </div>
 </div>
+
+<!-- Modal Tulis / Edit Ulasan dengan Dropzone Foto -->
+@auth
+<dialog id="reviewModal" aria-labelledby="reviewModalTitle" style="max-width: min(100%, 36rem);" class="trip-dialog bg-white dark:bg-slate-800 text-inherit rounded-t-3xl sm:rounded-3xl shadow-2xl">
+    <div class="p-5 sm:p-7 space-y-5 max-h-[85dvh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
+            <div>
+                <h3 id="reviewModalTitle" class="font-extrabold text-slate-900 dark:text-white text-base">
+                    {{ $userReview ? 'Perbarui Ulasan Anda' : 'Tulis Ulasan Wisata' }}
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $destination->name }}</p>
+            </div>
+            <button type="button" onclick="document.getElementById('reviewModal').close()" aria-label="Tutup modal ulasan"
+                class="flex shrink-0 items-center justify-center p-1.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        @if($errors->has('rating') || $errors->has('comment') || $errors->has('photos') || $errors->has('photos.*'))
+            <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 space-y-1">
+                @foreach(['rating', 'comment', 'photos'] as $field)
+                    @error($field)
+                        <p>• {{ $message }}</p>
+                    @enderror
+                @endforeach
+                @foreach($errors->get('photos.*') as $messages)
+                    @foreach($messages as $message)
+                        <p>• {{ $message }}</p>
+                    @endforeach
+                @endforeach
+            </div>
+        @endif
+
+        <form id="reviewForm" action="{{ route('reviews.store', $destination) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            @csrf
+            @php
+                $selectedRating = (int) old('rating', $userReview->rating ?? 5);
+                $existingPhotos = $userReview ? $userReview->photos : collect();
+            @endphp
+
+            <!-- Rating Picker -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Pilih Rating Bintang</label>
+                <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+                    @php
+                        $ratingLabels = [1 => 'Kurang', 2 => 'Cukup', 3 => 'Baik', 4 => 'Bagus', 5 => 'Luar Biasa'];
+                    @endphp
+                    @for($i = 1; $i <= 5; $i++)
+                        <label class="cursor-pointer flex flex-col items-center justify-center min-h-12 gap-0.5 px-2 py-2 rounded-xl has-checked:border-amber-400 has-checked:bg-amber-50 dark:has-checked:bg-amber-500/20 focus-within:ring-2 focus-within:ring-amber-400 border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 hover:border-amber-400 transition">
+                            <input type="radio" name="rating" value="{{ $i }}" {{ $selectedRating === $i ? 'checked' : '' }} class="sr-only">
+                            <span class="text-sm font-black text-amber-500">{{ $i }} ★</span>
+                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{{ $ratingLabels[$i] }}</span>
+                        </label>
+                    @endfor
+                </div>
+            </div>
+
+            <!-- Comment -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="reviewComment" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Komentar / Saran Wisata</label>
+                    <span id="reviewCommentCounter" class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">{{ mb_strlen(old('comment', $userReview->comment ?? '')) }} / 1000</span>
+                </div>
+                <textarea id="reviewComment" name="comment" rows="3" maxlength="1000"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden bg-white dark:bg-slate-900"
+                    placeholder="Bagikan pengalaman, spot foto terbaik, tips waktu kunjungan, atau fasilitas di sini...">{{ old('comment', $userReview->comment ?? '') }}</textarea>
+            </div>
+
+            <!-- Existing Photos (saat edit ulasan) -->
+            @if($existingPhotos->isNotEmpty())
+                <div class="space-y-2">
+                    <p class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Foto Tersimpan</p>
+                    <div id="existingReviewPhotos" class="grid grid-cols-3 gap-2.5">
+                        @foreach($existingPhotos as $photo)
+                            <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 aspect-square" data-existing-photo-id="{{ $photo->id }}">
+                                <img src="{{ $photo->url }}" alt="Foto ulasan tersimpan" class="w-full h-full object-cover transition">
+                                <button type="button" onclick="toggleRemoveExistingPhoto({{ $photo->id }}, this)"
+                                    class="absolute top-1.5 right-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-600/90 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
+                                    Hapus
+                                </button>
+                                <span class="removed-label hidden absolute inset-0 bg-slate-900/65 text-white text-[10px] font-bold flex items-center justify-center pointer-events-none">
+                                    Akan dihapus
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div id="removePhotoInputs"></div>
+                </div>
+            @endif
+
+            <!-- Dropzone Upload Foto Baru -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="reviewPhotosInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        Foto Dokumentasi (Opsional, 1–3 Foto)
+                    </label>
+                    <span id="reviewPhotoQuota" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        {{ $existingPhotos->count() }} / 3 foto
+                    </span>
+                </div>
+
+                <div id="reviewDropzone"
+                    tabindex="0"
+                    role="button"
+                    aria-controls="reviewPhotosInput"
+                    class="relative flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-900/50 hover:border-emerald-400 dark:hover:border-emerald-500 transition cursor-pointer text-center">
+                    <input type="file" id="reviewPhotosInput" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div class="space-y-0.5">
+                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Klik atau seret &amp; lepas foto ke sini</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">JPG, JPEG, PNG, atau WEBP • Maks. 2MB per foto</p>
+                    </div>
+                </div>
+
+                <p id="reviewPhotoError" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400" role="alert"></p>
+
+                <!-- Thumbnail Preview Foto Baru -->
+                <div id="reviewPhotoPreviewGrid" class="hidden grid grid-cols-3 gap-2.5 pt-1"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-2 sm:gap-3">
+                <button type="button" onclick="document.getElementById('reviewModal').close()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="max-sm:flex-1 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition cursor-pointer">
+                    {{ $userReview ? 'Simpan Perubahan' : 'Kirim Ulasan' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+@endauth
+
+<!-- Lightbox Foto Ulasan -->
+<dialog id="reviewPhotoLightbox" aria-label="Pratinjau foto ulasan" class="bg-transparent p-0 backdrop:bg-slate-950/90 max-w-4xl w-[94vw] m-auto outline-hidden">
+    <div class="relative flex flex-col items-center gap-3">
+        <div class="w-full flex items-center justify-between text-white text-xs font-bold px-1">
+            <span id="lightboxCaption">Foto Ulasan</span>
+            <button type="button" onclick="document.getElementById('reviewPhotoLightbox').close()" aria-label="Tutup pratinjau"
+                class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition cursor-pointer">
+                ✕ Tutup
+            </button>
+        </div>
+        <div class="relative w-full flex items-center justify-center bg-slate-950/60 rounded-2xl overflow-hidden border border-white/10">
+            <button type="button" id="lightboxPrev" onclick="stepReviewLightbox(-1)" aria-label="Foto sebelumnya"
+                class="hidden absolute left-2 sm:left-3 z-10 w-10 h-10 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-bold flex items-center justify-center transition cursor-pointer">
+                ‹
+            </button>
+            <img id="lightboxImage" src="" alt="Foto ulasan ukuran penuh" class="max-h-[75dvh] w-auto max-w-full object-contain">
+            <button type="button" id="lightboxNext" onclick="stepReviewLightbox(1)" aria-label="Foto berikutnya"
+                class="hidden absolute right-2 sm:right-3 z-10 w-10 h-10 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-lg font-bold flex items-center justify-center transition cursor-pointer">
+                ›
+            </button>
+        </div>
+    </div>
+</dialog>
 
 <!-- Modal Tambah ke Itinerary -->
 @auth
@@ -733,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+    @if($aiEnabled && $commentedReviewsCount >= 2)
     (function () {
         const card = document.getElementById('aiReviewSummaryCard');
         const loader = document.getElementById('aiReviewSummaryLoader');
@@ -781,6 +1068,335 @@ document.addEventListener('DOMContentLoaded', function() {
                 statusEl.textContent = 'Ringkasan ulasan sementara tidak tersedia.';
             });
     })();
+    @endif
+});
+
+// === Review Modal, Dropzone Upload Preview, Lightbox & Helpful Vote AJAX ===
+const MAX_REVIEW_PHOTOS = 3;
+const MAX_REVIEW_PHOTO_BYTES = 2 * 1024 * 1024;
+const ALLOWED_REVIEW_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+let selectedReviewFiles = [];
+const markedRemovePhotoIds = new Set();
+
+function openReviewModal() {
+    const modal = document.getElementById('reviewModal');
+    if (modal && typeof modal.showModal === 'function') {
+        modal.showModal();
+    }
+}
+
+function getKeptExistingPhotoCount() {
+    const totalExisting = document.querySelectorAll('[data-existing-photo-id]').length;
+    return Math.max(0, totalExisting - markedRemovePhotoIds.size);
+}
+
+function updateReviewPhotoQuota() {
+    const quotaEl = document.getElementById('reviewPhotoQuota');
+    if (!quotaEl) return;
+    const total = getKeptExistingPhotoCount() + selectedReviewFiles.length;
+    quotaEl.textContent = `${total} / ${MAX_REVIEW_PHOTOS} foto`;
+}
+
+function setReviewPhotoError(message) {
+    const errorEl = document.getElementById('reviewPhotoError');
+    if (!errorEl) return;
+    if (!message) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        return;
+    }
+    errorEl.textContent = message;
+    errorEl.classList.remove('hidden');
+}
+
+function syncReviewFileInput() {
+    const input = document.getElementById('reviewPhotosInput');
+    if (!input || typeof DataTransfer === 'undefined') return;
+    const dt = new DataTransfer();
+    selectedReviewFiles.forEach((file) => dt.items.add(file));
+    input.files = dt.files;
+}
+
+function renderReviewPhotoPreviews() {
+    const grid = document.getElementById('reviewPhotoPreviewGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    if (selectedReviewFiles.length === 0) {
+        grid.classList.add('hidden');
+        updateReviewPhotoQuota();
+        return;
+    }
+
+    grid.classList.remove('hidden');
+    selectedReviewFiles.forEach((file, index) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-emerald-200 dark:border-emerald-500/40 bg-slate-100 dark:bg-slate-900 aspect-square';
+
+        const img = document.createElement('img');
+        img.className = 'w-full h-full object-cover';
+        img.alt = file.name;
+        const objectUrl = URL.createObjectURL(file);
+        img.src = objectUrl;
+        img.onload = () => URL.revokeObjectURL(objectUrl);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-sm transition cursor-pointer';
+        removeBtn.setAttribute('aria-label', 'Hapus foto ' + file.name);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', () => {
+            selectedReviewFiles.splice(index, 1);
+            syncReviewFileInput();
+            setReviewPhotoError('');
+            renderReviewPhotoPreviews();
+        });
+
+        const caption = document.createElement('div');
+        caption.className = 'absolute inset-x-0 bottom-0 px-1.5 py-1 bg-slate-900/60 text-white text-[10px] truncate';
+        caption.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
+        card.appendChild(img);
+        card.appendChild(removeBtn);
+        card.appendChild(caption);
+        grid.appendChild(card);
+    });
+
+    updateReviewPhotoQuota();
+}
+
+function addReviewFiles(fileList) {
+    setReviewPhotoError('');
+    const files = Array.from(fileList || []);
+    const errors = [];
+
+    files.forEach((file) => {
+        if (!ALLOWED_REVIEW_PHOTO_TYPES.includes(file.type)) {
+            errors.push(`"${file.name}" bukan format JPG, PNG, atau WEBP.`);
+            return;
+        }
+        if (file.size > MAX_REVIEW_PHOTO_BYTES) {
+            errors.push(`"${file.name}" melebihi batas ukuran 2MB.`);
+            return;
+        }
+        const total = getKeptExistingPhotoCount() + selectedReviewFiles.length;
+        if (total >= MAX_REVIEW_PHOTOS) {
+            errors.push(`Maksimal ${MAX_REVIEW_PHOTOS} foto per ulasan.`);
+            return;
+        }
+        selectedReviewFiles.push(file);
+    });
+
+    syncReviewFileInput();
+    renderReviewPhotoPreviews();
+
+    if (errors.length > 0) {
+        setReviewPhotoError(errors[0]);
+    }
+}
+
+function toggleRemoveExistingPhoto(photoId, button) {
+    const card = button.closest('[data-existing-photo-id]');
+    const label = card?.querySelector('.removed-label');
+    const img = card?.querySelector('img');
+    const inputsBox = document.getElementById('removePhotoInputs');
+
+    if (markedRemovePhotoIds.has(photoId)) {
+        const totalAfterRestore = getKeptExistingPhotoCount() + 1 + selectedReviewFiles.length;
+        if (totalAfterRestore > MAX_REVIEW_PHOTOS) {
+            setReviewPhotoError(`Hapus salah satu foto baru terlebih dahulu agar total tidak melebihi ${MAX_REVIEW_PHOTOS} foto.`);
+            return;
+        }
+        markedRemovePhotoIds.delete(photoId);
+        label?.classList.add('hidden');
+        img?.classList.remove('opacity-40', 'grayscale');
+        button.textContent = 'Hapus';
+        button.className = 'absolute top-1.5 right-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-600/90 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer';
+    } else {
+        markedRemovePhotoIds.add(photoId);
+        label?.classList.remove('hidden');
+        img?.classList.add('opacity-40', 'grayscale');
+        button.textContent = 'Batal';
+        button.className = 'absolute top-1.5 right-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-white shadow-sm transition cursor-pointer z-10';
+    }
+
+    if (inputsBox) {
+        inputsBox.innerHTML = '';
+        markedRemovePhotoIds.forEach((id) => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'remove_photos[]';
+            hidden.value = String(id);
+            inputsBox.appendChild(hidden);
+        });
+    }
+
+    setReviewPhotoError('');
+    updateReviewPhotoQuota();
+}
+
+let lightboxPhotos = [];
+let lightboxCurrentIndex = 0;
+let lightboxAuthor = '';
+
+function openReviewLightbox(button) {
+    try {
+        lightboxPhotos = JSON.parse(button.dataset.lightboxPhotos || '[]');
+    } catch {
+        lightboxPhotos = [];
+    }
+    if (!lightboxPhotos.length) return;
+    lightboxCurrentIndex = parseInt(button.dataset.lightboxIndex || '0', 10) || 0;
+    lightboxAuthor = button.dataset.lightboxAuthor || 'Wisatawan';
+    updateReviewLightboxView();
+    const dialog = document.getElementById('reviewPhotoLightbox');
+    if (dialog && typeof dialog.showModal === 'function') {
+        dialog.showModal();
+    }
+}
+
+function stepReviewLightbox(delta) {
+    if (lightboxPhotos.length <= 1) return;
+    lightboxCurrentIndex = (lightboxCurrentIndex + delta + lightboxPhotos.length) % lightboxPhotos.length;
+    updateReviewLightboxView();
+}
+
+function updateReviewLightboxView() {
+    const img = document.getElementById('lightboxImage');
+    const caption = document.getElementById('lightboxCaption');
+    const prevBtn = document.getElementById('lightboxPrev');
+    const nextBtn = document.getElementById('lightboxNext');
+    if (img) img.src = lightboxPhotos[lightboxCurrentIndex];
+    if (caption) caption.textContent = `Foto oleh ${lightboxAuthor} (${lightboxCurrentIndex + 1}/${lightboxPhotos.length})`;
+    const hasMultiple = lightboxPhotos.length > 1;
+    prevBtn?.classList.toggle('hidden', !hasMultiple);
+    nextBtn?.classList.toggle('hidden', !hasMultiple);
+}
+
+async function toggleHelpfulVote(button) {
+    if (button.disabled) return;
+    const url = button.dataset.helpfulUrl;
+    if (!url) return;
+
+    button.disabled = true;
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status !== 'success') {
+            throw new Error(data.message || 'Gagal memperbarui tanda membantu.');
+        }
+
+        const voted = Boolean(data.voted);
+        const countEl = button.querySelector('.helpful-count');
+        const svgEl = button.querySelector('svg');
+
+        button.setAttribute('aria-pressed', voted ? 'true' : 'false');
+        if (countEl) {
+            countEl.textContent = String(data.helpful_count);
+            countEl.className = 'helpful-count inline-flex items-center justify-center min-w-[1.25rem] px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ' + (
+                voted ? 'bg-emerald-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+            );
+        }
+
+        button.className = 'helpful-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ' + (
+            voted
+                ? 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-300 dark:hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-300'
+        );
+
+        if (svgEl) {
+            svgEl.setAttribute('class', 'w-4 h-4 transition ' + (voted ? 'fill-emerald-600 dark:fill-emerald-400 text-emerald-600 dark:text-emerald-400' : 'fill-none'));
+        }
+
+        if (window.showToast && data.message) {
+            window.showToast(data.message, 'success', 2500);
+        }
+    } catch (error) {
+        if (window.showToast) {
+            window.showToast(error.message || 'Gagal memperbarui tanda membantu.', 'error');
+        }
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const commentInput = document.getElementById('reviewComment');
+    const commentCounter = document.getElementById('reviewCommentCounter');
+    if (commentInput && commentCounter) {
+        commentInput.addEventListener('input', function () {
+            commentCounter.textContent = `${commentInput.value.length} / 1000`;
+        });
+    }
+
+    const dropzone = document.getElementById('reviewDropzone');
+    const fileInput = document.getElementById('reviewPhotosInput');
+    if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        fileInput.addEventListener('change', (event) => {
+            addReviewFiles(event.target.files);
+        });
+
+        ['dragenter', 'dragover'].forEach((evtName) => {
+            dropzone.addEventListener(evtName, (event) => {
+                event.preventDefault();
+                dropzone.classList.add('border-emerald-500', 'bg-emerald-50/70', 'dark:bg-emerald-500/10');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+            dropzone.addEventListener(evtName, (event) => {
+                event.preventDefault();
+                dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/70', 'dark:bg-emerald-500/10');
+            });
+        });
+
+        dropzone.addEventListener('drop', (event) => {
+            if (event.dataTransfer && event.dataTransfer.files) {
+                addReviewFiles(event.dataTransfer.files);
+            }
+        });
+    }
+
+    const reviewModal = document.getElementById('reviewModal');
+    if (reviewModal) {
+        reviewModal.addEventListener('click', (event) => {
+            if (event.target === reviewModal) {
+                reviewModal.close();
+            }
+        });
+    }
+
+    const lightbox = document.getElementById('reviewPhotoLightbox');
+    if (lightbox) {
+        lightbox.addEventListener('click', (event) => {
+            if (event.target === lightbox) {
+                lightbox.close();
+            }
+        });
+        lightbox.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') stepReviewLightbox(-1);
+            if (event.key === 'ArrowRight') stepReviewLightbox(1);
+        });
+    }
+
+    @if($errors->has('rating') || $errors->has('comment') || $errors->has('photos') || $errors->has('photos.*'))
+        openReviewModal();
     @endif
 });
 </script>

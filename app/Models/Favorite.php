@@ -13,6 +13,7 @@ class Favorite extends Model
     protected $fillable = [
         'user_id',
         'destination_id',
+        'favorite_folder_id',
     ];
 
     public function user(): BelongsTo
@@ -23,5 +24,10 @@ class Favorite extends Model
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
+    }
+
+    public function folder(): BelongsTo
+    {
+        return $this->belongsTo(FavoriteFolder::class, 'favorite_folder_id');
     }
 }
