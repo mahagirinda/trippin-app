@@ -163,6 +163,12 @@ class AdminAnalyticsBulkTrashTest extends TestCase
         $second = $this->createDestination(['name' => 'Spot Dua', 'slug' => 'spot-dua', 'category' => 'gunung']);
 
         $this->actingAs($this->admin)
+            ->get('/admin/destinations')
+            ->assertOk()
+            ->assertSee('Manajemen Destinasi Wisata')
+            ->assertSee('Spot Satu');
+
+        $this->actingAs($this->admin)
             ->post('/admin/destinations/bulk-action', [
                 'action' => 'update_category',
                 'category' => 'kuliner',
