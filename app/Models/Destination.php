@@ -60,6 +60,12 @@ class Destination extends Model
         return $this->hasMany(Review::class);
     }
 
+    // GALERI MULTI-FOTO: relasi ke banyak foto destinasi, urut berdasarkan sort_order
+    public function images(): HasMany
+    {
+        return $this->hasMany(DestinationImage::class)->orderBy('sort_order');
+    }
+
     public function favorites(): HasMany
     {
         return $this->hasMany(Favorite::class);
