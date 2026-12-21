@@ -3,13 +3,13 @@
 @section('title', 'Daftar Akun Wisatawan — Tripin Travel Planner')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+<div class="max-w-xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-12 lg:py-16">
     <!-- Desktop: 1 unified card with 2 sides (Left: Info, Right: Form) -->
     <!-- Mobile: 2 separated cards stacked vertically (Top: Form, Bottom: Info) -->
     <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-0 lg:bg-white dark:lg:bg-slate-800 lg:rounded-3xl lg:shadow-2xl lg:shadow-slate-300/50 dark:lg:shadow-black/40 lg:border lg:border-slate-200/80 dark:lg:border-slate-700 lg:overflow-hidden items-stretch">
 
         <!-- Info Side (Desktop: Kiri / Mobile: Bawah) -->
-        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
+        <div class="order-2 lg:order-1 lg:col-span-7 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white rounded-3xl lg:rounded-none p-5 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-800 lg:border-none flex flex-col justify-between relative overflow-hidden">
             <!-- Background Decorative Glows -->
             <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -88,14 +88,14 @@
         </div>
 
         <!-- Form Side (Desktop: Kanan / Mobile: Atas) -->
-        <div class="order-1 lg:order-2 lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl lg:rounded-none p-8 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 dark:border-slate-700 lg:border-none flex flex-col justify-center space-y-6">
+        <div class="order-1 lg:order-2 lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl lg:rounded-none p-5 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 dark:border-slate-700 lg:border-none flex flex-col justify-center space-y-5 sm:space-y-6">
             <!-- Header -->
             <div class="space-y-2">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shadow-xs">
+                <div class="max-sm:float-left max-sm:mr-3 size-10 sm:size-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shadow-xs">
                     ✨
                 </div>
-                <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Buat Akun Wisatawan</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Mulai rancang liburan impian Anda bersama Tripin</p>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Buat Akun Wisatawan</h2>
+                <p class="clear-both text-xs text-slate-500 dark:text-slate-400">Mulai rancang liburan impian Anda bersama Tripin</p>
             </div>
 
             @if($googleAuthEnabled ?? false)

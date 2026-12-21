@@ -3,9 +3,9 @@
 @section('title', $destination->name . ' — Tripin Travel Planner')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-8">
     <!-- Breadcrumbs -->
-    <nav class="flex items-center text-xs font-semibold text-slate-500 dark:text-slate-400 gap-2">
+    <nav class="flex items-center [&>a]:shrink-0 [&>a]:py-2 sm:[&>a]:py-0 text-xs font-semibold text-slate-500 dark:text-slate-400 gap-2">
         <a href="{{ route('home') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">Beranda</a>
         <span>/</span>
         <a href="{{ route('destinations.index') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">Katalog Wisata</a>
@@ -17,7 +17,7 @@
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
             <!-- Image / Media -->
-            <div class="lg:col-span-6 relative min-h-[300px] lg:min-h-[420px] bg-slate-100 dark:bg-slate-700">
+            <div class="lg:col-span-6 relative h-48 sm:h-[300px] lg:h-auto lg:min-h-[420px] bg-slate-100 dark:bg-slate-700">
                 @if($destination->cover_image)
                     <img src="{{ asset('storage/' . $destination->cover_image) }}" alt="{{ $destination->name }}" class="w-full h-full object-cover">
                 @else
@@ -41,8 +41,8 @@
             </div>
 
             <!-- Details & Actions -->
-            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                <div class="space-y-4">
+            <div class="lg:col-span-6 p-4 sm:p-8 flex flex-col justify-between space-y-4 sm:space-y-6">
+                <div class="space-y-3 sm:space-y-4">
                     <div class="flex items-center justify-between gap-4">
                         <div class="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -52,7 +52,7 @@
                         <!-- Favorite Action Button -->
                         @auth
                             <button type="button" onclick="toggleFavorite(this, '{{ $destination->slug }}')"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900 transition shadow-2xs">
+                                class="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900 transition shadow-2xs">
                                 <svg class="w-4 h-4 {{ $isFavorited ? 'fill-rose-500 text-rose-500' : 'text-slate-400' }}" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
                                 </svg>
@@ -75,26 +75,26 @@
                             @endfor
                         </div>
                         <span class="text-sm font-extrabold text-slate-800 dark:text-slate-100">{{ $destination->average_rating }}</span>
-                        <span class="text-xs text-slate-400 dark:text-slate-500">({{ $destination->reviews->count() }} ulasan)</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">({{ $destination->reviews->count() }} ulasan)</span>
                     </div>
 
                     <!-- Meta Grid -->
-                    <div class="grid grid-cols-2 gap-4 pt-2">
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
-                            <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Tiket Masuk</p>
+                    <div class="grid grid-cols-2 gap-2 sm:gap-4 sm:pt-2">
+                        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tiket Masuk</p>
                             <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
                                 {{ $destination->price_estimate ? 'Rp ' . number_format($destination->price_estimate, 0, ',', '.') : 'Gratis / N/A' }}
                             </p>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
-                            <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Jam Operasional</p>
+                        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700">
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jam Operasional</p>
                             <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
                                 {{ $destination->opening_hours ?? 'Setiap Hari' }}
                             </p>
                         </div>
                     </div>
 
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed sm:pt-2">
                         {{ $destination->description }}
                     </p>
                 </div>
@@ -102,7 +102,7 @@
                 <!-- Add to Itinerary Button / Trigger -->
                 @auth
                     <div class="pt-4 border-t border-slate-100 dark:border-slate-700">
-                        <button type="button" onclick="document.getElementById('itineraryModal').classList.remove('hidden')"
+                        <button type="button" onclick="document.getElementById('itineraryModal').showModal()"
                             class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Tambah ke Rencana Perjalanan</span>
@@ -120,9 +120,9 @@
     </div>
 
     <!-- Map & Weather Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
         <!-- Interactive Leaflet Map (Col 8) -->
-        <div class="lg:col-span-8 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-4">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Lokasi & Navigasi Peta</h2>
@@ -131,7 +131,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ $destination->latitude }},{{ $destination->longitude }}&travelmode=driving"
                         target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/25 border border-blue-200 dark:border-blue-500/30 transition">
+                        class="inline-flex min-h-11 sm:min-h-0 items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/25 border border-blue-200 dark:border-blue-500/30 transition">
                         <span>↗</span> Google Maps
                     </a>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
@@ -145,7 +145,7 @@
                 <span>Sebagian tile peta gagal dimuat. Periksa koneksi internet Anda atau coba ganti basemap.</span>
             </div>
 
-            <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+            <div class="relative w-full h-64 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
                 <div id="map" class="w-full h-full z-10"></div>
                 <div id="map-fallback" class="hidden absolute inset-0 bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-center p-6 z-20">
                     <div class="space-y-2">
@@ -162,7 +162,7 @@
         </div>
 
         <!-- Weather Widget (Col 4) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-5">
+        <div class="lg:col-span-4 bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Prakiraan Cuaca</h2>
@@ -196,7 +196,7 @@
                     </div>
                 </div>
             @else
-                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-center space-y-2">
+                <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-center space-y-2">
                     <span class="text-3xl">☁️</span>
                     <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Cuaca tidak tersedia</p>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">Layanan cuaca sementara tidak dapat dihubungi.</p>
@@ -258,7 +258,7 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                    <div class="p-2.5 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
                         <span class="text-base shrink-0">⚠️</span>
                         <span>{{ $multiDayForecast['message'] ?? 'Prakiraan mingguan sementara tidak tersedia.' }}</span>
                     </div>
@@ -284,7 +284,7 @@
             ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
             : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5';
     @endphp
-    <section id="nearby-places" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-6">
+    <section id="nearby-places" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-700">
             <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -359,7 +359,7 @@
 
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('destinations.show', $nearbyDest) }}"
-                                        class="flex-1 text-center py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                                        class="flex-1 inline-flex min-h-11 sm:min-h-0 items-center justify-center py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
                                         Detail
                                     </a>
                                     <button type="button" onclick="focusNearbyMarker('{{ $nearbyDest->slug }}')"
@@ -388,7 +388,7 @@
     </section>
 
     <!-- Reviews & Ratings Section -->
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-8 space-y-8">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-8 space-y-8">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-700">
             <div>
                 <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Ulasan &amp; Pengalaman Wisatawan</h2>
@@ -407,9 +407,37 @@
             </div>
         </div>
 
+        @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+            <!-- Ringkasan Ulasan Trippin Assistant (Async Loaded) -->
+            <div id="aiReviewSummaryCard" class="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/75 via-white to-indigo-50/50 dark:from-violet-950/35 dark:via-slate-900 dark:to-slate-900 border border-violet-200/80 dark:border-violet-500/30 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300 uppercase tracking-wider">
+                        Ringkasan Ulasan — Trippin Assistant
+                    </span>
+                    <span id="aiReviewSummaryStatus" class="hidden text-[11px] font-semibold text-violet-700 dark:text-violet-400"></span>
+                </div>
+                <x-assistant-loader id="aiReviewSummaryLoader" :hidden="false" :compact="true" title="Trippin Assistant merangkum ulasan pengunjung..." subtitle="Mengelompokkan kelebihan, catatan penting, dan tips kunjungan." />
+                <p id="aiReviewSummaryHeadline" class="text-sm font-bold text-slate-800 dark:text-slate-100 hidden"></p>
+                <div id="aiReviewSummaryColumns" class="hidden flex snap-x snap-mandatory overflow-x-auto gap-3 pb-2 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 pt-1">
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-emerald-100 dark:border-emerald-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Kelebihan</h4>
+                        <ul id="aiReviewPros" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-amber-100 dark:border-amber-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-amber-700 dark:text-amber-300 uppercase tracking-wider">Perlu Diperhatikan</h4>
+                        <ul id="aiReviewCons" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                    <div class="w-[82%] shrink-0 snap-start md:w-auto p-3.5 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-violet-100 dark:border-violet-500/25 space-y-1.5">
+                        <h4 class="text-xs font-extrabold text-violet-700 dark:text-violet-300 uppercase tracking-wider">Tips Pengunjung</h4>
+                        <ul id="aiReviewTips" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <!-- Write / Update Review Form -->
         @auth
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 space-y-4">
+            <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 space-y-4">
                 <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">
                     {{ $userReview ? 'Perbarui Ulasan Anda' : 'Tulis Ulasan untuk Destinasi Ini' }}
                 </h3>
@@ -418,10 +446,10 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Pilih Rating Bintang</label>
-                        <div class="flex flex-wrap items-center gap-3">
+                        <div class="grid grid-cols-5 gap-1 sm:flex sm:gap-3">
                             @for($i = 1; $i <= 5; $i++)
-                                <label class="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 transition">
-                                    <input type="radio" name="rating" value="{{ $i }}" {{ (old('rating', $userReview->rating ?? 5) == $i) ? 'checked' : '' }} class="text-amber-500 focus:ring-amber-400">
+                                <label class="cursor-pointer flex items-center justify-center min-h-11 sm:min-h-0 gap-1.5 sm:px-3 py-1.5 rounded-xl has-checked:border-amber-400 has-checked:bg-amber-50 dark:has-checked:bg-amber-500/20 focus-within:ring-2 focus-within:ring-amber-400 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 transition">
+                                    <input type="radio" name="rating" value="{{ $i }}" {{ (old('rating', $userReview->rating ?? 5) == $i) ? 'checked' : '' }} class="max-sm:sr-only text-amber-500 focus:ring-amber-400">
                                     <span class="text-xs font-bold text-slate-700 dark:text-slate-200">{{ $i }} ★</span>
                                 </label>
                             @endfor
@@ -435,13 +463,13 @@
                             placeholder="Bagikan tips menarik, waktu terbaik berkunjung, atau pengalaman Anda di sini...">{{ old('comment', $userReview->comment ?? '') }}</textarea>
                     </div>
 
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                    <button type="submit" class="max-sm:w-full px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
                         {{ $userReview ? 'Simpan Perubahan Ulasan' : 'Kirim Ulasan Saya' }}
                     </button>
                 </form>
             </div>
         @else
-            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-center space-y-2">
+            <div class="p-3 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700 text-center space-y-2">
                 <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Ingin memberikan ulasan & rating?</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Silakan masuk ke akun Tripin Anda terlebih dahulu.</p>
                 <div class="pt-2">
@@ -458,16 +486,16 @@
                 <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 shadow-2xs space-y-2.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">
+                            <div class="shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">
                                 {{ strtoupper(substr($rev->user->name, 0, 1)) }}
                             </div>
                             <div>
                                 <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100">{{ $rev->user->name }}</h4>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-500">{{ $rev->created_at->diffForHumans() }}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $rev->created_at->diffForHumans() }}</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1 text-amber-400 text-xs">
+                        <div class="flex shrink-0 items-center gap-1 text-amber-400 text-xs">
                             @for($i = 1; $i <= $rev->rating; $i++)
                                 <span>★</span>
                             @endfor
@@ -476,7 +504,7 @@
                     </div>
 
                     @if($rev->comment)
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pl-11">
+                        <p class="text-sm sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed sm:pl-11">
                             {{ $rev->comment }}
                         </p>
                     @endif
@@ -490,20 +518,21 @@
 
 <!-- Modal Tambah ke Itinerary -->
 @auth
-<div id="itineraryModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200/80 dark:border-slate-700 relative">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
-            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">Tambah ke Rencana Perjalanan</h3>
-            <button type="button" onclick="document.getElementById('itineraryModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+<dialog id="itineraryModal" onclose="this.querySelector('[role=alert]')?.replaceChildren()" aria-labelledby="itineraryModalTitle" class="trip-dialog bg-white dark:bg-slate-800 text-inherit rounded-t-3xl sm:rounded-3xl shadow-2xl">
+    <div class="p-5 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-700">
+            <h3 id="itineraryModalTitle" class="font-extrabold text-slate-900 dark:text-white text-base">Tambah ke Rencana Perjalanan</h3>
+            <button type="button" onclick="document.getElementById('itineraryModal').close()" aria-label="Tutup" class="flex shrink-0 items-center justify-center rounded-xl text-slate-500 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         @if($userItineraries->count() > 0)
             <form id="addToItineraryForm" onsubmit="submitAddToItinerary(event)" class="space-y-4">
+                <p id="itineraryError" class="text-sm text-rose-600 dark:text-rose-300 empty:hidden" role="alert"></p>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Pilih Itinerary</label>
-                    <select id="selectItinerary" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
+                    <label for="selectItinerary" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Pilih Itinerary</label>
+                    <select id="selectItinerary" required class="w-full">
                         @foreach($userItineraries as $itn)
                             <option value="{{ $itn->id }}">{{ $itn->title }}</option>
                         @endforeach
@@ -511,20 +540,20 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Hari ke- (Day Number)</label>
+                    <label for="inputDay" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Hari ke-</label>
                     <input type="number" id="inputDay" value="1" min="1" max="30" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
+                    <label for="inputNotes" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
                     <textarea id="inputNotes" rows="2" placeholder="Contoh: Beli tiket sebelum jam 10..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
                 </div>
 
-                <div class="pt-2 flex items-center justify-end gap-3">
-                    <button type="button" onclick="document.getElementById('itineraryModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                <div class="pt-2 flex items-center justify-end gap-2 sm:gap-3">
+                    <button type="button" onclick="document.getElementById('itineraryModal').close()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
                         Batal
                     </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
+                    <button type="submit" class="max-sm:flex-1 px-3 sm:px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">
                         Tambahkan Sekarang
                     </button>
                 </div>
@@ -538,7 +567,7 @@
             </div>
         @endif
     </div>
-</div>
+</dialog>
 @endauth
 
 @push('scripts')
@@ -631,6 +660,8 @@ function toggleFavorite(button, slug) {
 }
 
 function submitAddToItinerary(event) {
+    const errorMessage = document.getElementById('itineraryError');
+    errorMessage.textContent = '';
     event.preventDefault();
     const itineraryId = document.getElementById('selectItinerary').value;
     const day = document.getElementById('inputDay').value;
@@ -655,15 +686,12 @@ function submitAddToItinerary(event) {
     })
     .then(data => {
         if (data.status !== 'success') throw new Error(data.message || 'Gagal menambahkan destinasi.');
-        document.getElementById('itineraryModal').classList.add('hidden');
+        document.getElementById('itineraryModal').close();
         showToastNotification('Destinasi berhasil ditambahkan ke rencana perjalanan!', `/itineraries/${encodeURIComponent(itineraryId)}`);
     })
     .catch(err => {
-        if (typeof window.showToast === 'function') {
-            window.showToast('Terjadi kesalahan saat menambahkan destinasi.', 'error');
-        } else {
-            alert('Terjadi kesalahan saat menambahkan destinasi.');
-        }
+        errorMessage.textContent = 'Destinasi gagal ditambahkan. Silakan coba lagi.';
+        errorMessage.scrollIntoView({ block: 'nearest' });
         console.error(err);
     });
 }
@@ -679,7 +707,7 @@ function showToastNotification(message, targetUrl) {
     if (!toast) {
         toast = document.createElement('div');
         toast.id = 'toastNotification';
-        toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-900 text-white p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700 transition-all transform translate-y-0';
+        toast.className = 'fixed bottom-[calc(var(--nav-height)+1rem)] inset-x-4 lg:bottom-6 lg:left-auto lg:right-6 z-50 bg-slate-900 text-white p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700 transition-all transform translate-y-0';
         document.body.appendChild(toast);
     }
     toast.innerHTML = `
@@ -688,7 +716,7 @@ function showToastNotification(message, targetUrl) {
             <p class="font-bold text-white">${esc(message)}</p>
             ${targetUrl ? `<a href="${esc(targetUrl)}" class="text-emerald-400 hover:underline font-semibold mt-0.5 inline-block">Buka Itinerary Sekarang →</a>` : ''}
         </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white ml-2 text-sm">&times;</button>
+        <button type="button" aria-label="Tutup" onclick="this.parentElement.remove()" class="size-11 shrink-0 text-slate-400 hover:text-white text-xl">&times;</button>
     `;
     clearTimeout(toastNotificationTimer);
     toastNotificationTimer = setTimeout(() => {
@@ -704,6 +732,56 @@ document.addEventListener('DOMContentLoaded', function() {
             placeholder: '-- Pilih Rencana Perjalanan --'
         });
     }
+
+    @if($aiEnabled && $destination->reviews->filter(fn ($r) => filled($r->comment))->count() >= 2)
+    (function () {
+        const card = document.getElementById('aiReviewSummaryCard');
+        const loader = document.getElementById('aiReviewSummaryLoader');
+        const statusEl = document.getElementById('aiReviewSummaryStatus');
+        const headlineEl = document.getElementById('aiReviewSummaryHeadline');
+        const colsEl = document.getElementById('aiReviewSummaryColumns');
+        const prosEl = document.getElementById('aiReviewPros');
+        const consEl = document.getElementById('aiReviewCons');
+        const tipsEl = document.getElementById('aiReviewTips');
+        if (!card) return;
+
+        function fillList(ul, items, fallback) {
+            ul.innerHTML = '';
+            const list = Array.isArray(items) && items.length ? items : [fallback];
+            list.forEach(function (text) {
+                const li = document.createElement('li');
+                li.textContent = text;
+                ul.appendChild(li);
+            });
+        }
+
+        fetch('{{ route('ai.destinations.review-summary', $destination) }}', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+            .then(function (res) {
+                if (loader) loader.classList.add('hidden');
+                statusEl.classList.remove('hidden');
+
+                if (!res.ok || res.body.status !== 'success' || !res.body.data || !res.body.data.available) {
+                    statusEl.textContent = (res.body && res.body.message) ? res.body.message : 'Ringkasan ulasan belum tersedia saat ini.';
+                    return;
+                }
+
+                const data = res.body.data;
+                statusEl.textContent = 'Dirangkum dari ' + data.review_count + ' ulasan' + (data.cached ? ' (cache)' : '');
+                headlineEl.textContent = data.headline;
+                headlineEl.classList.remove('hidden');
+                fillList(prosEl, data.pros, 'Pengunjung umumnya puas dengan destinasi ini.');
+                fillList(consEl, data.cons, 'Tidak ada keluhan utama yang menonjol.');
+                fillList(tipsEl, data.tips, 'Datang lebih pagi untuk pengalaman terbaik.');
+                colsEl.classList.remove('hidden');
+            })
+            .catch(function () {
+                if (loader) loader.classList.add('hidden');
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Ringkasan ulasan sementara tidak tersedia.';
+            });
+    })();
+    @endif
 });
 </script>
 @endpush

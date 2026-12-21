@@ -38,6 +38,28 @@ class FavoriteTest extends TestCase
         ]);
     }
 
+    public function test_favorites_search_matches_name_location_or_category_only_within_the_users_collection(): void
+    {
+        $this->user->favorites()->create(['destination_id' => $this->destination->id]);
+        $otherDestination = $this->destination->replicate();
+        $otherDestination->fill(['name' => 'Bromo lainnya', 'slug' => 'bromo-lainnya'])->save();
+        User::factory()->create()->favorites()->create(['destination_id' => $otherDestination->id]);
+
+        foreach (['Teletubbies', 'Probolinggo', 'gunung'] as $query) {
+            $this->actingAs($this->user)->get(route('favorites.index', ['q' => $query]))
+                ->assertOk()
+                ->assertSee('Bukit Teletubbies Bromo')
+                ->assertDontSee('Bromo lainnya');
+        }
+
+        $this->actingAs($this->user)->get(route('favorites.index', ['q' => '<b>Denpasar</b>']))
+            ->assertOk()
+            ->assertSee('<b>Denpasar</b>')
+            ->assertDontSee('<b>Denpasar</b>', false)
+            ->assertSee('Tidak ada favorit yang cocok')
+            ->assertDontSee('Bukit Teletubbies Bromo');
+    }
+
     public function test_user_can_toggle_favorite_via_ajax_and_view_favorites_page(): void
     {
         // 1. Toggle Add

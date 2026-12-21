@@ -283,6 +283,24 @@
         <p class="meta">Belum ada destinasi yang ditambahkan ke itinerary ini.</p>
     @endforelse
 
+    @if($aiEnabled && !empty($aiAnalysis))
+        <div class="section-title">Packing List &amp; Catatan Trippin Assistant</div>
+        <div style="border: 1px solid #c4b5fd; background: #f5f3ff; padding: 10px 12px; margin-bottom: 12px;">
+            <p style="margin: 0 0 6px 0; font-size: 10px;">
+                <strong>Evaluasi Jadwal ({{ $aiAnalysis['schedule_status'] ?? 'Ideal' }} - Skor {{ $aiAnalysis['schedule_score'] ?? 80 }}/100):</strong>
+                {{ $aiAnalysis['summary'] ?? '' }}
+            </p>
+            @if(!empty($aiAnalysis['packing_list']))
+                <div style="font-size: 10px; font-weight: bold; color: #5b21b6; margin-bottom: 4px;">Checklist Barang Bawaan:</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 10px;">
+                    @foreach($aiAnalysis['packing_list'] as $packItem)
+                        <li style="margin-bottom: 2px;">[ ] {{ $packItem }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
+
     <div class="footer">
         Dokumen ini dibuat otomatis oleh Tripin Travel Planner.
     </div>

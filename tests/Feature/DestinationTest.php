@@ -159,11 +159,12 @@ class DestinationTest extends TestCase
             'price_estimate' => 600000,
         ]);
 
-        // 3. Delete
+        // 3. Soft Delete (moves to trash and keeps cover image for restore)
         $destUpdated = Destination::find($dest->id);
         $responseDelete = $this->actingAs($this->admin)->delete('/admin/destinations/'.$destUpdated->slug);
         $responseDelete->assertRedirect('/admin/destinations');
-        $this->assertDatabaseMissing('destinations', ['id' => $dest->id]);
+        $this->assertSoftDeleted('destinations', ['id' => $dest->id]);
+        Storage::disk('public')->assertExists($destUpdated->cover_image);
     }
 
     public function test_normal_user_cannot_access_admin_destinations(): void

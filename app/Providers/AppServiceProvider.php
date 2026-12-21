@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\DeepSeekService;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,5 +23,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind();
+
+        View::composer('*', function (\Illuminate\View\View $view): void {
+            $view->with('aiEnabled', app(DeepSeekService::class)->isConfigured());
+        });
     }
 }

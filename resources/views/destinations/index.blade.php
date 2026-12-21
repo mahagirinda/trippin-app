@@ -12,22 +12,22 @@
     $minRatingValue = (int) request('min_rating', 0);
     $hasActiveFilter = request()->hasAny(['q', 'category', 'min_price', 'max_price', 'min_rating']);
 @endphp
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 space-y-4 lg:space-y-8">
     <!-- Header & Search Bar -->
-    <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative">
+    <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-4 pt-5 lg:p-12 text-white shadow-xl relative">
         <div class="relative z-10 max-w-3xl">
-            <div class="mb-4">
+            <div class="hidden lg:block mb-4">
                 <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
                     Eksplorasi Wisata Nusantara
                 </span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Katalog Destinasi Pilihan</h1>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+            <h1 class="pr-12 sm:pr-0 text-2xl lg:text-4xl font-extrabold tracking-tight mb-4 sm:mb-3">Katalog Destinasi<span class="hidden sm:inline"> Pilihan</span></h1>
+            <p class="hidden lg:block text-slate-300 text-base leading-relaxed mb-6">
                 Jelajahi pantai eksotis, puncak gunung menawan, situs warisan budaya, dan petualangan kuliner di seluruh pelosok Indonesia.
             </p>
 
             <!-- Search Form with Tom Select -->
-            <form id="catalogSearchForm" action="{{ route('destinations.index') }}" method="GET" class="pt-4 flex items-center gap-3">
+            <form id="catalogSearchForm" action="{{ route('destinations.index') }}" method="GET" class="lg:pt-4 flex items-center gap-3">
                 {{-- MULTI-FILTER: bawa filter aktif saat mencari --}}
                 @foreach(request()->except(['q', 'page']) as $key => $value)
                     @if(is_array($value))
@@ -40,24 +40,91 @@
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endif
                 @endforeach
-                <div class="relative flex-1">
+                <div class="relative min-w-0 flex-1">
+                    <label class="sr-only" for="catalogSearchSelect">Cari destinasi atau kota</label>
                     <select id="catalogSearchSelect" name="q" class="w-full text-slate-900">
                         @if(request('q'))
                             <option value="{{ request('q') }}" selected>{{ request('q') }}</option>
                         @endif
                     </select>
+                    <svg class="pointer-events-none absolute top-1/2 right-3 z-10 size-5 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 @if($hasActiveFilter)
-                    <a href="{{ route('destinations.index') }}" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
-                        Reset
+                    <a href="{{ route('destinations.index') }}" class="max-sm:absolute max-sm:-top-1.5 max-sm:right-0 max-sm:size-11 sm:px-4 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
+                        <svg class="size-5 sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18 18 6"/></svg>
+                        <span class="max-sm:sr-only">Reset filter</span>
                     </a>
                 @endif
             </form>
+
+            @if($aiEnabled)
+                <!-- Pencarian Cerdas Trippin Assistant -->
+                <div class="mt-5 pt-5 border-t border-white/15 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-violet-200 uppercase tracking-wider">
+                            Pencarian Cerdas — Trippin Assistant
+                        </span>
+                    </div>
+                    <form id="aiSmartSearchForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <input type="text" id="aiSmartSearchInput" value="{{ request('ai_q') }}" minlength="3" maxlength="250"
+                            placeholder="Contoh: hotel di Bali, seafood Jimbaran, pantai tenang..."
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-transparent dark:border-slate-700 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-violet-400 outline-hidden">
+                        <button type="submit" id="aiSmartSearchBtn"
+                            class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-md transition shrink-0">
+                            Tanya Trippin Assistant ✨
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
     </div>
 
+    @if($aiEnabled)
+        <!-- Panel Hasil Pencarian Cerdas Trippin Assistant -->
+        <div id="aiSmartSearchPanel" class="hidden bg-violet-50/60 dark:bg-slate-800/95 rounded-3xl p-4 sm:p-6 border border-violet-200/80 dark:border-violet-500/30 space-y-4 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 uppercase tracking-wider">
+                        Hasil Pencarian — Trippin Assistant
+                    </span>
+                    <p id="aiSmartSearchSummary" class="text-sm font-semibold text-slate-800 dark:text-slate-100"></p>
+                </div>
+                <button type="button" id="aiSmartSearchClose" class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600 transition">
+                    Tutup Hasil
+                </button>
+            </div>
+            <x-assistant-loader id="aiSmartSearchLoader" title="Trippin Assistant sedang mencari lokasi terbaik..." subtitle="Mencocokkan katalog wisata dan peta OpenStreetMap sesuai permintaan Anda." />
+            <div id="aiSmartSearchFilters" class="flex flex-wrap gap-2"></div>
+            <div id="aiSmartSearchMapWrap" class="hidden rounded-2xl overflow-hidden border border-violet-200/80 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
+                <div class="px-3.5 py-2 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-700 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <span>Peta Hasil Pencarian (OpenStreetMap &amp; Leaflet)</span>
+                    <span id="aiSmartSearchMapCount" class="text-violet-600 dark:text-violet-400"></span>
+                </div>
+                <div id="aiSmartSearchMap" class="w-full h-56 sm:h-64 z-10"></div>
+            </div>
+            <div id="aiSmartSearchStatus" class="hidden text-xs font-semibold text-slate-600 dark:text-slate-300"></div>
+            <div id="aiSmartSearchResults" class="flex snap-x snap-mandatory overflow-x-auto gap-3.5 pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0"></div>
+        </div>
+
+        @auth
+            <!-- Panel Rekomendasi Personal Trippin Assistant -->
+            <div id="catalogAiRecPanel" class="bg-white dark:bg-slate-800 rounded-3xl p-4 sm:p-6 border border-violet-200/70 dark:border-violet-500/30 space-y-4 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Rekomendasi Trippin Assistant</span>
+                        <p id="catalogAiRecBasis" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                    </div>
+                </div>
+                <x-assistant-loader id="catalogAiRecLoader" :hidden="false" :compact="true" title="Menyiapkan rekomendasi personal..." subtitle="Menyesuaikan pilihan destinasi dengan minat dan rencana Anda." />
+                <div id="catalogAiRecGrid" class="hidden flex snap-x snap-mandatory overflow-x-auto gap-3.5 pb-2 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0"></div>
+            </div>
+        @endauth
+    @endif
+
     <!-- Category Filter Pills (MULTI-FILTER: bisa pilih lebih dari satu) -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+    <div class="grid grid-cols-3 sm:grid-cols-6 lg:flex lg:flex-wrap items-center gap-2 lg:pb-2">
         @foreach($categories as $key => $label)
             @php
                 $params = request()->query();
@@ -80,8 +147,10 @@
                 }
             @endphp
             <a href="{{ route('destinations.index', $params) }}"
-                class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition {{ $isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700' }}">
-                {{ $label }}
+                aria-current="{{ $isActive ? 'true' : 'false' }}"
+                class="flex min-h-11 lg:min-h-0 items-center justify-center px-2 lg:px-4 py-2 rounded-xl text-xs font-bold transition {{ $isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700' }}">
+                <span class="lg:hidden">{{ ucfirst($key) }}</span>
+                <span class="hidden lg:inline">{{ $label }}</span>
             </a>
         @endforeach
     </div>
@@ -167,12 +236,12 @@
 
     <!-- Destinations Grid -->
     @if($destinations->count() > 0)
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="flex snap-x snap-mandatory overflow-x-auto gap-4 pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 sm:overflow-visible sm:pb-0">
             @foreach($destinations as $dest)
-                <div class="group bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="w-[84%] shrink-0 snap-start sm:w-auto group relative bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                     <div>
                         <!-- Cover Image & Badges -->
-                        <div class="relative h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                        <div class="relative h-36 sm:h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
                             @if($dest->cover_image)
                                 <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             @else
@@ -196,7 +265,7 @@
                             </div>
 
                             <!-- Rating Pill -->
-                            <div class="absolute top-3.5 right-12 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1">
+                            <div class="absolute top-4 right-16 lg:top-3.5 lg:right-12 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1">
                                 <span class="text-amber-400">★</span>
                                 <span>{{ $dest->average_rating > 0 ? $dest->average_rating : 'Baru' }}</span>
                             </div>
@@ -204,52 +273,52 @@
                             <!-- Favorite Toggle Button -->
                             @auth
                                 <button type="button" onclick="toggleFavorite(this, '{{ $dest->slug }}')"
-                                    class="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-600 dark:text-slate-300 hover:text-rose-500 shadow-xs transition"
-                                    title="Simpan ke Favorit">
-                                    <svg class="w-4 h-4 {{ in_array($dest->id, $userFavoriteIds) ? 'fill-rose-500 text-rose-500' : 'text-slate-500 dark:text-slate-400' }}" viewBox="0 0 20 20" fill="currentColor">
+                                    class="absolute z-10 top-2 right-3 lg:top-3 p-3 lg:p-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-600 dark:text-slate-300 hover:text-rose-500 shadow-xs transition"
+                                    aria-pressed="{{ in_array($dest->id, $userFavoriteIds) ? 'true' : 'false' }}" title="Simpan ke Favorit">
+                                    <svg class="size-5 lg:size-4 {{ in_array($dest->id, $userFavoriteIds) ? 'fill-rose-500 text-rose-500' : 'text-slate-500 dark:text-slate-400' }}" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
                                     </svg>
                                 </button>
                             @else
-                                <a href="{{ route('login') }}" class="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-400 dark:text-slate-300 hover:text-rose-500 shadow-xs transition" title="Masuk untuk menyimpan favorit">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                <a href="{{ route('login') }}" class="absolute z-10 top-2 right-3 lg:top-3 p-3 lg:p-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-400 dark:text-slate-300 hover:text-rose-500 shadow-xs transition" title="Masuk untuk menyimpan favorit">
+                                    <svg class="size-5 lg:size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                                 </a>
                             @endauth
                         </div>
 
                         <!-- Card Info -->
-                        <div class="p-5 space-y-2.5">
+                        <div class="p-4 sm:p-5 space-y-1.5 sm:space-y-2.5">
                             <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 <svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 <span class="truncate">{{ $dest->location_name }}</span>
                             </div>
 
-                            <h3 class="font-bold text-slate-900 dark:text-white text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition line-clamp-1">
-                                <a href="{{ route('destinations.show', $dest) }}">{{ $dest->name }}</a>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition line-clamp-2 sm:line-clamp-1">
+                                <a href="{{ route('destinations.show', $dest) }}" class="max-lg:after:absolute max-lg:after:inset-0">{{ $dest->name }}</a>
                             </h3>
 
-                            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                            <p class="text-sm sm:text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                                 {{ $dest->description }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Card Footer -->
-                    <div class="p-5 pt-0">
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5">
                         <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
                             <div>
-                                <p class="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider">Tiket Masuk</p>
-                                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">Tiket Masuk</p>
+                                <p class="text-sm sm:text-xs font-extrabold text-slate-800 dark:text-slate-100">
                                     {{ $dest->price_estimate ? 'Rp ' . number_format($dest->price_estimate, 0, ',', '.') : 'Gratis' }}
                                 </p>
                             </div>
                             {{-- KOMPARASI: tombol bandingkan + rincian --}}
                             <div class="flex items-center gap-2">
                                 <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)"
-                                    class="compare-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
+                                    class="compare-btn inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
                                     + Bandingkan
                                 </button>
-                                <a href="{{ route('destinations.show', $dest) }}" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+                                <a href="{{ route('destinations.show', $dest) }}" class="inline-flex min-h-11 lg:min-h-0 items-center px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
                                     Rincian →
                                 </a>
                             </div>
@@ -264,7 +333,7 @@
             {{ $destinations->links() }}
         </div>
     @else
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-12 text-center border border-slate-200/80 dark:border-slate-700 space-y-4 max-w-md mx-auto">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl px-5 py-8 sm:p-12 text-center border border-slate-200/80 dark:border-slate-700 space-y-4 max-w-md mx-auto">
             <div class="text-4xl">🏝️</div>
             <h3 class="text-lg font-bold text-slate-800 dark:text-white">Tidak ada destinasi ditemukan</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -278,7 +347,7 @@
 
     <!-- Maps Live POI Suggestions Section -->
     @if(!empty($mapSuggestions) && count($mapSuggestions) > 0)
-        <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white space-y-5 border border-slate-800 shadow-lg">
+        <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 rounded-3xl p-4 sm:p-8 text-white space-y-5 border border-slate-800 shadow-lg">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
                     <span class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/30">🗺️</span>
@@ -417,6 +486,7 @@ function toggleFavorite(button, slug) {
     .then(response => response.json())
     .then(data => {
         const svg = button.querySelector('svg');
+        button.setAttribute('aria-pressed', data.favorited ? 'true' : 'false');
         if (data.favorited) {
             svg.classList.add('fill-rose-500', 'text-rose-500');
             svg.classList.remove('text-slate-500');
@@ -512,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
             create: true,
             createOnBlur: false,
             persist: false,
-            placeholder: 'Ketik nama destinasi, kota, atau cari lokasi langsung dari peta...',
+            placeholder: 'Cari destinasi atau kota',
             searchField: ['name', 'location_name', 'text'],
             valueField: 'value',
             labelField: 'text',
@@ -526,6 +596,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     .catch(() => callback());
             },
             render: {
+                option_create: function(item, escape) {
+                    return '<div class="create">Cari “' + escape(item.input) + '”</div>';
+                },
                 option: function(item, escape) {
                     const name = item.name || item.text || '';
                     const loc = item.location_name || '';
@@ -541,7 +614,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Jika user memilih item langsung dari dropdown
                 const selectedItem = this.options[value];
                 if (selectedItem) {
-                    if (selectedItem.source === 'local' && selectedItem.slug) {
+                    if (!selectedItem.source) {
+                        el.form.requestSubmit();
+                    } else if (selectedItem.source === 'local' && selectedItem.slug) {
                         window.location.href = '/destinations/' + selectedItem.slug;
                     } else if (selectedItem.source === 'map' && selectedItem.raw_map_data) {
                         const raw = selectedItem.raw_map_data;
@@ -579,6 +654,356 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    @if($aiEnabled)
+    // Pencarian Cerdas Trippin Assistant + Peta OpenStreetMap & Leaflet.js
+    (function () {
+        const form = document.getElementById('aiSmartSearchForm');
+        const input = document.getElementById('aiSmartSearchInput');
+        const btn = document.getElementById('aiSmartSearchBtn');
+        const panel = document.getElementById('aiSmartSearchPanel');
+        const loader = document.getElementById('aiSmartSearchLoader');
+        const summaryEl = document.getElementById('aiSmartSearchSummary');
+        const filtersEl = document.getElementById('aiSmartSearchFilters');
+        const mapWrap = document.getElementById('aiSmartSearchMapWrap');
+        const mapCount = document.getElementById('aiSmartSearchMapCount');
+        const statusEl = document.getElementById('aiSmartSearchStatus');
+        const resultsEl = document.getElementById('aiSmartSearchResults');
+        const closeBtn = document.getElementById('aiSmartSearchClose');
+        let smartMap = null;
+        let smartMarkersLayer = null;
+
+        if (!form || !input || !panel) return;
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+                panel.classList.add('hidden');
+            });
+        }
+
+        function importMapPlaceAndNavigate(rawMapData, triggerEl) {
+            if (!rawMapData) return;
+            if (triggerEl) {
+                triggerEl.disabled = true;
+                triggerEl.textContent = 'Membuka...';
+            }
+            fetch('{{ route('places.import-or-create') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(rawMapData)
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data && data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                }
+            })
+            .catch(function () {
+                if (triggerEl) {
+                    triggerEl.disabled = false;
+                    triggerEl.textContent = 'Buka dari Peta →';
+                }
+            });
+        }
+
+        function renderSmartSearchMap(destinations) {
+            if (!mapWrap || typeof L === 'undefined') return;
+
+            const mappable = (destinations || []).filter(function (d) {
+                return Number.isFinite(Number(d.latitude)) && Number.isFinite(Number(d.longitude));
+            });
+
+            if (!mappable.length) {
+                mapWrap.classList.add('hidden');
+                return;
+            }
+
+            mapWrap.classList.remove('hidden');
+            if (mapCount) {
+                mapCount.textContent = mappable.length + ' titik lokasi';
+            }
+
+            if (!smartMap) {
+                smartMap = L.map('aiSmartSearchMap');
+                const isDark = document.documentElement.classList.contains('dark');
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors',
+                    className: isDark ? 'tripin-tiles-dark' : ''
+                }).addTo(smartMap);
+                smartMarkersLayer = L.layerGroup().addTo(smartMap);
+            } else {
+                smartMarkersLayer.clearLayers();
+            }
+
+            const bounds = [];
+            mappable.forEach(function (dest) {
+                const lat = Number(dest.latitude);
+                const lng = Number(dest.longitude);
+                bounds.push([lat, lng]);
+
+                const marker = L.circleMarker([lat, lng], {
+                    radius: 8,
+                    fillColor: dest.source === 'map' ? '#7c3aed' : '#059669',
+                    color: '#ffffff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.92
+                });
+
+                const popupNode = document.createElement('div');
+                popupNode.className = 'space-y-1 text-xs';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'font-bold text-slate-900 dark:text-white';
+                titleEl.textContent = dest.name;
+
+                const locEl = document.createElement('div');
+                locEl.className = 'text-[11px] text-slate-500 dark:text-slate-300';
+                locEl.textContent = dest.location_name + ' · ' + (dest.source_label || 'Katalog');
+
+                popupNode.appendChild(titleEl);
+                popupNode.appendChild(locEl);
+
+                if (dest.source === 'local' && dest.url) {
+                    const link = document.createElement('a');
+                    link.href = dest.url;
+                    link.className = 'inline-block mt-1 font-bold text-violet-600 dark:text-violet-400 hover:underline';
+                    link.textContent = 'Lihat Detail →';
+                    popupNode.appendChild(link);
+                } else if (dest.source === 'map' && dest.raw_map_data) {
+                    const importBtn = document.createElement('button');
+                    importBtn.type = 'button';
+                    importBtn.className = 'inline-block mt-1 font-bold text-violet-600 dark:text-violet-400 hover:underline';
+                    importBtn.textContent = 'Buka dari Peta →';
+                    importBtn.addEventListener('click', function () {
+                        importMapPlaceAndNavigate(dest.raw_map_data, importBtn);
+                    });
+                    popupNode.appendChild(importBtn);
+                }
+
+                marker.bindPopup(popupNode);
+                marker.addTo(smartMarkersLayer);
+            });
+
+            setTimeout(function () {
+                smartMap.invalidateSize();
+                if (bounds.length === 1) {
+                    smartMap.setView(bounds[0], 13);
+                } else if (bounds.length > 1) {
+                    smartMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
+                }
+            }, 120);
+        }
+
+        function runSmartSearch(queryText) {
+            const trimmed = (queryText || '').trim();
+            if (trimmed.length < 3) return;
+
+            panel.classList.remove('hidden');
+            summaryEl.textContent = '';
+            filtersEl.innerHTML = '';
+            resultsEl.innerHTML = '';
+            if (mapWrap) mapWrap.classList.add('hidden');
+            statusEl.classList.add('hidden');
+            if (loader) loader.classList.remove('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Mencari...';
+
+            fetch('{{ route('ai.smart-search') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query: trimmed })
+            })
+            .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, body: d }; }); })
+            .then(function (res) {
+                if (loader) loader.classList.add('hidden');
+
+                if (!res.ok || res.body.status !== 'success') {
+                    summaryEl.textContent = 'Pencarian Trippin Assistant belum dapat diproses.';
+                    statusEl.classList.remove('hidden');
+                    statusEl.textContent = (res.body && res.body.message) ? res.body.message : 'Silakan coba lagi.';
+                    return;
+                }
+
+                const data = res.body.data;
+                summaryEl.textContent = data.summary || '';
+                statusEl.classList.add('hidden');
+
+                const f = data.filters || {};
+                const badges = [];
+                if (f.category) badges.push('Kategori: ' + f.category);
+                if (f.location) badges.push('Lokasi: ' + f.location);
+                if (f.max_price) badges.push('Maks. Tiket: Rp ' + Number(f.max_price).toLocaleString('id-ID'));
+                if (Array.isArray(f.keywords) && f.keywords.length) badges.push('Kata kunci: ' + f.keywords.join(', '));
+
+                badges.forEach(function (label) {
+                    const span = document.createElement('span');
+                    span.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-700 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-slate-600';
+                    span.textContent = label;
+                    filtersEl.appendChild(span);
+                });
+
+                if (!data.destinations || !data.destinations.length) {
+                    statusEl.classList.remove('hidden');
+                    statusEl.textContent = 'Belum ditemukan lokasi yang cocok di katalog maupun peta OpenStreetMap. Coba perluas kata kunci pencarian.';
+                    return;
+                }
+
+                renderSmartSearchMap(data.destinations);
+
+                data.destinations.forEach(function (dest) {
+                    const isMapResult = dest.source === 'map';
+                    const card = document.createElement(isMapResult ? 'button' : 'a');
+                    if (isMapResult) {
+                        card.type = 'button';
+                    } else {
+                        card.href = dest.url;
+                    }
+                    card.className = 'w-[84%] shrink-0 snap-start sm:w-auto text-left bg-white dark:bg-slate-900/80 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition flex flex-col justify-between space-y-2';
+
+                    const top = document.createElement('div');
+                    top.className = 'space-y-1';
+
+                    const meta = document.createElement('div');
+                    meta.className = 'flex items-center justify-between gap-2 text-[11px] font-bold';
+                    const catSpan = document.createElement('span');
+                    catSpan.className = isMapResult
+                        ? 'px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 uppercase text-[10px]'
+                        : 'uppercase text-emerald-600 dark:text-emerald-400';
+                    catSpan.textContent = isMapResult ? 'OpenStreetMap' : dest.category;
+                    const rateSpan = document.createElement('span');
+                    rateSpan.className = isMapResult ? 'text-slate-400 dark:text-slate-500 text-[10px] uppercase' : 'text-amber-500';
+                    rateSpan.textContent = isMapResult ? dest.category : ('★ ' + (dest.average_rating > 0 ? dest.average_rating : 'Baru'));
+                    meta.appendChild(catSpan);
+                    meta.appendChild(rateSpan);
+
+                    const nameEl = document.createElement('h4');
+                    nameEl.className = 'font-bold text-slate-900 dark:text-white text-sm';
+                    nameEl.textContent = dest.name;
+
+                    const locEl = document.createElement('p');
+                    locEl.className = 'text-xs text-slate-500 dark:text-slate-400';
+                    locEl.textContent = dest.location_name;
+
+                    const descEl = document.createElement('p');
+                    descEl.className = 'text-xs text-slate-600 dark:text-slate-300 line-clamp-2';
+                    descEl.textContent = dest.match_reason || dest.description || '';
+
+                    top.appendChild(meta);
+                    top.appendChild(nameEl);
+                    top.appendChild(locEl);
+                    top.appendChild(descEl);
+
+                    const foot = document.createElement('div');
+                    foot.className = 'pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold';
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'text-slate-700 dark:text-slate-200';
+                    priceSpan.textContent = isMapResult
+                        ? 'Live Maps'
+                        : (dest.price_estimate ? 'Rp ' + Number(dest.price_estimate).toLocaleString('id-ID') : 'Gratis / N/A');
+                    const linkSpan = document.createElement('span');
+                    linkSpan.className = 'text-violet-600 dark:text-violet-400';
+                    linkSpan.textContent = isMapResult ? 'Buka dari Peta →' : 'Detail →';
+                    foot.appendChild(priceSpan);
+                    foot.appendChild(linkSpan);
+
+                    card.appendChild(top);
+                    card.appendChild(foot);
+
+                    if (isMapResult && dest.raw_map_data) {
+                        card.addEventListener('click', function () {
+                            importMapPlaceAndNavigate(dest.raw_map_data, linkSpan);
+                        });
+                    }
+
+                    resultsEl.appendChild(card);
+                });
+            })
+            .catch(function () {
+                if (loader) loader.classList.add('hidden');
+                summaryEl.textContent = 'Gagal menghubungi Trippin Assistant.';
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Silakan coba beberapa saat lagi.';
+            })
+            .finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'Tanya Trippin Assistant ✨';
+            });
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            runSmartSearch(input.value);
+        });
+
+        if (input.value.trim().length >= 3) {
+            runSmartSearch(input.value);
+        }
+    })();
+
+    @auth
+    // Rekomendasi Personal Trippin Assistant di halaman Katalog
+    (function () {
+        const panel = document.getElementById('catalogAiRecPanel');
+        const loader = document.getElementById('catalogAiRecLoader');
+        const grid = document.getElementById('catalogAiRecGrid');
+        const basisEl = document.getElementById('catalogAiRecBasis');
+        if (!panel || !grid) return;
+
+        fetch('{{ route('ai.recommendations') }}', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (payload) {
+                if (!payload || payload.status !== 'success' || !payload.data || !payload.data.recommendations || !payload.data.recommendations.length) {
+                    panel.classList.add('hidden');
+                    return;
+                }
+
+                if (basisEl && payload.data.basis) {
+                    basisEl.textContent = payload.data.basis;
+                }
+
+                grid.innerHTML = '';
+                payload.data.recommendations.forEach(function (item) {
+                    const card = document.createElement('a');
+                    card.href = item.url;
+                    card.className = 'w-[84%] shrink-0 snap-start md:w-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition space-y-1.5';
+
+                    const nameEl = document.createElement('h4');
+                    nameEl.className = 'font-bold text-slate-900 dark:text-white text-sm';
+                    nameEl.textContent = item.name;
+
+                    const locEl = document.createElement('p');
+                    locEl.className = 'text-[11px] font-semibold text-violet-600 dark:text-violet-400';
+                    locEl.textContent = item.location_name + ' · ' + item.category;
+
+                    const reasonEl = document.createElement('p');
+                    reasonEl.className = 'text-xs text-slate-600 dark:text-slate-300 leading-relaxed';
+                    reasonEl.textContent = item.reason;
+
+                    card.appendChild(nameEl);
+                    card.appendChild(locEl);
+                    card.appendChild(reasonEl);
+                    grid.appendChild(card);
+                });
+
+                if (loader) loader.classList.add('hidden');
+                grid.classList.remove('hidden');
+            })
+            .catch(function () {
+                panel.classList.add('hidden');
+            });
+    })();
+    @endauth
+    @endif
 });
 </script>
 @endsection

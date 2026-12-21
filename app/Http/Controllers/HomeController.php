@@ -6,11 +6,12 @@ use App\Models\Destination;
 use App\Models\Itinerary;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\DeepSeekService;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index(): View
+    public function index(DeepSeekService $deepSeekService): View
     {
         $featuredDestinations = Destination::with(['reviews'])
             ->withCount('reviews')
@@ -27,7 +28,7 @@ class HomeController extends Controller
 
         $slides = $this->heroSlides();
         $vibes = $this->vibeCollections();
-        $faqs = $this->faqs();
+        $faqs = $this->faqs($deepSeekService->isConfigured());
 
         return view('landing', compact('featuredDestinations', 'stats', 'slides', 'vibes', 'faqs'));
     }
@@ -134,9 +135,9 @@ class HomeController extends Controller
      *
      * @return array<int, array<string, string>>
      */
-    private function faqs(): array
+    private function faqs(bool $aiEnabled = false): array
     {
-        return [
+        $items = [
             [
                 'question' => 'Apakah Tripin gratis digunakan?',
                 'answer' => 'Ya. Kamu bisa mendaftar, menjelajahi katalog, dan menyusun rencana perjalanan tanpa biaya.',
@@ -158,5 +159,14 @@ class HomeController extends Controller
                 'answer' => 'Bisa. Kamu dapat mengatur destinasi per hari, mengubah urutan kunjungan, dan menambahkan catatan di setiap perhentian.',
             ],
         ];
+
+        if ($aiEnabled) {
+            $items[] = [
+                'question' => 'Bagaimana cara kerja Trippin Assistant?',
+                'answer' => 'Trippin Assistant membantu mencari destinasi dengan bahasa sehari-hari, merangkum ulasan pengunjung, menyusun itinerary otomatis dari katalog destinasi, serta menganalisis kepadatan jadwal, cuaca, budget, dan packing list.',
+            ];
+        }
+
+        return $items;
     }
 }

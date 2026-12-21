@@ -3,19 +3,31 @@
 @section('title', 'Edit Destinasi: ' . $destination->name . ' — Admin Tripin')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-4 sm:space-y-6">
     <!-- Breadcrumbs -->
     <nav class="flex items-center text-xs font-semibold text-slate-500 dark:text-slate-400 gap-2">
-        <a href="{{ route('admin.destinations.index') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">Admin Destinasi</a>
+        <a href="{{ route('admin.destinations.index') }}" class="shrink-0 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Admin Destinasi</a>
         <span>/</span>
         <span class="text-slate-800 dark:text-slate-200 truncate">Edit {{ $destination->name }}</span>
     </nav>
 
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-6 sm:p-10 space-y-8">
-        <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Edit Destinasi Wisata</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui data destinasi wisata dan simpan perubahan</p>
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs p-4 sm:p-10 space-y-4 sm:space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Edit Destinasi Wisata</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Perbarui data destinasi wisata dan simpan perubahan</p>
+            </div>
+            @if($aiEnabled)
+                <button type="button" id="adminAiAutofillBtn"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500 text-white text-xs font-bold shadow-xs transition shrink-0">
+                    <span id="adminAiAutofillLabel">Lengkapi — Trippin Assistant ✨</span>
+                </button>
+            @endif
         </div>
+        @if($aiEnabled)
+            <x-assistant-loader id="adminAiAutofillLoader" :compact="true" title="Trippin Assistant sedang memperbarui saran konten..." subtitle="Menyusun deskripsi, kategori, jam buka, dan estimasi tiket." />
+            <div id="adminAiAutofillFeedback" class="hidden px-4 py-3 rounded-xl text-xs font-semibold"></div>
+        @endif
 
         <form action="{{ route('admin.destinations.update', $destination) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
@@ -52,7 +64,7 @@
                 </div>
 
                 <!-- Coordinates Preset Helper & Interactive Map Picker -->
-                <div class="sm:col-span-2 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
+                <div class="sm:col-span-2 p-3 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <p class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <span>📍</span> Geser Pin atau Klik Peta untuk Menyesuaikan Koordinat:
@@ -167,6 +179,89 @@ document.addEventListener('DOMContentLoaded', function() {
             controlInput: false
         });
     }
+
+    @if($aiEnabled)
+    const aiBtn = document.getElementById('adminAiAutofillBtn');
+    const aiLabel = document.getElementById('adminAiAutofillLabel');
+    const aiLoader = document.getElementById('adminAiAutofillLoader');
+    const aiFeedback = document.getElementById('adminAiAutofillFeedback');
+
+    if (aiBtn) {
+        aiBtn.addEventListener('click', function () {
+            const nameVal = (document.getElementById('name')?.value || '').trim();
+            const locVal = (document.getElementById('location_name')?.value || '').trim();
+            const latVal = parseFloat(document.getElementById('latitude')?.value);
+            const lngVal = parseFloat(document.getElementById('longitude')?.value);
+
+            if (nameVal.length < 2) {
+                aiFeedback.className = 'px-4 py-3 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30';
+                aiFeedback.textContent = 'Isi Nama Destinasi terlebih dahulu.';
+                return;
+            }
+
+            aiBtn.disabled = true;
+            aiLabel.textContent = 'Memproses...';
+            aiFeedback.classList.add('hidden');
+            if (aiLoader) aiLoader.classList.remove('hidden');
+
+            fetch('{{ route('admin.ai.destinations.autofill') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: nameVal,
+                    location_name: locVal,
+                    latitude: Number.isFinite(latVal) ? latVal : null,
+                    longitude: Number.isFinite(lngVal) ? lngVal : null
+                })
+            })
+            .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+            .then(function (res) {
+                if (aiLoader) aiLoader.classList.add('hidden');
+
+                if (!res.ok || res.body.status !== 'success') {
+                    aiFeedback.className = 'px-4 py-3 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30';
+                    aiFeedback.textContent = (res.body && res.body.message) ? res.body.message : 'Gagal melengkapi dengan Trippin Assistant.';
+                    return;
+                }
+
+                const d = res.body.data;
+                const catEl = document.getElementById('category');
+                if (catEl && d.category) {
+                    if (catEl.tomselect) {
+                        catEl.tomselect.setValue(d.category);
+                    } else {
+                        catEl.value = d.category;
+                    }
+                }
+                if (document.getElementById('price_estimate') && d.price_estimate !== undefined) {
+                    document.getElementById('price_estimate').value = d.price_estimate;
+                }
+                if (document.getElementById('opening_hours') && d.opening_hours) {
+                    document.getElementById('opening_hours').value = d.opening_hours;
+                }
+                if (document.getElementById('description') && d.description) {
+                    document.getElementById('description').value = d.description;
+                }
+
+                aiFeedback.className = 'px-4 py-3 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
+                aiFeedback.textContent = 'Data destinasi berhasil diperbarui dari saran Trippin Assistant. Tinjau kembali lalu klik Perbarui Destinasi.';
+            })
+            .catch(function () {
+                if (aiLoader) aiLoader.classList.add('hidden');
+                aiFeedback.className = 'px-4 py-3 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30';
+                aiFeedback.textContent = 'Terjadi gangguan jaringan saat menghubungi Trippin Assistant.';
+            })
+            .finally(function () {
+                aiBtn.disabled = false;
+                aiLabel.textContent = 'Lengkapi — Trippin Assistant ✨';
+            });
+        });
+    }
+    @endif
 });
 
 function updateInputs(lat, lng) {

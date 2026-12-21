@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Destination extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     // SORTING DINAMIS: daftar pilihan urutan katalog
     public const SORT_OPTIONS = [
@@ -120,6 +121,10 @@ class Destination extends Model
 
     public function getAverageRatingAttribute(): float
     {
+        if (array_key_exists('reviews_avg_rating', $this->attributes)) {
+            return round((float) ($this->attributes['reviews_avg_rating'] ?? 0), 1);
+        }
+
         return round((float) ($this->reviews()->avg('rating') ?? 0), 1);
     }
 

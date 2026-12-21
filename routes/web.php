@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AiController as AdminAiController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\FavoriteController;
@@ -78,13 +81,46 @@ Route::middleware('auth')->group(function () {
 Route::get('/places/search', [PlaceSearchController::class, 'search'])->name('places.search');
 Route::post('/places/import-or-create', [PlaceSearchController::class, 'importOrCreate'])->name('places.import-or-create');
 
+// DeepSeek AI Features (hanya aktif jika DEEPSEEK_API_KEY diisi di .env)
+Route::middleware('deepseek.enabled')->group(function () {
+    Route::post('/ai/smart-search', [AiController::class, 'smartSearch'])
+        ->middleware('throttle:15,1')
+        ->name('ai.smart-search');
+    Route::get('/destinations/{destination:slug}/ai-review-summary', [AiController::class, 'reviewSummary'])
+        ->middleware('throttle:20,1')
+        ->name('ai.destinations.review-summary');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/ai/recommendations', [AiController::class, 'recommendations'])
+            ->middleware('throttle:15,1')
+            ->name('ai.recommendations');
+        Route::post('/itineraries/ai-generate', [AiController::class, 'generateItinerary'])
+            ->middleware('throttle:6,1')
+            ->name('ai.itineraries.generate');
+        Route::post('/itineraries/{itinerary}/ai-analyze', [AiController::class, 'analyzeItinerary'])
+            ->middleware('throttle:10,1')
+            ->name('ai.itineraries.analyze');
+    });
+});
+
 // Admin Routes (Role: admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Destinations & Maps Importer
+    // Dashboard Analytics JSON endpoint (Chart.js)
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.data');
+
+    // Destinations, Maps Importer, CSV Import/Export, Bulk Actions & Trash
     Route::get('/destinations/import-maps', [AdminDestinationController::class, 'importMaps'])->name('destinations.import-maps');
     Route::post('/destinations/import-maps', [AdminDestinationController::class, 'storeImportMaps'])->name('destinations.import-maps.store');
+    Route::get('/destinations/export', [AdminDestinationController::class, 'export'])->name('destinations.export');
+    Route::get('/destinations/import/template', [AdminDestinationController::class, 'downloadTemplate'])->name('destinations.import.template');
+    Route::post('/destinations/import', [AdminDestinationController::class, 'import'])->name('destinations.import');
+    Route::post('/destinations/bulk-action', [AdminDestinationController::class, 'bulkAction'])->name('destinations.bulk-action');
+    Route::get('/destinations/trash', [AdminDestinationController::class, 'trash'])->name('destinations.trash');
+    Route::delete('/destinations/trash/empty', [AdminDestinationController::class, 'emptyTrash'])->name('destinations.trash.empty');
+    Route::post('/destinations/trash/{id}/restore', [AdminDestinationController::class, 'restore'])->whereNumber('id')->name('destinations.restore');
+    Route::delete('/destinations/trash/{id}/force-delete', [AdminDestinationController::class, 'forceDelete'])->whereNumber('id')->name('destinations.force-delete');
     Route::get('/destinations', [AdminDestinationController::class, 'index'])->name('destinations.index');
     Route::get('/destinations/create', [AdminDestinationController::class, 'create'])->name('destinations.create');
     Route::post('/destinations', [AdminDestinationController::class, 'store'])->name('destinations.store');
@@ -110,4 +146,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Review Moderation
     Route::get('/reviews', [App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('reviews.index');
     Route::delete('/reviews/{review}', [App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // Admin DeepSeek AI Helpers (hanya aktif jika DEEPSEEK_API_KEY diisi di .env)
+    Route::middleware('deepseek.enabled')->prefix('ai')->name('ai.')->group(function () {
+        Route::post('/destinations/autofill', [AdminAiController::class, 'autofillDestination'])
+            ->middleware('throttle:15,1')
+            ->name('destinations.autofill');
+        Route::post('/reviews/moderate', [AdminAiController::class, 'moderateReviews'])
+            ->middleware('throttle:15,1')
+            ->name('reviews.moderate');
+    });
 });

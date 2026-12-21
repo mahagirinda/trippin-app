@@ -9,6 +9,7 @@ use App\Models\ItineraryExpense;
 use App\Models\ItineraryItem;
 use App\Models\User;
 use App\Services\MapsService;
+use App\Services\TravelAiService;
 use App\Services\WeatherService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -28,20 +29,31 @@ class ItineraryController extends Controller
 
     protected WeatherService $weatherService;
 
-    public function __construct(MapsService $mapsService, WeatherService $weatherService)
+    protected TravelAiService $travelAiService;
+
+    public function __construct(MapsService $mapsService, WeatherService $weatherService, TravelAiService $travelAiService)
     {
         $this->mapsService = $mapsService;
         $this->weatherService = $weatherService;
+        $this->travelAiService = $travelAiService;
     }
 
     public function index(): View
     {
-        $itineraries = Itinerary::where('user_id', Auth::id())
+        $user = Auth::user();
+        $itineraries = $user->itineraries()
             ->with(['items.destination'])
+            ->withSum('expenses', 'amount')
             ->latest()
+            ->latest('id')
             ->paginate(9);
 
-        return view('itineraries.index', compact('itineraries'));
+        $calendarTrips = $user->itineraries()
+            ->whereNotNull('start_date')
+            ->orderBy('start_date')
+            ->get(['id', 'title', 'start_date', 'end_date']);
+
+        return view('itineraries.index', compact('itineraries', 'calendarTrips'));
     }
 
     public function store(StoreItineraryRequest $request): RedirectResponse
@@ -105,6 +117,7 @@ class ItineraryController extends Controller
 
         $basemaps = config('tripin.basemaps', []);
         $defaultBasemap = (string) config('tripin.default_basemap', 'osm');
+        $aiAnalysis = $this->travelAiService->getCachedItineraryAnalysis($itinerary);
 
         return view('itineraries.show', compact(
             'itinerary',
@@ -112,9 +125,11 @@ class ItineraryController extends Controller
             'budgetBreakdown',
             'allDestinations',
             'budgetCategories',
+            'dayColors',
             'mapDays',
             'basemaps',
-            'defaultBasemap'
+            'defaultBasemap',
+            'aiAnalysis'
         ));
     }
 
@@ -166,26 +181,40 @@ class ItineraryController extends Controller
 
         $itemsByDay = $items->toBase()->groupBy('day_number');
 
-        $optimizedDays = 0;
+        $changes = [];
+        $savedKm = 0;
+        $hasRoute = false;
+        foreach ($itemsByDay as $dayItems) {
+            $route = $this->mapsService->optimizeDailyRoute($dayItems);
+            if ($route === null) {
+                continue;
+            }
 
-        DB::transaction(function () use ($itemsByDay, &$optimizedDays): void {
-            foreach ($itemsByDay as $dayItems) {
-                if ($dayItems->count() < 2) {
-                    continue;
-                }
+            $hasRoute = true;
+            if ($route['saved_km'] > 0) {
+                $changes[] = $route['items'];
+                $savedKm += $route['saved_km'];
+            }
+        }
 
-                $orderedItems = $this->mapsService->optimizeRouteNearestNeighbor($dayItems);
-                $previousItem = null;
+        if (! $hasRoute) {
+            return back()->with('info', 'Perlu minimal 3 destinasi berkoordinat dalam satu hari. Dua destinasi memiliki jarak yang sama di kedua arah.');
+        }
 
+        if (! $changes) {
+            return back()->with('info', 'Urutan tetap. Tidak ditemukan rute yang lebih pendek.');
+        }
+
+        DB::transaction(function () use ($changes): void {
+            foreach ($changes as $orderedItems) {
+                $previous = null;
                 foreach ($orderedItems as $index => $item) {
+                    $destination = $item->destination;
                     $travelMinutes = null;
-                    if ($previousItem && $previousItem->destination && $item->destination
-                        && $previousItem->destination->latitude !== null && $item->destination->latitude !== null) {
+                    if ($previous !== null) {
                         $distance = $this->mapsService->calculateDistance(
-                            (float) $previousItem->destination->latitude,
-                            (float) $previousItem->destination->longitude,
-                            (float) $item->destination->latitude,
-                            (float) $item->destination->longitude
+                            $previous->latitude, $previous->longitude,
+                            $destination->latitude, $destination->longitude
                         );
                         $travelMinutes = $this->mapsService->estimateTravelMinutes($distance);
                     }
@@ -194,19 +223,14 @@ class ItineraryController extends Controller
                         'order_in_day' => $index + 1,
                         'estimated_travel_minutes' => $travelMinutes,
                     ]);
-
-                    $previousItem = $item;
+                    $previous = $destination;
                 }
-
-                $optimizedDays++;
             }
         });
 
-        if ($optimizedDays === 0) {
-            return back()->with('info', 'Minimal 2 destinasi dalam satu hari diperlukan untuk optimasi rute.');
-        }
+        $scope = $targetDay !== null ? "hari ke-{$targetDay}" : 'untuk '.count($changes).' hari';
 
-        return back()->with('success', 'Rute berhasil dioptimalkan menggunakan algoritma Nearest Neighbor!');
+        return back()->with('success', "Rute {$scope} diperbarui. Jarak berkurang ".number_format($savedKm, 2, ',', '.').' km.');
     }
 
     public function print(Itinerary $itinerary): View
@@ -222,6 +246,7 @@ class ItineraryController extends Controller
             'dayRoutes' => $summary['dayRoutes'],
             'budgetBreakdown' => $summary['budgetBreakdown'],
             'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'aiAnalysis' => $this->travelAiService->getCachedItineraryAnalysis($itinerary),
             'generatedAt' => now(),
         ]);
     }
@@ -241,6 +266,7 @@ class ItineraryController extends Controller
             'dayRoutes' => $dayRoutes,
             'budgetBreakdown' => $budgetBreakdown,
             'budgetCategories' => ItineraryItem::BUDGET_CATEGORIES,
+            'aiAnalysis' => $this->travelAiService->getCachedItineraryAnalysis($itinerary),
             'generatedAt' => now(),
         ])->setPaper('a4', 'portrait');
 
@@ -404,6 +430,8 @@ class ItineraryController extends Controller
             'day_number' => $validated['day_number'] ?? null,
         ]);
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         return back()->with('success', 'Pengeluaran tambahan berhasil ditambahkan ke Budget Breakdown.');
     }
 
@@ -416,6 +444,7 @@ class ItineraryController extends Controller
         }
 
         $expense->delete();
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
 
         return back()->with('success', 'Pengeluaran tambahan berhasil dihapus.');
     }
@@ -581,6 +610,8 @@ class ItineraryController extends Controller
             'budget_category' => $validated['budget_category'] ?? 'tiket',
         ]);
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => 'success',
@@ -648,6 +679,8 @@ class ItineraryController extends Controller
             $item->update($updateData);
         }
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => 'success',
@@ -678,6 +711,8 @@ class ItineraryController extends Controller
                 ]);
         }
 
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Urutan destinasi berhasil diperbarui.',
@@ -698,6 +733,8 @@ class ItineraryController extends Controller
             ->where('day_number', $day)
             ->where('order_in_day', '>', $order)
             ->decrement('order_in_day');
+
+        $this->travelAiService->forgetItineraryAnalysisCache($itinerary->id);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
