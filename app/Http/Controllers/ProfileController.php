@@ -89,6 +89,7 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
         $validated = $request->validated();
+        $wasCreatingPassword = ! $user->hasPassword();
         $hadRememberCookie = $request->cookies->has(Auth::getRecallerName());
 
         $user->forceFill([
@@ -112,7 +113,9 @@ class ProfileController extends Controller
 
         AuditLog::record(
             event: 'password_changed',
-            description: 'Pengguna berhasil mengganti kata sandi akun.',
+            description: $wasCreatingPassword
+                ? 'Pengguna berhasil membuat kata sandi baru untuk akun Google.'
+                : 'Pengguna berhasil mengganti kata sandi akun.',
             user: $user,
             category: 'security',
             status: 'success',
@@ -121,11 +124,21 @@ class ProfileController extends Controller
         );
 
         return redirect()->route('profile.show')
-            ->with('success', 'Kata sandi Anda berhasil diperbarui dengan aman.');
+            ->with('success', $wasCreatingPassword
+                ? 'Kata sandi akun berhasil dibuat. Kini Anda juga dapat masuk menggunakan email dan kata sandi.'
+                : 'Kata sandi Anda berhasil diperbarui dengan aman.');
     }
 
     public function revokeOtherSessions(Request $request): RedirectResponse
     {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $user->hasPassword()) {
+            return redirect()->route('profile.show')
+                ->with('error', 'Buat kata sandi akun terlebih dahulu sebelum mencabut semua sesi perangkat lain sekaligus.');
+        }
+
         $validated = $request->validate([
             'revoke_password' => ['required', 'string', 'current_password'],
         ], [
@@ -133,8 +146,6 @@ class ProfileController extends Controller
             'revoke_password.current_password' => 'Kata sandi konfirmasi tidak sesuai.',
         ]);
 
-        /** @var User $user */
-        $user = $request->user();
         $currentSessionId = $request->session()->getId();
 
         Auth::logoutOtherDevices($validated['revoke_password']);

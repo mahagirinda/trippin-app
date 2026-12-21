@@ -152,6 +152,7 @@ class AuditLog extends Model
             'login_success' => 'Login Berhasil',
             'login_failed' => 'Login Gagal',
             'login_blocked' => 'Login Diblokir (Akun Ditangguhkan)',
+            'google_auth_failed' => 'Autentikasi Google Gagal',
             'account_locked' => 'Akun Ditangguhkan Sementara',
             'register' => 'Registrasi Akun',
             'logout' => 'Logout',

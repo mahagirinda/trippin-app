@@ -52,6 +52,21 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function hasPassword(): bool
+    {
+        return ! empty($this->password);
+    }
+
+    public function getAuthPassword(): string
+    {
+        return (string) ($this->password ?? '');
+    }
+
+    public function hasGoogleAccount(): bool
+    {
+        return ! empty($this->google_id);
+    }
+
     public function isLocked(): bool
     {
         return $this->locked_until !== null && $this->locked_until->isFuture();
@@ -128,11 +143,15 @@ class User extends Authenticatable
 
     public function avatarUrl(): ?string
     {
-        if (empty($this->avatar)) {
-            return null;
+        if (! empty($this->avatar)) {
+            return asset('storage/'.$this->avatar);
         }
 
-        return asset('storage/'.$this->avatar);
+        if (! empty($this->google_avatar) && str_starts_with($this->google_avatar, 'https://')) {
+            return $this->google_avatar;
+        }
+
+        return null;
     }
 
     public function destinations(): HasMany

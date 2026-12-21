@@ -42,4 +42,16 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the user registered via Google OAuth without a local password.
+     */
+    public function googleOnly(?string $googleId = null, ?string $googleAvatar = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'password' => null,
+            'google_id' => $googleId ?? 'google-'.fake()->unique()->numerify('##########'),
+            'google_avatar' => $googleAvatar ?? 'https://lh3.googleusercontent.com/a/default-user',
+        ]);
+    }
 }

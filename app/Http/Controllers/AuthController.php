@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\GoogleOAuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,13 +16,17 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(public GoogleOAuthService $googleOAuth) {}
+
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->intended(route('destinations.index'));
         }
 
-        return view('auth.login');
+        return view('auth.login', [
+            'googleAuthEnabled' => $this->googleOAuth->isConfigured(),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -178,7 +183,9 @@ class AuthController extends Controller
             return redirect()->intended(route('destinations.index'));
         }
 
-        return view('auth.register');
+        return view('auth.register', [
+            'googleAuthEnabled' => $this->googleOAuth->isConfigured(),
+        ]);
     }
 
     public function register(Request $request): RedirectResponse
