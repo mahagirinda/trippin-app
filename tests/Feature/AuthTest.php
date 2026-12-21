@@ -17,6 +17,30 @@ class AuthTest extends TestCase
         $this->get('/register')->assertStatus(200);
     }
 
+    public function test_login_page_shows_demo_credentials_outside_production(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertStatus(200)
+            ->assertSee('Akun Uji Coba Cepat (Klik untuk Isi)')
+            ->assertSee('admin@tripin.test')
+            ->assertSee('user@tripin.test')
+            ->assertSee('fillCredentials', false);
+    }
+
+    public function test_login_page_hides_demo_credentials_in_production(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        $response = $this->get('/login');
+
+        $response->assertStatus(200)
+            ->assertDontSee('Akun Uji Coba Cepat')
+            ->assertDontSee('admin@tripin.test')
+            ->assertDontSee('user@tripin.test')
+            ->assertDontSee('fillCredentials', false);
+    }
+
     public function test_user_can_register_with_default_user_role(): void
     {
         $response = $this->post('/register', [

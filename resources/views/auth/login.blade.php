@@ -167,22 +167,24 @@
                 </button>
             </form>
 
-            <!-- Quick Demo Credentials Picker -->
-            <div class="pt-5 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
-                <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Akun Uji Coba Cepat (Klik untuk Isi)</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="fillCredentials('admin@tripin.test', 'password')"
-                        class="p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-500/10 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 text-left transition group">
-                        <p class="text-xs font-bold text-indigo-900 dark:text-indigo-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-100">Akun Admin</p>
-                        <p class="text-[10px] text-indigo-500 dark:text-indigo-300 truncate">admin@tripin.test</p>
-                    </button>
-                    <button type="button" onclick="fillCredentials('user@tripin.test', 'password')"
-                        class="p-3 rounded-2xl border border-emerald-100 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 text-left transition group">
-                        <p class="text-xs font-bold text-emerald-900 dark:text-emerald-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-100">Akun Wisatawan</p>
-                        <p class="text-[10px] text-emerald-500 dark:text-emerald-300 truncate">user@tripin.test</p>
-                    </button>
+            @unless (app()->isProduction())
+                <!-- Quick Demo Credentials Picker -->
+                <div class="pt-5 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
+                    <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Akun Uji Coba Cepat (Klik untuk Isi)</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="fillCredentials('admin@tripin.test', 'password')"
+                            class="p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-500/10 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 text-left transition group">
+                            <p class="text-xs font-bold text-indigo-900 dark:text-indigo-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-100">Akun Admin</p>
+                            <p class="text-[10px] text-indigo-500 dark:text-indigo-300 truncate">admin@tripin.test</p>
+                        </button>
+                        <button type="button" onclick="fillCredentials('user@tripin.test', 'password')"
+                            class="p-3 rounded-2xl border border-emerald-100 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 text-left transition group">
+                            <p class="text-xs font-bold text-emerald-900 dark:text-emerald-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-100">Akun Wisatawan</p>
+                            <p class="text-[10px] text-emerald-500 dark:text-emerald-300 truncate">user@tripin.test</p>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            @endunless
 
             <!-- Footer Switch -->
             <div class="text-center pt-2 space-y-2">
@@ -202,10 +204,12 @@
     </div>
 </div>
 
+@unless (app()->isProduction())
 <script>
 function fillCredentials(email, password) {
     document.getElementById('email').value = email;
     document.getElementById('password').value = password;
 }
 </script>
+@endunless
 @endsection
