@@ -18,13 +18,14 @@ class FavoriteController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $validated = $request->validate([
-            'q' => ['nullable', 'string', 'max:120'],
-            'folder' => ['nullable', 'string', 'max:32'],
-        ]);
+        $rawSearch = $request->query('q');
+        $search = is_string($rawSearch) ? mb_substr(trim($rawSearch), 0, 120) : '';
 
-        $search = $validated['q'] ?? '';
-        $requestedFolder = $validated['folder'] ?? 'all';
+        $rawFolder = $request->query('folder');
+        $requestedFolder = is_string($rawFolder) ? mb_substr(trim($rawFolder), 0, 32) : 'all';
+        if ($requestedFolder === '') {
+            $requestedFolder = 'all';
+        }
 
         $folders = $user->favoriteFolders()
             ->withCount([
@@ -57,7 +58,7 @@ class FavoriteController extends Controller
         }
 
         $favorites = $user->favorites()
-            ->with(['destination', 'folder'])
+            ->with(['destination.images', 'folder'])
             ->whereHas('destination')
             ->when($activeFolder === 'uncategorized', function (Builder $query): void {
                 $query->whereNull('favorite_folder_id');
@@ -119,11 +120,16 @@ class FavoriteController extends Controller
 
             $folderId = $validated['favorite_folder_id'] ?? null;
 
-            Favorite::create([
-                'user_id' => $user->id,
-                'destination_id' => $destination->id,
-                'favorite_folder_id' => $folderId,
-            ]);
+            $createdFavorite = Favorite::firstOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'destination_id' => $destination->id,
+                ],
+                [
+                    'favorite_folder_id' => $folderId,
+                ]
+            );
+            $folderId = $createdFavorite->favorite_folder_id;
             $favorited = true;
             $message = 'Destinasi ditambahkan ke favorit!';
         }

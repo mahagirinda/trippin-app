@@ -76,7 +76,8 @@
                         <!-- Favorite Action Button -->
                         @auth
                             <button type="button" onclick="toggleFavorite(this, '{{ $destination->slug }}')"
-                                class="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900 transition shadow-2xs">
+                                aria-pressed="{{ $isFavorited ? 'true' : 'false' }}"
+                                class="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold transition shadow-2xs cursor-pointer {{ $isFavorited ? 'border-rose-200 dark:border-rose-500/40 bg-rose-50/70 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900' }}">
                                 <svg class="w-4 h-4 {{ $isFavorited ? 'fill-rose-500 text-rose-500' : 'text-slate-400' }}" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
                                 </svg>
@@ -236,12 +237,12 @@
                     @if($multiDayForecast['available'] && count($multiDayForecast['days']) > 3)
                         @php $totalForecastDays = count($multiDayForecast['days']); @endphp
                         <div class="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200/70 dark:border-slate-700" role="group" aria-label="Pilih rentang hari prakiraan">
-                            <button type="button" data-forecast-range="3" onclick="setDestinationForecastRange(3)"
-                                class="forecast-range-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                            <button type="button" data-compact-btn data-forecast-range="3" onclick="setDestinationForecastRange(3)"
+                                class="forecast-range-btn px-2 py-1 rounded-md text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
                                 3 Hari
                             </button>
-                            <button type="button" data-forecast-range="{{ $totalForecastDays }}" onclick="setDestinationForecastRange({{ $totalForecastDays }})"
-                                class="forecast-range-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition">
+                            <button type="button" data-compact-btn data-forecast-range="{{ $totalForecastDays }}" onclick="setDestinationForecastRange({{ $totalForecastDays }})"
+                                class="forecast-range-btn px-2 py-1 rounded-md text-[10px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition cursor-pointer">
                                 {{ $totalForecastDays }} Hari
                             </button>
                         </div>
@@ -332,12 +333,13 @@
                 @foreach($nearbyDestinations as $entry)
                     @php
                         $nearbyDest = $entry['destination'];
+                        $nearbyImage = $nearbyDest->primaryImageUrl();
                         $nearbyRating = round((float) ($nearbyDest->reviews_avg_rating ?? 0), 1);
                     @endphp
                     <article class="group rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900/80 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:shadow-md transition overflow-hidden flex flex-col">
                         <a href="{{ route('destinations.show', $nearbyDest) }}" class="relative h-32 bg-slate-100 dark:bg-slate-700 overflow-hidden block">
-                            @if($nearbyDest->cover_image)
-                                <img src="{{ asset('storage/' . $nearbyDest->cover_image) }}" alt="{{ $nearbyDest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            @if($nearbyImage)
+                                <img src="{{ $nearbyImage }}" alt="{{ $nearbyDest->name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/20 flex items-center justify-center">
                                     <span class="text-4xl">
@@ -511,7 +513,7 @@
                     @endphp
                     <a href="{{ $allFilterUrl }}"
                         aria-current="{{ $activeRatingFilter === null ? 'true' : 'false' }}"
-                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $activeRatingFilter === null ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-2xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400' }}">
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition {{ $activeRatingFilter === null ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400' }}">
                         Semua ({{ $totalReviewsCount }})
                     </a>
                     @for($star = 5; $star >= 1; $star--)
@@ -590,7 +592,7 @@
                     </div>
 
                     @if($rev->comment)
-                        <p class="text-sm sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed sm:pl-12">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed sm:pl-12">
                             {{ $rev->comment }}
                         </p>
                     @endif
@@ -744,7 +746,7 @@
                         @foreach($existingPhotos as $photo)
                             <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 aspect-square" data-existing-photo-id="{{ $photo->id }}">
                                 <img src="{{ $photo->url }}" alt="Foto ulasan tersimpan" class="w-full h-full object-cover transition">
-                                <button type="button" onclick="toggleRemoveExistingPhoto({{ $photo->id }}, this)"
+                                <button type="button" data-compact-btn onclick="toggleRemoveExistingPhoto({{ $photo->id }}, this)"
                                     class="absolute top-1.5 right-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-600/90 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
                                     Hapus
                                 </button>
@@ -966,6 +968,9 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function toggleFavorite(button, slug) {
+    if (button.disabled) return;
+    button.disabled = true;
+
     fetch(`/destinations/${slug}/favorite`, {
         method: 'POST',
         headers: {
@@ -981,7 +986,16 @@ function toggleFavorite(button, slug) {
     .then(data => {
         const svg = button.querySelector('svg');
         const span = button.querySelector('span');
-        if (data.favorited) {
+        const favorited = Boolean(data.favorited);
+
+        button.setAttribute('aria-pressed', favorited ? 'true' : 'false');
+        button.className = 'inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold transition shadow-2xs cursor-pointer ' + (
+            favorited
+                ? 'border-rose-200 dark:border-rose-500/40 bg-rose-50/70 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900'
+        );
+
+        if (favorited) {
             svg.classList.add('fill-rose-500', 'text-rose-500');
             svg.classList.remove('text-slate-400');
             if (span) span.textContent = 'Tersimpan';
@@ -990,8 +1004,20 @@ function toggleFavorite(button, slug) {
             svg.classList.add('text-slate-400');
             if (span) span.textContent = 'Favorit';
         }
+
+        if (window.showToast && data.message) {
+            window.showToast(data.message, 'success', 2500);
+        }
     })
-    .catch(err => console.error(err));
+    .catch(err => {
+        console.error(err);
+        if (window.showToast) {
+            window.showToast('Gagal memperbarui status favorit. Coba lagi.', 'error');
+        }
+    })
+    .finally(() => {
+        button.disabled = false;
+    });
 }
 
 function submitAddToItinerary(event) {
@@ -1122,7 +1148,8 @@ document.addEventListener('DOMContentLoaded', function() {
 // === Review Modal, Dropzone Upload Preview, Lightbox & Helpful Vote AJAX ===
 const MAX_REVIEW_PHOTOS = 3;
 const MAX_REVIEW_PHOTO_BYTES = 2 * 1024 * 1024;
-const ALLOWED_REVIEW_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_REVIEW_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_REVIEW_PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
 
 let selectedReviewFiles = [];
 const markedRemovePhotoIds = new Set();
@@ -1191,6 +1218,7 @@ function renderReviewPhotoPreviews() {
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
+        removeBtn.dataset.compactBtn = '';
         removeBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-sm transition cursor-pointer';
         removeBtn.setAttribute('aria-label', 'Hapus foto ' + file.name);
         removeBtn.textContent = '×';
@@ -1220,7 +1248,12 @@ function addReviewFiles(fileList) {
     const errors = [];
 
     files.forEach((file) => {
-        if (!ALLOWED_REVIEW_PHOTO_TYPES.includes(file.type)) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const isAllowedType = file.type
+            ? ALLOWED_REVIEW_PHOTO_TYPES.includes(file.type.toLowerCase())
+            : ALLOWED_REVIEW_PHOTO_EXTS.includes(ext);
+
+        if (!isAllowedType) {
             errors.push(`"${file.name}" bukan format JPG, PNG, atau WEBP.`);
             return;
         }
@@ -1388,7 +1421,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const dropzone = document.getElementById('reviewDropzone');
     const fileInput = document.getElementById('reviewPhotosInput');
     if (dropzone && fileInput) {
-        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('click', (event) => event.stopPropagation());
+        dropzone.addEventListener('click', (event) => {
+            if (event.target === fileInput) return;
+            fileInput.click();
+        });
         dropzone.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();

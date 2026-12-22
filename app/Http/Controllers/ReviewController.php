@@ -131,7 +131,7 @@ class ReviewController extends Controller
             $voted = false;
             $message = 'Tanda "Membantu" dibatalkan.';
         } else {
-            ReviewVote::create([
+            ReviewVote::firstOrCreate([
                 'review_id' => $review->id,
                 'user_id' => $user->id,
             ]);

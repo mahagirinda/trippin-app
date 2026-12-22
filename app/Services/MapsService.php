@@ -89,6 +89,7 @@ class MapsService
             : 180.0;
 
         $query = Destination::query()
+            ->with(['images'])
             ->withAvg('reviews', 'rating')
             ->whereKeyNot($origin->id)
             ->whereNotNull('latitude')

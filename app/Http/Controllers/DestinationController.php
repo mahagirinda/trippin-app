@@ -207,59 +207,61 @@ class DestinationController extends Controller
 
     public function show(Request $request, Destination $destination, WeatherService $weatherService, MapsService $mapsService): View
     {
-       $destination->load(['creator', 'images']);
+        $destination->load(['creator', 'images'])->loadAvg('reviews', 'rating');
 
-       $allReviews = $destination->reviews()->select(['id', 'user_id', 'rating', 'comment'])->get();
-       $totalReviewsCount = $allReviews->count();
-       $commentedReviewsCount = $allReviews->filter(fn ($review): bool => filled($review->comment))->count();
+        $allReviews = $destination->reviews()->select(['id', 'user_id', 'rating', 'comment'])->get();
+        $totalReviewsCount = $allReviews->count();
+        $commentedReviewsCount = $allReviews->filter(fn ($review): bool => filled($review->comment))->count();
 
-       $ratingBreakdown = [];
-       for ($star = 5; $star >= 1; $star--) {
-           $count = $allReviews->where('rating', $star)->count();
-           $ratingBreakdown[$star] = [
-               'count' => $count,
-               'percent' => $totalReviewsCount > 0 ? (int) round(($count / $totalReviewsCount) * 100) : 0,
-           ];
-       }
+        $ratingBreakdown = [];
+        for ($star = 5; $star >= 1; $star--) {
+            $count = $allReviews->where('rating', $star)->count();
+            $ratingBreakdown[$star] = [
+                'count' => $count,
+                'percent' => $totalReviewsCount > 0 ? (int) round(($count / $totalReviewsCount) * 100) : 0,
+            ];
+        }
 
-       $requestedRating = $request->query('rating');
-       $activeRatingFilter = null;
-       if (is_numeric($requestedRating)) {
-           $ratingInt = (int) $requestedRating;
-           if ($ratingInt >= 1 && $ratingInt <= 5) {
-               $activeRatingFilter = $ratingInt;
-           }
-       }
+        $requestedRating = $request->query('rating');
+        $activeRatingFilter = null;
+        if (is_scalar($requestedRating) && is_numeric($requestedRating)) {
+            $ratingInt = (int) $requestedRating;
+            if ($ratingInt >= 1 && $ratingInt <= 5) {
+                $activeRatingFilter = $ratingInt;
+            }
+        }
 
-       $requestedSort = (string) $request->query('sort', 'latest');
-       $activeSort = in_array($requestedSort, ['latest', 'helpful'], true) ? $requestedSort : 'latest';
+        $requestedSort = $request->query('sort');
+        $activeSort = is_string($requestedSort) && in_array($requestedSort, ['latest', 'helpful'], true)
+            ? $requestedSort
+            : 'latest';
 
-       $reviewsQuery = $destination->reviews()
-           ->with(['user', 'photos'])
-           ->withCount('votes')
-           ->when($activeRatingFilter !== null, function ($query) use ($activeRatingFilter): void {
-               $query->where('rating', $activeRatingFilter);
-           });
+        $reviewsQuery = $destination->reviews()
+            ->with(['user', 'photos'])
+            ->withCount('votes')
+            ->when($activeRatingFilter !== null, function ($query) use ($activeRatingFilter): void {
+                $query->where('rating', $activeRatingFilter);
+            });
 
-       if ($activeSort === 'helpful') {
-           $reviewsQuery->orderByDesc('votes_count')->latest()->latest('id');
-       } else {
-           $reviewsQuery->latest()->latest('id');
-       }
+        if ($activeSort === 'helpful') {
+            $reviewsQuery->orderByDesc('votes_count')->latest()->latest('id');
+        } else {
+            $reviewsQuery->latest()->latest('id');
+        }
 
-       $reviews = $reviewsQuery->get();
+        $reviews = $reviewsQuery->get();
 
-       $userVotedReviewIds = [];
-       if (Auth::check() && $reviews->isNotEmpty()) {
-           $userVotedReviewIds = Auth::user()->reviewVotes()
-               ->whereIn('review_id', $reviews->pluck('id'))
-               ->pluck('review_id')
-               ->all();
-       }
+        $userVotedReviewIds = [];
+        if (Auth::check() && $reviews->isNotEmpty()) {
+            $userVotedReviewIds = Auth::user()->reviewVotes()
+                ->whereIn('review_id', $reviews->pluck('id'))
+                ->pluck('review_id')
+                ->all();
+        }
 
-       $userReview = Auth::check()
-           ? $destination->reviews()->with('photos')->where('user_id', Auth::id())->first()
-           : null;
+        $userReview = Auth::check()
+            ? $destination->reviews()->with('photos')->where('user_id', Auth::id())->first()
+            : null;
 
         $weather = $weatherService->getCurrentWeather(
             (float) $destination->latitude,

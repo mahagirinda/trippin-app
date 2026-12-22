@@ -28,7 +28,7 @@
                         <label for="search-favorites" class="sr-only">Cari berdasarkan nama, lokasi, atau kategori</label>
                         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                         <input type="search" name="q" value="{{ $search }}" maxlength="120" id="search-favorites" placeholder="Cari favorit"
-                            class="w-full h-11 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 pl-10 pr-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-hidden">
+                            class="w-full h-11 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 pl-10 pr-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-hidden">
                     </div>
                     <button type="submit" class="h-11 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer">Cari</button>
                 </form>
@@ -54,14 +54,14 @@
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('favorites.index', array_filter(['q' => $search !== '' ? $search : null])) }}"
                 aria-current="{{ $activeFolder === 'all' ? 'true' : 'false' }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $activeFolder === 'all' ? 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-900 dark:border-emerald-600 shadow-2xs' : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400' }}">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $activeFolder === 'all' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400' }}">
                 <span>Semua Favorit</span>
                 <span id="folder-count-all" class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums {{ $activeFolder === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' }}">{{ $allFavoritesCount }}</span>
             </a>
 
             <a href="{{ route('favorites.index', array_filter(['folder' => 'uncategorized', 'q' => $search !== '' ? $search : null])) }}"
                 aria-current="{{ $activeFolder === 'uncategorized' ? 'true' : 'false' }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $activeFolder === 'uncategorized' ? 'bg-slate-900 dark:bg-emerald-600 text-white border-slate-900 dark:border-emerald-600 shadow-2xs' : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400' }}">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $activeFolder === 'uncategorized' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400' }}">
                 <span>Tanpa Folder</span>
                 <span id="folder-count-uncategorized" class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums {{ $activeFolder === 'uncategorized' ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' }}">{{ $uncategorizedCount }}</span>
             </a>
@@ -128,9 +128,10 @@
                         <article id="fav-card-{{ $dest->id }}" data-favorite-id="{{ $fav->id }}" data-folder-id="{{ $fav->favorite_folder_id ?? '' }}"
                             class="group relative bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between lg:grid lg:grid-cols-[32%_1fr] lg:grid-rows-[1fr_auto]">
                             <div class="lg:contents">
+                                @php $destImage = $dest->primaryImageUrl(); @endphp
                                 <div class="relative h-36 sm:h-48 lg:h-auto lg:row-span-2 lg:min-h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                                    @if($dest->cover_image)
-                                        <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" loading="lazy" class="lg:absolute lg:inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    @if($destImage)
+                                        <img src="{{ $destImage }}" alt="{{ $dest->name }}" loading="lazy" class="lg:absolute lg:inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                                     @else
                                         <div class="w-full h-full bg-gradient-to-br from-rose-500/15 via-emerald-600/15 to-sky-600/25 flex items-center justify-center group-hover:scale-105 transition duration-500">
                                             <span class="text-4xl">
@@ -239,9 +240,13 @@
             </aside>
         </div>
     @elseif($search !== '')
-        <div class="rounded-3xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 p-8 text-center space-y-2">
-            <h2 class="font-bold">Tidak ada favorit yang cocok</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Coba nama, lokasi, atau kategori lain.</p>
+        <div class="bg-white dark:bg-slate-800 rounded-3xl px-5 py-8 sm:p-12 text-center border border-slate-200/80 dark:border-slate-700 space-y-4 max-w-md mx-auto">
+            <div class="text-4xl">🔍</div>
+            <h2 class="text-lg font-bold text-slate-800 dark:text-white">Tidak ada favorit yang cocok</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Coba kata kunci nama destinasi, lokasi, atau kategori lain.</p>
+            <a href="{{ route('favorites.index', array_filter(['folder' => $activeFolder !== 'all' ? $activeFolder : null])) }}" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                Reset Pencarian
+            </a>
         </div>
     @elseif($activeFolderModel || $activeFolder === 'uncategorized')
         <div class="bg-white dark:bg-slate-800 rounded-3xl px-5 py-8 sm:p-12 text-center border border-slate-200/80 dark:border-slate-700 space-y-4 max-w-md mx-auto">
@@ -280,30 +285,41 @@
             </button>
         </div>
 
+        @if($errors->hasAny(['name', 'description', 'color']))
+            <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 space-y-1">
+                @foreach(['name', 'description', 'color'] as $field)
+                    @error($field)
+                        <p>• {{ $message }}</p>
+                    @enderror
+                @endforeach
+            </div>
+        @endif
+
         <form id="folderForm" action="{{ route('favorites.folders.store') }}" method="POST" class="space-y-4">
             @csrf
-            <input type="hidden" id="folderFormMethod" name="_method" value="POST">
+            <input type="hidden" id="folderFormMethod" name="_method" value="{{ old('_method', 'POST') }}">
 
             <div>
                 <label for="folderNameInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama Folder</label>
-                <input type="text" id="folderNameInput" name="name" required maxlength="80"
+                <input type="text" id="folderNameInput" name="name" value="{{ old('name') }}" required maxlength="80"
                     placeholder="mis. Trip Akhir Tahun, Wisata Romantis, Rencana Solo Trip"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
             </div>
 
             <div>
                 <label for="folderDescriptionInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Deskripsi Singkat (Opsional)</label>
                 <textarea id="folderDescriptionInput" name="description" rows="2" maxlength="200"
                     placeholder="Catatan singkat rencana liburan untuk folder ini..."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden"></textarea>
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">{{ old('description') }}</textarea>
             </div>
 
             <div>
                 <span class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Warna Aksen</span>
                 <div class="flex flex-wrap gap-2">
+                    @php $selectedColor = old('color', 'emerald'); @endphp
                     @foreach($folderColors as $colorKey => $colorMeta)
                         <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 has-checked:border-emerald-500 has-checked:ring-2 has-checked:ring-emerald-500/30 transition">
-                            <input type="radio" name="color" value="{{ $colorKey }}" {{ $colorKey === 'emerald' ? 'checked' : '' }} class="sr-only">
+                            <input type="radio" name="color" value="{{ $colorKey }}" {{ $selectedColor === $colorKey ? 'checked' : '' }} class="sr-only">
                             <span class="w-3.5 h-3.5 rounded-full {{ $colorMeta['dot'] }}"></span>
                             <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">{{ $colorMeta['label'] }}</span>
                         </label>
@@ -343,6 +359,7 @@
     </div>
 </dialog>
 
+@push('scripts')
 <script>
 const ACTIVE_FOLDER_KEY = @json($activeFolder);
 const STORE_FOLDER_URL = @json(route('favorites.folders.store'));
@@ -358,11 +375,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 map.invalidateSize();
                 return;
             }
-            map = window.TripinMap.initFavoritesMap({
-                mapEl,
-                basemaps: @json($basemaps),
-                defaultBasemap: @json($defaultBasemap),
-            });
+            if (window.TripinMap && typeof window.TripinMap.initFavoritesMap === 'function') {
+                map = window.TripinMap.initFavoritesMap({
+                    mapEl,
+                    basemaps: @json($basemaps),
+                    defaultBasemap: @json($defaultBasemap),
+                });
+            } else {
+                mapEl.classList.add('hidden');
+                document.getElementById('favorites-map-fallback')?.classList.remove('hidden');
+            }
         }
 
         desktop.addEventListener('change', showDesktopMap);
@@ -375,6 +397,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (event.target === modal) modal.close();
         });
     });
+
+    @if($errors->hasAny(['name', 'description', 'color']))
+        document.getElementById('folderModal')?.showModal();
+    @endif
 });
 
 function openCreateFolderModal() {
@@ -535,4 +561,5 @@ async function removeFavorite(button) {
     }
 }
 </script>
+@endpush
 @endsection

@@ -121,7 +121,11 @@
                                 </span>
                             </td>
                             <td data-label="Komentar" class="py-3.5 px-4 align-top max-w-md space-y-1.5">
-                                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"{{ $rev->comment }}"</p>
+                                @if(filled($rev->comment))
+                                    <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"{{ $rev->comment }}"</p>
+                                @else
+                                    <p class="text-xs text-slate-400 dark:text-slate-500 italic">Tanpa komentar tertulis.</p>
+                                @endif
                                 @if($rev->photos->isNotEmpty())
                                     <div class="flex flex-wrap gap-1.5 pt-1">
                                         @foreach($rev->photos as $photo)

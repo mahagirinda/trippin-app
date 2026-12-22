@@ -330,4 +330,25 @@ class ReviewTest extends TestCase
                 'Ulasan Paling Membantu',
             ]);
     }
+
+    public function test_destination_page_handles_malformed_review_query_params_and_admin_handles_empty_comment(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Review::create([
+            'user_id' => $this->user->id,
+            'destination_id' => $this->destination->id,
+            'rating' => 4,
+            'comment' => null,
+        ]);
+
+        $this->get("/destinations/{$this->destination->slug}?sort[]=helpful&rating[]=5")
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->get(route('admin.reviews.index'))
+            ->assertOk()
+            ->assertSee('Tanpa komentar tertulis.')
+            ->assertDontSee('leading-relaxed">""</p>', false);
+    }
 }

@@ -3,6 +3,7 @@
 
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
+@source '../../app/Models/FavoriteFolder.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -360,14 +361,15 @@ html.dark {
         line-height: 2.75rem;
     }
 
-    :where(main, header) button:where([type="submit"], [type="button"]):not([data-carousel-dot], .tripin-locate-btn) {
+    :where(main, header) button:where([type="submit"], [type="button"]):not([data-carousel-dot], [data-compact-btn], .tripin-locate-btn) {
         min-height: 2.75rem;
         min-width: 2.75rem;
     }
 }
 
 /* Dialog perjalanan tetap dapat digulir saat papan ketik terbuka. */
-html:has(.trip-dialog[open]) {
+html:has(.trip-dialog[open]),
+html:has(#reviewPhotoLightbox[open]) {
     overflow: hidden;
 }
 

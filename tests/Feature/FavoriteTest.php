@@ -178,4 +178,17 @@ class FavoriteTest extends TestCase
             ->deleteJson(route('favorites.folders.destroy', $otherFolder))
             ->assertForbidden();
     }
+
+    public function test_favorites_index_handles_malformed_query_params_and_renders_external_gallery_images(): void
+    {
+        $externalUrl = 'https://images.example.com/bromo-sunrise.jpg';
+        $this->destination->update(['cover_image' => $externalUrl]);
+        $this->user->favorites()->create(['destination_id' => $this->destination->id]);
+
+        $this->actingAs($this->user)
+            ->get('/favorites?q[]=invalid&folder[]=999')
+            ->assertOk()
+            ->assertSee($externalUrl, false)
+            ->assertDontSee('storage/'.$externalUrl, false);
+    }
 }
