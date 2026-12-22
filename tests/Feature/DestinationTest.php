@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Destination;
+use App\Models\Review;
 use App\Models\User;
 use App\Services\MapsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -353,5 +354,279 @@ class DestinationTest extends TestCase
         $response->assertSee('CartoDB Dark', false);
         $response->assertSee('map-tile-warning', false);
         $response->assertSee('https://www.google.com/maps/dir/?api=1&destination=-8.8291,115.0849', false);
+    }
+
+    public function test_catalog_dynamic_sorting_orders_destinations_correctly(): void
+    {
+        $freeNoReview = Destination::create([
+            'name' => 'Pantai Gratis',
+            'slug' => 'pantai-gratis',
+            'category' => 'pantai',
+            'description' => 'Pantai tanpa tiket masuk.',
+            'location_name' => 'Bali',
+            'latitude' => -8.7000,
+            'longitude' => 115.1700,
+            'price_estimate' => null,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $midHighRating = Destination::create([
+            'name' => 'Gunung Bintang Lima',
+            'slug' => 'gunung-bintang-lima',
+            'category' => 'gunung',
+            'description' => 'Gunung dengan rating sempurna.',
+            'location_name' => 'Jawa Timur',
+            'latitude' => -7.9425,
+            'longitude' => 112.9530,
+            'price_estimate' => 30000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $expensiveMostReviewed = Destination::create([
+            'name' => 'Candi Populer',
+            'slug' => 'candi-populer',
+            'category' => 'budaya',
+            'description' => 'Destinasi paling banyak diulas.',
+            'location_name' => 'Magelang',
+            'latitude' => -7.6079,
+            'longitude' => 110.2038,
+            'price_estimate' => 120000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        Review::create([
+            'user_id' => $this->user->id,
+            'destination_id' => $midHighRating->id,
+            'rating' => 5,
+            'comment' => 'Luar biasa!',
+        ]);
+
+        Review::create([
+            'user_id' => $this->user->id,
+            'destination_id' => $expensiveMostReviewed->id,
+            'rating' => 4,
+            'comment' => 'Bagus sekali.',
+        ]);
+
+        Review::create([
+            'user_id' => $this->admin->id,
+            'destination_id' => $expensiveMostReviewed->id,
+            'rating' => 4,
+            'comment' => 'Sangat terawat.',
+        ]);
+
+        $this->get('/destinations?sort=harga_termurah')
+            ->assertOk()
+            ->assertSeeInOrder(['Pantai Gratis', 'Gunung Bintang Lima', 'Candi Populer']);
+
+        $this->get('/destinations?sort=harga_termahal')
+            ->assertOk()
+            ->assertSeeInOrder(['Candi Populer', 'Gunung Bintang Lima', 'Pantai Gratis']);
+
+        $this->get('/destinations?sort=rating_tertinggi')
+            ->assertOk()
+            ->assertSeeInOrder(['Gunung Bintang Lima', 'Candi Populer', 'Pantai Gratis']);
+
+        $this->get('/destinations?sort=paling_diulas')
+            ->assertOk()
+            ->assertSeeInOrder(['Candi Populer', 'Gunung Bintang Lima', 'Pantai Gratis']);
+    }
+
+    public function test_catalog_multi_filter_and_malformed_query_params_are_handled_safely(): void
+    {
+        $beach = Destination::create([
+            'name' => 'Pantai Biru',
+            'slug' => 'pantai-biru',
+            'category' => 'pantai',
+            'description' => 'Pantai tenang.',
+            'location_name' => 'Bali',
+            'latitude' => -8.7100,
+            'longitude' => 115.1600,
+            'price_estimate' => 15000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $mountain = Destination::create([
+            'name' => 'Gunung Hijau',
+            'slug' => 'gunung-hijau',
+            'category' => 'gunung',
+            'description' => 'Gunung sejuk.',
+            'location_name' => 'Jawa Barat',
+            'latitude' => -6.9000,
+            'longitude' => 107.6000,
+            'price_estimate' => 60000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        Destination::create([
+            'name' => 'Kuliner Malam',
+            'slug' => 'kuliner-malam',
+            'category' => 'kuliner',
+            'description' => 'Aneka makanan lezat.',
+            'location_name' => 'Yogyakarta',
+            'latitude' => -7.7900,
+            'longitude' => 110.3600,
+            'price_estimate' => 150000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        Review::create([
+            'user_id' => $this->user->id,
+            'destination_id' => $beach->id,
+            'rating' => 5,
+            'comment' => 'Mantap!',
+        ]);
+
+        Review::create([
+            'user_id' => $this->user->id,
+            'destination_id' => $mountain->id,
+            'rating' => 3,
+            'comment' => 'Cukup baik.',
+        ]);
+
+        // Multi-kategori
+        $this->get('/destinations?category[]=pantai&category[]=gunung')
+            ->assertOk()
+            ->assertSee('Pantai Biru')
+            ->assertSee('Gunung Hijau')
+            ->assertDontSee('Kuliner Malam');
+
+        // Swapped min_price > max_price dinormalisasi untuk query dan slider view
+        $swapped = $this->get('/destinations?min_price=100000&max_price=20000');
+        $swapped->assertOk()
+            ->assertSee('Gunung Hijau')
+            ->assertDontSee('Pantai Biru')
+            ->assertDontSee('Kuliner Malam')
+            ->assertViewHas('minPriceValue', 20000)
+            ->assertViewHas('maxPriceValue', 100000);
+
+        // Filter rating minimal
+        $this->get('/destinations?min_rating=4')
+            ->assertOk()
+            ->assertSee('Pantai Biru')
+            ->assertDontSee('Gunung Hijau')
+            ->assertDontSee('Kuliner Malam');
+
+        // Empty query params & legacy category=semua tidak membuat maxPriceValue jadi 0 atau hasActiveFilter true
+        $emptyParams = $this->get('/destinations?category=semua&min_price=&max_price=&min_rating=');
+        $emptyParams->assertOk()
+            ->assertViewHas('hasActiveFilter', false)
+            ->assertViewHas('maxPriceValue', 150000);
+
+        // Query param tidak valid tidak menyebabkan redirect loop dan tetap merender 200
+        $this->get('/destinations?sort=tidak_valid&category=asing&min_price=abc&min_rating=99')
+            ->assertOk()
+            ->assertSee('Pantai Biru')
+            ->assertViewHas('currentSort', 'terbaru');
+    }
+
+    public function test_public_can_compare_active_destinations_and_rejects_invalid_or_soft_deleted(): void
+    {
+        $destA = Destination::create([
+            'name' => 'Pantai A',
+            'slug' => 'pantai-a',
+            'category' => 'pantai',
+            'description' => 'Pantai A.',
+            'location_name' => 'Bali',
+            'latitude' => -8.7185,
+            'longitude' => 115.1686,
+            'price_estimate' => 10000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $destB = Destination::create([
+            'name' => 'Gunung B',
+            'slug' => 'gunung-b',
+            'category' => 'gunung',
+            'description' => 'Gunung B.',
+            'location_name' => 'Malang',
+            'latitude' => -7.9425,
+            'longitude' => 112.9530,
+            'price_estimate' => 35000,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $trashed = Destination::create([
+            'name' => 'Destinasi Terhapus',
+            'slug' => 'destinasi-terhapus',
+            'category' => 'budaya',
+            'description' => 'Sudah dihapus.',
+            'location_name' => 'Solo',
+            'latitude' => -7.5600,
+            'longitude' => 110.8200,
+            'price_estimate' => 20000,
+            'created_by' => $this->admin->id,
+        ]);
+        $trashed->delete();
+
+        // Bandingkan 2 destinasi aktif
+        $this->get('/destinations/compare?ids[]=gunung-b&ids[]=pantai-a')
+            ->assertOk()
+            ->assertSeeInOrder(['Gunung B', 'Pantai A'])
+            ->assertSee('Termurah')
+            ->assertSee('30°C');
+
+        // Destinasi yang di-soft-delete harus ditolak dan redirect ke katalog
+        $this->get('/destinations/compare?ids[]=pantai-a&ids[]=destinasi-terhapus')
+            ->assertRedirect(route('destinations.index'))
+            ->assertSessionHasErrors('ids.1');
+
+        // Kurang dari 2 destinasi harus redirect ke katalog
+        $this->get('/destinations/compare?ids[]=pantai-a')
+            ->assertRedirect(route('destinations.index'))
+            ->assertSessionHasErrors('ids');
+
+        // Duplikat slug harus ditolak
+        $this->get('/destinations/compare?ids[]=pantai-a&ids[]=pantai-a')
+            ->assertRedirect(route('destinations.index'))
+            ->assertSessionHasErrors('ids.0');
+    }
+
+    public function test_destination_detail_gallery_preserves_cover_escapes_src_and_cleans_local_files_on_force_delete(): void
+    {
+        Storage::fake('public');
+
+        $coverPath = UploadedFile::fake()->image('cover.jpg')->store('destinations', 'public');
+        $galleryLocalPath = UploadedFile::fake()->image('galeri.jpg')->store('destinations', 'public');
+
+        $dest = Destination::create([
+            'name' => 'Pantai Galeri',
+            'slug' => 'pantai-galeri',
+            'category' => 'pantai',
+            'description' => 'Pantai dengan banyak foto.',
+            'location_name' => 'Lombok',
+            'latitude' => -8.8900,
+            'longitude' => 116.2800,
+            'cover_image' => $coverPath,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $dest->images()->create([
+            'path' => $galleryLocalPath,
+            'sort_order' => 1,
+        ]);
+
+        $dest->images()->create([
+            'path' => "https://example.com/photo's-test.jpg",
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->get('/destinations/'.$dest->slug);
+        $response->assertOk()
+            ->assertSee(asset('storage/'.$coverPath), false)
+            ->assertSee(asset('storage/'.$galleryLocalPath), false)
+            ->assertSee('data-src="https://example.com/photo&#039;s-test.jpg"', false)
+            ->assertSee('onclick="setGalleryImage(this)"', false);
+
+        // Soft delete lalu force delete harus menghapus cover_image dan file galeri lokal
+        $dest->delete();
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.destinations.force-delete', $dest->id))
+            ->assertRedirect(route('admin.destinations.trash'));
+
+        Storage::disk('public')->assertMissing($coverPath);
+        Storage::disk('public')->assertMissing($galleryLocalPath);
+        $this->assertDatabaseMissing('destination_images', ['destination_id' => $dest->id]);
     }
 }
