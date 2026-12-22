@@ -9,13 +9,14 @@ use App\Services\TravelAiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Review::with(['user', 'destination']);
+        $query = Review::with(['user', 'destination', 'photos'])->withCount('votes');
 
         if ($request->filled('q')) {
             $term = '%'.$request->q.'%';
@@ -52,7 +53,16 @@ class ReviewController extends Controller
             'reviewer_user_id' => $review->user_id,
             'rating' => $review->rating,
         ];
+
+        $photoPaths = $review->photos()->pluck('path')->all();
         $review->delete();
+
+        foreach ($photoPaths as $path) {
+            if (Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
         $travelAiService->forgetReviewSummaryCache((int) $snapshot['destination_id']);
 
         AuditLog::record(

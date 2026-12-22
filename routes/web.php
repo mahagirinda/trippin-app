@@ -54,8 +54,13 @@ Route::middleware('auth')->group(function () {
 
     // Reviews & Favorites
     Route::post('/destinations/{destination:slug}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('/reviews/{review}/helpful', [ReviewController::class, 'toggleHelpful'])->name('reviews.helpful');
     Route::post('/destinations/{destination:slug}/favorite', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::patch('/favorites/{favorite}/folder', [FavoriteController::class, 'moveToFolder'])->name('favorites.move');
+    Route::post('/favorites/folders', [FavoriteController::class, 'storeFolder'])->name('favorites.folders.store');
+    Route::put('/favorites/folders/{folder}', [FavoriteController::class, 'updateFolder'])->name('favorites.folders.update');
+    Route::delete('/favorites/folders/{folder}', [FavoriteController::class, 'destroyFolder'])->name('favorites.folders.destroy');
 
     // Itineraries
     Route::get('/itineraries', [ItineraryController::class, 'index'])->name('itineraries.index');

@@ -122,6 +122,22 @@
                             </td>
                             <td data-label="Komentar" class="py-3.5 px-4 align-top max-w-md space-y-1.5">
                                 <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"{{ $rev->comment }}"</p>
+                                @if($rev->photos->isNotEmpty())
+                                    <div class="flex flex-wrap gap-1.5 pt-1">
+                                        @foreach($rev->photos as $photo)
+                                            <a href="{{ $photo->url }}" target="_blank" rel="noopener noreferrer"
+                                                class="block w-11 h-11 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 hover:ring-2 hover:ring-emerald-500 transition"
+                                                title="Lihat foto ulasan">
+                                                <img src="{{ $photo->url }}" alt="Foto ulasan" loading="lazy" class="w-full h-full object-cover">
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if(($rev->votes_count ?? 0) > 0)
+                                    <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                        👍 {{ $rev->votes_count }} membantu
+                                    </p>
+                                @endif
                                 @if($aiEnabled)
                                     <div data-ai-mod-result="{{ $rev->id }}" class="hidden text-[11px] leading-snug pt-0.5"></div>
                                 @endif

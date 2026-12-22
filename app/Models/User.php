@@ -174,6 +174,16 @@ class User extends Authenticatable
         return $this->hasMany(Favorite::class);
     }
 
+    public function favoriteFolders(): HasMany
+    {
+        return $this->hasMany(FavoriteFolder::class);
+    }
+
+    public function reviewVotes(): HasMany
+    {
+        return $this->hasMany(ReviewVote::class);
+    }
+
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
