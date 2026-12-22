@@ -5,19 +5,96 @@ namespace App\Http\Controllers;
 use App\Models\Destination;
 use App\Services\MapsService;
 use App\Services\WeatherService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
     public function index(Request $request, MapsService $mapsService): View
     {
-        $query = Destination::query()->with(['reviews']);
+        $categories = [
+            'semua' => 'Semua Kategori',
+            'pantai' => 'Pantai',
+            'gunung' => 'Gunung',
+            'budaya' => 'Budaya & Sejarah',
+            'kuliner' => 'Kuliner',
+            'lainnya' => 'Lainnya',
+        ];
 
-        if ($request->filled('category') && $request->category !== 'semua') {
-            $query->where('category', $request->category);
+        $allowedCategories = array_keys(array_diff_key($categories, ['semua' => true]));
+
+        // MULTI-FILTER: normalisasi parameter kategori (termasuk link lama ?category=pantai / ?category=semua)
+        $rawCategory = $request->query('category');
+        $selectedCategories = [];
+
+        if (is_string($rawCategory)) {
+            if (in_array($rawCategory, $allowedCategories, true)) {
+                $selectedCategories = [$rawCategory];
+            }
+        } elseif (is_array($rawCategory)) {
+            foreach ($rawCategory as $cat) {
+                if (is_string($cat) && in_array($cat, $allowedCategories, true)) {
+                    $selectedCategories[] = $cat;
+                }
+            }
+            $selectedCategories = array_values(array_unique($selectedCategories));
         }
+
+        if (empty($selectedCategories)) {
+            $request->query->remove('category');
+        } else {
+            $request->query->set('category', $selectedCategories);
+        }
+
+        // SORTING DINAMIS: validasi aman tanpa redirect loop pada GET
+        $rawSort = $request->query('sort');
+        $currentSort = is_string($rawSort) && array_key_exists($rawSort, Destination::SORT_OPTIONS)
+            ? $rawSort
+            : 'terbaru';
+
+        if (! is_string($rawSort) || ! array_key_exists($rawSort, Destination::SORT_OPTIONS)) {
+            $request->query->remove('sort');
+        }
+
+        // MULTI-FILTER: sanitasi harga dan rating minimal secara aman
+        $minPriceFilter = $this->parseIntQueryParam($request->query('min_price'), 0);
+        $maxPriceFilter = $this->parseIntQueryParam($request->query('max_price'), 0);
+        $minRatingFilter = $this->parseIntQueryParam($request->query('min_rating'), 1, 5);
+
+        if ($minPriceFilter === null) {
+            $request->query->remove('min_price');
+        }
+        if ($maxPriceFilter === null) {
+            $request->query->remove('max_price');
+        }
+        if ($minRatingFilter === null) {
+            $request->query->remove('min_rating');
+        }
+
+        // MULTI-FILTER: tukar jika min lebih besar dari max
+        if ($minPriceFilter !== null && $maxPriceFilter !== null && $minPriceFilter > $maxPriceFilter) {
+            [$minPriceFilter, $maxPriceFilter] = [$maxPriceFilter, $minPriceFilter];
+            $request->query->set('min_price', (string) $minPriceFilter);
+            $request->query->set('max_price', (string) $maxPriceFilter);
+        }
+
+        $filters = [
+            'category' => $selectedCategories,
+            'min_price' => $minPriceFilter,
+            'max_price' => $maxPriceFilter,
+            'min_rating' => $minRatingFilter,
+        ];
+
+        $query = Destination::query()
+            ->with(['images'])
+            ->withAvg('reviews', 'rating');
+
+        // MULTI-FILTER: terapkan filter kategori, harga, rating
+        $query->filter($filters);
 
         if ($request->filled('q')) {
             $searchTerm = '%'.$request->q.'%';
@@ -28,7 +105,7 @@ class DestinationController extends Controller
             });
         }
 
-        $destinations = $query->latest()->paginate(12)->withQueryString();
+        $destinations = $query->urutkan($currentSort)->paginate(12)->withQueryString();
 
         $mapSuggestions = [];
         if ($request->filled('q')) {
@@ -39,73 +116,150 @@ class DestinationController extends Controller
             ? Auth::user()->favorites()->pluck('destination_id')->toArray()
             : [];
 
-        $categories = [
-            'semua' => 'Semua Kategori',
-            'pantai' => 'Pantai',
-            'gunung' => 'Gunung',
-            'budaya' => 'Budaya & Sejarah',
-            'kuliner' => 'Kuliner',
-            'lainnya' => 'Lainnya',
+        // SORTING DINAMIS: daftar pilihan untuk dropdown
+        $sortOptions = Destination::SORT_OPTIONS;
+
+        // MULTI-FILTER: batas atas slider harga (dibulatkan ke 10.000)
+        $highestPrice = (int) Destination::max('price_estimate');
+        $maxPrice = $highestPrice > 0 ? (int) (ceil($highestPrice / 10000) * 10000) : 100000;
+
+        $minPriceValue = $minPriceFilter !== null ? min($minPriceFilter, $maxPrice) : 0;
+        $maxPriceValue = $maxPriceFilter !== null ? min($maxPriceFilter, $maxPrice) : $maxPrice;
+        $minRatingValue = $minRatingFilter ?? 0;
+        $hasActiveFilter = $request->filled('q')
+            || ! empty($selectedCategories)
+            || ($minPriceFilter !== null && $minPriceFilter > 0)
+            || ($maxPriceFilter !== null && $maxPriceFilter < $maxPrice)
+            || $minRatingFilter !== null;
+
+        return view('destinations.index', compact(
+            'destinations',
+            'userFavoriteIds',
+            'categories',
+            'mapSuggestions',
+            'sortOptions',
+            'maxPrice',
+            'selectedCategories',
+            'minPriceValue',
+            'maxPriceValue',
+            'minRatingValue',
+            'hasActiveFilter',
+            'currentSort',
+        ));
+    }
+
+    // KOMPARASI: bandingkan 2-3 destinasi berdampingan
+    public function compare(Request $request, WeatherService $weatherService): View|RedirectResponse
+    {
+        $validator = Validator::make($request->query(), [
+            'ids' => ['required', 'array', 'min:2', 'max:3'],
+            'ids.*' => [
+                'string',
+                'distinct',
+                Rule::exists('destinations', 'slug')->whereNull('deleted_at'),
+            ],
+        ], [
+            'ids.required' => 'Pilih minimal 2 destinasi untuk dibandingkan.',
+            'ids.array' => 'Format daftar destinasi tidak valid.',
+            'ids.min' => 'Pilih minimal 2 destinasi untuk dibandingkan.',
+            'ids.max' => 'Maksimal 3 destinasi yang dapat dibandingkan sekaligus.',
+            'ids.*.distinct' => 'Destinasi yang dibandingkan tidak boleh sama.',
+            'ids.*.exists' => 'Salah satu destinasi yang dipilih tidak ditemukan atau sudah dihapus.',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->route('destinations.index')
+                ->withErrors($validator);
+        }
+
+        $validated = $validator->validated();
+        $slugs = array_values($validated['ids']);
+
+        $destinations = Destination::query()
+            ->whereIn('slug', $slugs)
+            ->with(['images'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->get()
+            ->sortBy(fn (Destination $d) => array_search($d->slug, $slugs, true))
+            ->values();
+
+        $weathers = [];
+        foreach ($destinations as $dest) {
+            $weathers[$dest->id] = $weatherService->getCurrentWeather(
+                (float) $dest->latitude,
+                (float) $dest->longitude
+            );
+        }
+
+        // Fasilitas umum per kategori (tabel destinations belum punya kolom fasilitas)
+        $facilityMap = [
+            'pantai' => ['Area pantai & bersantai', 'Spot foto sunset', 'Aktivitas air'],
+            'gunung' => ['Jalur pendakian/trekking', 'Spot panorama alam', 'Area berkemah'],
+            'budaya' => ['Situs & bangunan bersejarah', 'Spot foto budaya', 'Wisata edukasi'],
+            'kuliner' => ['Aneka makanan khas', 'Area makan', 'Wisata belanja kuliner'],
+            'lainnya' => ['Wisata umum', 'Spot foto', 'Area rekreasi'],
         ];
 
-        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions'));
+        return view('destinations.compare', compact('destinations', 'weathers', 'facilityMap'));
     }
 
     public function show(Request $request, Destination $destination, WeatherService $weatherService, MapsService $mapsService): View
     {
-        $destination->load(['creator']);
+       $destination->load(['creator', 'images']);
 
-        $allReviews = $destination->reviews()->select(['id', 'user_id', 'rating', 'comment'])->get();
-        $totalReviewsCount = $allReviews->count();
-        $commentedReviewsCount = $allReviews->filter(fn ($review): bool => filled($review->comment))->count();
+       $allReviews = $destination->reviews()->select(['id', 'user_id', 'rating', 'comment'])->get();
+       $totalReviewsCount = $allReviews->count();
+       $commentedReviewsCount = $allReviews->filter(fn ($review): bool => filled($review->comment))->count();
 
-        $ratingBreakdown = [];
-        for ($star = 5; $star >= 1; $star--) {
-            $count = $allReviews->where('rating', $star)->count();
-            $ratingBreakdown[$star] = [
-                'count' => $count,
-                'percent' => $totalReviewsCount > 0 ? (int) round(($count / $totalReviewsCount) * 100) : 0,
-            ];
-        }
+       $ratingBreakdown = [];
+       for ($star = 5; $star >= 1; $star--) {
+           $count = $allReviews->where('rating', $star)->count();
+           $ratingBreakdown[$star] = [
+               'count' => $count,
+               'percent' => $totalReviewsCount > 0 ? (int) round(($count / $totalReviewsCount) * 100) : 0,
+           ];
+       }
 
-        $requestedRating = $request->query('rating');
-        $activeRatingFilter = null;
-        if (is_numeric($requestedRating)) {
-            $ratingInt = (int) $requestedRating;
-            if ($ratingInt >= 1 && $ratingInt <= 5) {
-                $activeRatingFilter = $ratingInt;
-            }
-        }
+       $requestedRating = $request->query('rating');
+       $activeRatingFilter = null;
+       if (is_numeric($requestedRating)) {
+           $ratingInt = (int) $requestedRating;
+           if ($ratingInt >= 1 && $ratingInt <= 5) {
+               $activeRatingFilter = $ratingInt;
+           }
+       }
 
-        $requestedSort = (string) $request->query('sort', 'latest');
-        $activeSort = in_array($requestedSort, ['latest', 'helpful'], true) ? $requestedSort : 'latest';
+       $requestedSort = (string) $request->query('sort', 'latest');
+       $activeSort = in_array($requestedSort, ['latest', 'helpful'], true) ? $requestedSort : 'latest';
 
-        $reviewsQuery = $destination->reviews()
-            ->with(['user', 'photos'])
-            ->withCount('votes')
-            ->when($activeRatingFilter !== null, function ($query) use ($activeRatingFilter): void {
-                $query->where('rating', $activeRatingFilter);
-            });
+       $reviewsQuery = $destination->reviews()
+           ->with(['user', 'photos'])
+           ->withCount('votes')
+           ->when($activeRatingFilter !== null, function ($query) use ($activeRatingFilter): void {
+               $query->where('rating', $activeRatingFilter);
+           });
 
-        if ($activeSort === 'helpful') {
-            $reviewsQuery->orderByDesc('votes_count')->latest()->latest('id');
-        } else {
-            $reviewsQuery->latest()->latest('id');
-        }
+       if ($activeSort === 'helpful') {
+           $reviewsQuery->orderByDesc('votes_count')->latest()->latest('id');
+       } else {
+           $reviewsQuery->latest()->latest('id');
+       }
 
-        $reviews = $reviewsQuery->get();
+       $reviews = $reviewsQuery->get();
 
-        $userVotedReviewIds = [];
-        if (Auth::check() && $reviews->isNotEmpty()) {
-            $userVotedReviewIds = Auth::user()->reviewVotes()
-                ->whereIn('review_id', $reviews->pluck('id'))
-                ->pluck('review_id')
-                ->all();
-        }
+       $userVotedReviewIds = [];
+       if (Auth::check() && $reviews->isNotEmpty()) {
+           $userVotedReviewIds = Auth::user()->reviewVotes()
+               ->whereIn('review_id', $reviews->pluck('id'))
+               ->pluck('review_id')
+               ->all();
+       }
 
-        $userReview = Auth::check()
-            ? $destination->reviews()->with('photos')->where('user_id', Auth::id())->first()
-            : null;
+       $userReview = Auth::check()
+           ? $destination->reviews()->with('photos')->where('user_id', Auth::id())->first()
+           : null;
 
         $weather = $weatherService->getCurrentWeather(
             (float) $destination->latitude,
@@ -176,5 +330,21 @@ class DestinationController extends Controller
             'activeSort',
             'userVotedReviewIds'
         ));
+    }
+
+    private function parseIntQueryParam(mixed $value, int $min, ?int $max = null): ?int
+    {
+        if (! is_scalar($value) || trim((string) $value) === '') {
+            return null;
+        }
+
+        $options = ['min_range' => $min];
+        if ($max !== null) {
+            $options['max_range'] = $max;
+        }
+
+        $parsed = filter_var($value, FILTER_VALIDATE_INT, ['options' => $options]);
+
+        return $parsed === false ? null : (int) $parsed;
     }
 }

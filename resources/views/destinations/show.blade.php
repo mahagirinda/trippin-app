@@ -16,28 +16,52 @@
     <!-- Top Destination Header & Hero Info -->
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
-            <!-- Image / Media -->
-            <div class="lg:col-span-6 relative h-48 sm:h-[300px] lg:h-auto lg:min-h-[420px] bg-slate-100 dark:bg-slate-700">
-                @if($destination->cover_image)
-                    <img src="{{ asset('storage/' . $destination->cover_image) }}" alt="{{ $destination->name }}" class="w-full h-full object-cover">
-                @else
-                    <div class="w-full h-full bg-gradient-to-br from-emerald-600/30 via-teal-700/20 to-slate-900/40 flex items-center justify-center">
-                        <span class="text-7xl">
-                            @if($destination->category === 'pantai') 🏖️
-                            @elseif($destination->category === 'gunung') ⛰️
-                            @elseif($destination->category === 'budaya') 🏛️
-                            @elseif($destination->category === 'kuliner') 🍲
-                            @else 🌴
-                            @endif
+            <!-- Image / Media (GALERI MULTI-FOTO) -->
+            @php
+                $gallery = collect($destination->galleryUrls());
+            @endphp
+            <div class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px] lg:border-r lg:border-slate-100 dark:lg:border-slate-700">
+                <div class="relative h-56 sm:h-[320px] lg:h-auto lg:flex-1">
+                    @if($gallery->isNotEmpty())
+                        <img id="galleryMain" src="{{ $gallery[0] }}" alt="{{ $destination->name }}" class="absolute inset-0 w-full h-full object-cover">
+                    @else
+                        <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/30 via-teal-700/20 to-slate-900/40 flex items-center justify-center">
+                            <span class="text-7xl">
+                                @if($destination->category === 'pantai') 🏖️
+                                @elseif($destination->category === 'gunung') ⛰️
+                                @elseif($destination->category === 'budaya') 🏛️
+                                @elseif($destination->category === 'kuliner') 🍲
+                                @else 🌴
+                                @endif
+                            </span>
+                        </div>
+                    @endif
+
+                    <div class="absolute top-4 left-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-slate-900/85 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-xs uppercase tracking-wider">
+                            {{ $destination->category }}
                         </span>
                     </div>
-                @endif
 
-                <div class="absolute top-4 left-4">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-slate-900/85 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-xs uppercase tracking-wider">
-                        {{ $destination->category }}
-                    </span>
+                    @if($gallery->count() > 1)
+                        <div class="absolute bottom-3 right-3">
+                            <span id="galleryCounter" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-md tabular-nums">
+                                1 / {{ $gallery->count() }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
+
+                @if($gallery->count() > 1)
+                    <div class="flex gap-2.5 overflow-x-auto px-4 py-3 sm:px-6 lg:px-5 bg-slate-50/90 dark:bg-slate-900/50 border-t border-b lg:border-b-0 border-slate-100 dark:border-slate-700" role="group" aria-label="Galeri foto">
+                        @foreach($gallery as $i => $src)
+                            <button type="button" data-gallery-thumb data-src="{{ $src }}" data-index="{{ $i + 1 }}" onclick="setGalleryImage(this)" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"
+                                class="shrink-0 size-14 sm:size-16 rounded-xl overflow-hidden border-2 cursor-pointer {{ $i === 0 ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-transparent opacity-80 hover:opacity-100' }} hover:border-emerald-400 transition">
+                                <img src="{{ $src }}" alt="Foto {{ $i + 1 }} {{ $destination->name }}" class="w-full h-full object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <!-- Details & Actions -->
@@ -860,6 +884,30 @@
 @push('scripts')
 <script>
 let detailMapController = null;
+
+// GALERI MULTI-FOTO: ganti foto besar saat thumbnail diklik
+function setGalleryImage(btn) {
+    const src = btn.getAttribute('data-src');
+    const main = document.getElementById('galleryMain');
+    if (main && src) main.src = src;
+
+    const thumbs = document.querySelectorAll('[data-gallery-thumb]');
+    thumbs.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('border-emerald-500', active);
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-emerald-500/25', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('opacity-80', !active);
+    });
+
+    const counter = document.getElementById('galleryCounter');
+    const idx = btn.getAttribute('data-index');
+    if (counter && idx) {
+        counter.textContent = idx + ' / ' + thumbs.length;
+    }
+}
 
 function focusNearbyMarker(slug) {
     if (detailMapController && typeof detailMapController.focusNearby === 'function') {

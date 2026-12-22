@@ -321,7 +321,7 @@ html.dark {
 
 @media (width < 48rem), (width < 64rem) and (pointer: coarse) {
     /* Ukuran teks mencegah zoom otomatis ketika kolom mendapat fokus di iOS. */
-    form :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], .ts-control input), textarea, select:not(.tomselected)) {
+    form :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="range"], .ts-control input), textarea, select:not(.tomselected)) {
         min-width: 0;
         min-height: 2.75rem;
         font-size: 1rem;
