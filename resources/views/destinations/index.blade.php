@@ -4,13 +4,13 @@
 
 @section('content')
 @php
-    // MULTI-FILTER: nilai filter yang sedang aktif
-    $selectedCategories = (array) request('category', []);
-    $selectedCategories = array_values(array_filter($selectedCategories, 'is_string'));
-    $minPriceValue = (int) request('min_price', 0);
-    $maxPriceValue = (int) request('max_price', $maxPrice);
-    $minRatingValue = (int) request('min_rating', 0);
-    $hasActiveFilter = request()->hasAny(['q', 'category', 'min_price', 'max_price', 'min_rating']);
+    // MULTI-FILTER: gunakan nilai ternormalisasi dari controller
+    $selectedCategories = $selectedCategories ?? [];
+    $minPriceValue = $minPriceValue ?? 0;
+    $maxPriceValue = $maxPriceValue ?? $maxPrice;
+    $minRatingValue = $minRatingValue ?? 0;
+    $hasActiveFilter = $hasActiveFilter ?? false;
+    $currentSort = $currentSort ?? 'terbaru';
 @endphp
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 space-y-4 lg:space-y-8">
     <!-- Header & Search Bar -->
@@ -229,7 +229,7 @@
         <select id="sortSelect" name="sort" onchange="this.form.submit()"
             class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500">
             @foreach($sortOptions as $key => $label)
-                <option value="{{ $key }}" @selected(request('sort', 'terbaru') === $key)>{{ $label }}</option>
+                <option value="{{ $key }}" @selected($currentSort === $key)>{{ $label }}</option>
             @endforeach
         </select>
     </form>
@@ -241,9 +241,10 @@
                 <div class="w-[84%] shrink-0 snap-start sm:w-auto group relative bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                     <div>
                         <!-- Cover Image & Badges -->
+                        @php $destImage = $dest->primaryImageUrl(); @endphp
                         <div class="relative h-36 sm:h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                            @if($dest->cover_image)
-                                <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            @if($destImage)
+                                <img src="{{ $destImage }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-emerald-500/15 via-teal-600/15 to-sky-600/25 flex items-center justify-center group-hover:scale-105 transition duration-500">
                                     <span class="text-4xl">
@@ -305,7 +306,7 @@
 
                     <!-- Card Footer -->
                     <div class="px-4 pb-4 sm:px-5 sm:pb-5">
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">Tiket Masuk</p>
                                 <p class="text-sm sm:text-xs font-extrabold text-slate-800 dark:text-slate-100">
@@ -313,12 +314,12 @@
                                 </p>
                             </div>
                             {{-- KOMPARASI: tombol bandingkan + rincian --}}
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)"
-                                    class="compare-btn relative z-10 inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">
+                                    class="compare-btn relative z-10 inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition whitespace-nowrap">
                                     + Bandingkan
                                 </button>
-                                <a href="{{ route('destinations.show', $dest) }}" class="inline-flex min-h-11 lg:min-h-0 items-center px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+                                <a href="{{ route('destinations.show', $dest) }}" class="inline-flex min-h-11 lg:min-h-0 items-center px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition whitespace-nowrap">
                                     Rincian →
                                 </a>
                             </div>
@@ -395,14 +396,14 @@
 </div>
 
 <!-- KOMPARASI: bar destinasi yang dipilih -->
-<div id="compareBar" class="hidden fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex items-center justify-between gap-3">
+<div id="compareBar" class="hidden fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="min-w-0">
         <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Bandingkan Destinasi (<span id="compareCount">0</span>/3)</p>
         <p id="compareNames" class="text-xs text-slate-200 truncate"></p>
     </div>
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center justify-end gap-2 shrink-0">
         <button type="button" onclick="clearCompare()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">Kosongkan</button>
-        <a id="compareGo" href="#" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Bandingkan Sekarang</a>
+        <a id="compareGo" href="#" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition whitespace-nowrap">Bandingkan Sekarang</a>
     </div>
 </div>
 
@@ -473,6 +474,7 @@ function renderCompare() {
 }
 
 document.addEventListener('DOMContentLoaded', renderCompare);
+window.addEventListener('pageshow', renderCompare);
 
 function toggleFavorite(button, slug) {
     fetch(`/destinations/${slug}/favorite`, {
@@ -572,6 +574,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (parseInt(minRange.value, 10) === 0) minRange.disabled = true;
         if (parseInt(maxRange.value, 10) >= ceiling) maxRange.disabled = true;
         if (!ratingSelect.value) ratingSelect.disabled = true;
+    });
+
+    // Pulihkan input jika browser mengembalikan halaman dari bfcache (tombol Back)
+    window.addEventListener('pageshow', function() {
+        minRange.disabled = false;
+        maxRange.disabled = false;
+        ratingSelect.disabled = false;
+        refresh();
     });
 });
 

@@ -18,10 +18,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
             <!-- Image / Media (GALERI MULTI-FOTO) -->
             @php
-                $gallery = $destination->images->map(fn ($img) => \Illuminate\Support\Str::startsWith($img->path, ['http://', 'https://']) ? $img->path : asset('storage/' . $img->path))->values();
-                if ($gallery->isEmpty() && $destination->cover_image) {
-                    $gallery = collect([asset('storage/' . $destination->cover_image)]);
-                }
+                $gallery = collect($destination->galleryUrls());
             @endphp
             <div class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px]">
                 <div class="relative h-48 sm:h-[300px] lg:h-auto lg:flex-1">
@@ -50,7 +47,7 @@
                 @if($gallery->count() > 1)
                     <div class="flex gap-2 overflow-x-auto p-2 sm:p-3 bg-white dark:bg-slate-800" role="group" aria-label="Galeri foto">
                         @foreach($gallery as $i => $src)
-                            <button type="button" data-gallery-thumb onclick="setGalleryImage(this, '{{ $src }}')"
+                            <button type="button" data-gallery-thumb data-src="{{ $src }}" onclick="setGalleryImage(this)"
                                 class="shrink-0 size-14 sm:size-16 rounded-xl overflow-hidden border-2 {{ $i === 0 ? 'border-emerald-500' : 'border-transparent' }} hover:border-emerald-400 transition">
                                 <img src="{{ $src }}" alt="Foto {{ $i + 1 }} {{ $destination->name }}" class="w-full h-full object-cover">
                             </button>
@@ -594,9 +591,10 @@
 let detailMapController = null;
 
 // GALERI MULTI-FOTO: ganti foto besar saat thumbnail diklik
-function setGalleryImage(btn, src) {
+function setGalleryImage(btn) {
+    const src = btn.getAttribute('data-src');
     const main = document.getElementById('galleryMain');
-    if (main) main.src = src;
+    if (main && src) main.src = src;
     document.querySelectorAll('[data-gallery-thumb]').forEach((b) => {
         const active = b === btn;
         b.classList.toggle('border-emerald-500', active);

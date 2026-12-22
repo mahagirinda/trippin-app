@@ -474,8 +474,16 @@ class DestinationController extends Controller
 
     public function forceDelete(Request $request, int $id): RedirectResponse
     {
-        $destination = Destination::onlyTrashed()->findOrFail($id);
-        $imagePath = $destination->cover_image;
+        $destination = Destination::onlyTrashed()->with('images')->findOrFail($id);
+        $imagesToDelete = [];
+        if ($destination->cover_image) {
+            $imagesToDelete[] = $destination->cover_image;
+        }
+        foreach ($destination->images as $img) {
+            if (! Str::startsWith($img->path, ['http://', 'https://'])) {
+                $imagesToDelete[] = $img->path;
+            }
+        }
         $snapshot = [
             'destination_id' => $destination->id,
             'destination_name' => $destination->name,
@@ -484,9 +492,11 @@ class DestinationController extends Controller
 
         $destination->forceDelete();
 
-        // Hapus file cover_image setelah baris DB benar-benar terhapus permanen
-        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-            Storage::disk('public')->delete($imagePath);
+        // Hapus file cover_image dan foto galeri lokal setelah baris DB benar-benar terhapus permanen
+        foreach (array_unique($imagesToDelete) as $imagePath) {
+            if (Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
         }
 
         AuditLog::record(
@@ -516,7 +526,7 @@ class DestinationController extends Controller
         $coverImagesToDelete = [];
 
         DB::transaction(function () use (&$deletedSnapshots, &$coverImagesToDelete) {
-            $items = Destination::onlyTrashed()->get();
+            $items = Destination::onlyTrashed()->with('images')->get();
 
             foreach ($items as $item) {
                 $deletedSnapshots[] = [
@@ -529,11 +539,17 @@ class DestinationController extends Controller
                     $coverImagesToDelete[] = $item->cover_image;
                 }
 
+                foreach ($item->images as $img) {
+                    if (! Str::startsWith($img->path, ['http://', 'https://'])) {
+                        $coverImagesToDelete[] = $img->path;
+                    }
+                }
+
                 $item->forceDelete();
             }
         });
 
-        foreach ($coverImagesToDelete as $imagePath) {
+        foreach (array_unique($coverImagesToDelete) as $imagePath) {
             if (Storage::disk('public')->exists($imagePath)) {
                 Storage::disk('public')->delete($imagePath);
             }

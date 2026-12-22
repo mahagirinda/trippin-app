@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Destination extends Model
 {
@@ -109,20 +111,91 @@ class Destination extends Model
         return $query;
     }
 
-    // SORTING DINAMIS: scope pengurutan katalog
+    // SORTING DINAMIS: scope pengurutan katalog (konsisten untuk SQLite, MySQL, dan PostgreSQL)
     public function scopeUrutkan(Builder $query, ?string $sort): Builder
     {
+        $isPostgres = $query->getConnection()->getDriverName() === 'pgsql';
+
         return match ($sort) {
-            'rating_tertinggi' => $query->withAvg('reviews', 'rating')
-                ->orderByDesc('reviews_avg_rating')
+            'rating_tertinggi' => $query
+                ->when(! $this->hasSelectAlias($query, 'reviews_avg_rating'), fn (Builder $q) => $q->withAvg('reviews', 'rating'))
+                ->when(
+                    $isPostgres,
+                    fn (Builder $q) => $q->orderByRaw('reviews_avg_rating DESC NULLS LAST'),
+                    fn (Builder $q) => $q->orderByDesc('reviews_avg_rating'),
+                )
                 ->orderByDesc('id'),
-            'harga_termurah' => $query->orderBy('price_estimate')->orderByDesc('id'),
-            'harga_termahal' => $query->orderByDesc('price_estimate')->orderByDesc('id'),
-            'paling_diulas' => $query->withCount('reviews')
+            'harga_termurah' => $query->orderByRaw('COALESCE(price_estimate, 0) ASC')->orderByDesc('id'),
+            'harga_termahal' => $query->orderByRaw('COALESCE(price_estimate, 0) DESC')->orderByDesc('id'),
+            'paling_diulas' => $query
+                ->when(! $this->hasSelectAlias($query, 'reviews_count'), fn (Builder $q) => $q->withCount('reviews'))
                 ->orderByDesc('reviews_count')
                 ->orderByDesc('id'),
             default => $query->latest(),
         };
+    }
+
+    /**
+     * Daftar seluruh URL foto destinasi (cover_image didahulukan, diikuti foto galeri tanpa duplikasi).
+     *
+     * @return array<int, string>
+     */
+    public function galleryUrls(): array
+    {
+        $urls = [];
+
+        if ($this->cover_image) {
+            $urls[] = self::resolveImageUrl($this->cover_image);
+        }
+
+        $images = $this->relationLoaded('images') ? $this->images : $this->images()->get();
+
+        foreach ($images as $image) {
+            $url = self::resolveImageUrl($image->path);
+            if (! in_array($url, $urls, true)) {
+                $urls[] = $url;
+            }
+        }
+
+        return $urls;
+    }
+
+    public function primaryImageUrl(): ?string
+    {
+        if ($this->cover_image) {
+            return self::resolveImageUrl($this->cover_image);
+        }
+
+        $firstImage = $this->relationLoaded('images')
+            ? $this->images->first()
+            : $this->images()->first();
+
+        return $firstImage ? self::resolveImageUrl($firstImage->path) : null;
+    }
+
+    public static function resolveImageUrl(string $path): string
+    {
+        return Str::startsWith($path, ['http://', 'https://'])
+            ? $path
+            : asset('storage/'.$path);
+    }
+
+    private function hasSelectAlias(Builder $query, string $alias): bool
+    {
+        $columns = $query->getQuery()->columns ?? [];
+        $grammar = $query->getQuery()->getGrammar();
+
+        foreach ($columns as $column) {
+            $value = $column instanceof Expression
+                ? (string) $column->getValue($grammar)
+                : (string) $column;
+
+            if (str_contains($value, $alias)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getAverageRatingAttribute(): float

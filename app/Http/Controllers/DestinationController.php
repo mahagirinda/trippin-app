@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Destination;
 use App\Services\MapsService;
 use App\Services\WeatherService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -23,32 +25,76 @@ class DestinationController extends Controller
             'lainnya' => 'Lainnya',
         ];
 
-        // MULTI-FILTER: dukung link lama ?category=pantai (string) menjadi array
-        if (is_string($request->query('category'))) {
-            $legacy = $request->query('category');
-            $request->query->set('category', ($legacy === '' || $legacy === 'semua') ? [] : [$legacy]);
+        $allowedCategories = array_keys(array_diff_key($categories, ['semua' => true]));
+
+        // MULTI-FILTER: normalisasi parameter kategori (termasuk link lama ?category=pantai / ?category=semua)
+        $rawCategory = $request->query('category');
+        $selectedCategories = [];
+
+        if (is_string($rawCategory)) {
+            if (in_array($rawCategory, $allowedCategories, true)) {
+                $selectedCategories = [$rawCategory];
+            }
+        } elseif (is_array($rawCategory)) {
+            foreach ($rawCategory as $cat) {
+                if (is_string($cat) && in_array($cat, $allowedCategories, true)) {
+                    $selectedCategories[] = $cat;
+                }
+            }
+            $selectedCategories = array_values(array_unique($selectedCategories));
         }
 
-        // MULTI-FILTER + SORTING: validasi semua input katalog
-        $validated = $request->validate([
-            'sort' => ['nullable', 'string', Rule::in(array_keys(Destination::SORT_OPTIONS))],
-            'category' => ['nullable', 'array'],
-            'category.*' => ['string', Rule::in(array_keys(array_diff_key($categories, ['semua' => true])))],
-            'min_price' => ['nullable', 'integer', 'min:0'],
-            'max_price' => ['nullable', 'integer', 'min:0'],
-            'min_rating' => ['nullable', 'integer', 'between:1,5'],
-        ]);
+        if (empty($selectedCategories)) {
+            $request->query->remove('category');
+        } else {
+            $request->query->set('category', $selectedCategories);
+        }
+
+        // SORTING DINAMIS: validasi aman tanpa redirect loop pada GET
+        $rawSort = $request->query('sort');
+        $currentSort = is_string($rawSort) && array_key_exists($rawSort, Destination::SORT_OPTIONS)
+            ? $rawSort
+            : 'terbaru';
+
+        if (! is_string($rawSort) || ! array_key_exists($rawSort, Destination::SORT_OPTIONS)) {
+            $request->query->remove('sort');
+        }
+
+        // MULTI-FILTER: sanitasi harga dan rating minimal secara aman
+        $minPriceFilter = $this->parseIntQueryParam($request->query('min_price'), 0);
+        $maxPriceFilter = $this->parseIntQueryParam($request->query('max_price'), 0);
+        $minRatingFilter = $this->parseIntQueryParam($request->query('min_rating'), 1, 5);
+
+        if ($minPriceFilter === null) {
+            $request->query->remove('min_price');
+        }
+        if ($maxPriceFilter === null) {
+            $request->query->remove('max_price');
+        }
+        if ($minRatingFilter === null) {
+            $request->query->remove('min_rating');
+        }
 
         // MULTI-FILTER: tukar jika min lebih besar dari max
-        if (isset($validated['min_price'], $validated['max_price'])
-            && (int) $validated['min_price'] > (int) $validated['max_price']) {
-            [$validated['min_price'], $validated['max_price']] = [$validated['max_price'], $validated['min_price']];
+        if ($minPriceFilter !== null && $maxPriceFilter !== null && $minPriceFilter > $maxPriceFilter) {
+            [$minPriceFilter, $maxPriceFilter] = [$maxPriceFilter, $minPriceFilter];
+            $request->query->set('min_price', (string) $minPriceFilter);
+            $request->query->set('max_price', (string) $maxPriceFilter);
         }
 
-        $query = Destination::query()->with(['reviews']);
+        $filters = [
+            'category' => $selectedCategories,
+            'min_price' => $minPriceFilter,
+            'max_price' => $maxPriceFilter,
+            'min_rating' => $minRatingFilter,
+        ];
+
+        $query = Destination::query()
+            ->with(['images'])
+            ->withAvg('reviews', 'rating');
 
         // MULTI-FILTER: terapkan filter kategori, harga, rating
-        $query->filter($validated);
+        $query->filter($filters);
 
         if ($request->filled('q')) {
             $searchTerm = '%'.$request->q.'%';
@@ -59,7 +105,7 @@ class DestinationController extends Controller
             });
         }
 
-        $destinations = $query->urutkan($validated['sort'] ?? null)->paginate(12)->withQueryString();
+        $destinations = $query->urutkan($currentSort)->paginate(12)->withQueryString();
 
         $mapSuggestions = [];
         if ($request->filled('q')) {
@@ -77,21 +123,62 @@ class DestinationController extends Controller
         $highestPrice = (int) Destination::max('price_estimate');
         $maxPrice = $highestPrice > 0 ? (int) (ceil($highestPrice / 10000) * 10000) : 100000;
 
-        return view('destinations.index', compact('destinations', 'userFavoriteIds', 'categories', 'mapSuggestions', 'sortOptions', 'maxPrice'));
+        $minPriceValue = $minPriceFilter !== null ? min($minPriceFilter, $maxPrice) : 0;
+        $maxPriceValue = $maxPriceFilter !== null ? min($maxPriceFilter, $maxPrice) : $maxPrice;
+        $minRatingValue = $minRatingFilter ?? 0;
+        $hasActiveFilter = $request->filled('q')
+            || ! empty($selectedCategories)
+            || ($minPriceFilter !== null && $minPriceFilter > 0)
+            || ($maxPriceFilter !== null && $maxPriceFilter < $maxPrice)
+            || $minRatingFilter !== null;
+
+        return view('destinations.index', compact(
+            'destinations',
+            'userFavoriteIds',
+            'categories',
+            'mapSuggestions',
+            'sortOptions',
+            'maxPrice',
+            'selectedCategories',
+            'minPriceValue',
+            'maxPriceValue',
+            'minRatingValue',
+            'hasActiveFilter',
+            'currentSort',
+        ));
     }
 
     // KOMPARASI: bandingkan 2-3 destinasi berdampingan
-    public function compare(Request $request, WeatherService $weatherService): View
+    public function compare(Request $request, WeatherService $weatherService): View|RedirectResponse
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->query(), [
             'ids' => ['required', 'array', 'min:2', 'max:3'],
-            'ids.*' => ['string', 'distinct', 'exists:destinations,slug'],
+            'ids.*' => [
+                'string',
+                'distinct',
+                Rule::exists('destinations', 'slug')->whereNull('deleted_at'),
+            ],
+        ], [
+            'ids.required' => 'Pilih minimal 2 destinasi untuk dibandingkan.',
+            'ids.array' => 'Format daftar destinasi tidak valid.',
+            'ids.min' => 'Pilih minimal 2 destinasi untuk dibandingkan.',
+            'ids.max' => 'Maksimal 3 destinasi yang dapat dibandingkan sekaligus.',
+            'ids.*.distinct' => 'Destinasi yang dibandingkan tidak boleh sama.',
+            'ids.*.exists' => 'Salah satu destinasi yang dipilih tidak ditemukan atau sudah dihapus.',
         ]);
 
+        if ($validator->fails()) {
+            return redirect()
+                ->route('destinations.index')
+                ->withErrors($validator);
+        }
+
+        $validated = $validator->validated();
         $slugs = array_values($validated['ids']);
 
         $destinations = Destination::query()
             ->whereIn('slug', $slugs)
+            ->with(['images'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->get()
@@ -120,7 +207,7 @@ class DestinationController extends Controller
 
     public function show(Destination $destination, WeatherService $weatherService, MapsService $mapsService): View
     {
-        $destination->load(['reviews.user', 'creator']);
+        $destination->load(['reviews.user', 'creator', 'images']);
 
         $weather = $weatherService->getCurrentWeather(
             (float) $destination->latitude,
@@ -188,5 +275,21 @@ class DestinationController extends Controller
             'userReview',
             'userItineraries'
         ));
+    }
+
+    private function parseIntQueryParam(mixed $value, int $min, ?int $max = null): ?int
+    {
+        if (! is_scalar($value) || trim((string) $value) === '') {
+            return null;
+        }
+
+        $options = ['min_range' => $min];
+        if ($max !== null) {
+            $options['max_range'] = $max;
+        }
+
+        $parsed = filter_var($value, FILTER_VALIDATE_INT, ['options' => $options]);
+
+        return $parsed === false ? null : (int) $parsed;
     }
 }

@@ -30,9 +30,10 @@
                     <th class="p-4 w-36 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider align-bottom">Kriteria</th>
                     @foreach($destinations as $dest)
                         <th class="p-4 align-top">
+                            @php $destImage = $dest->primaryImageUrl(); @endphp
                             <div class="h-28 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-700 mb-3">
-                                @if($dest->cover_image)
-                                    <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" class="w-full h-full object-cover">
+                                @if($destImage)
+                                    <img src="{{ $destImage }}" alt="{{ $dest->name }}" class="w-full h-full object-cover">
                                 @else
                                     <div class="w-full h-full bg-gradient-to-br from-emerald-500/15 via-teal-600/15 to-sky-600/25 flex items-center justify-center text-4xl">
                                         @if($dest->category === 'pantai') 🏖️
