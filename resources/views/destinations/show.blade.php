@@ -20,8 +20,8 @@
             @php
                 $gallery = collect($destination->galleryUrls());
             @endphp
-            <div class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px]">
-                <div class="relative h-48 sm:h-[300px] lg:h-auto lg:flex-1">
+            <div class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px] lg:border-r lg:border-slate-100 dark:lg:border-slate-700">
+                <div class="relative h-56 sm:h-[320px] lg:h-auto lg:flex-1">
                     @if($gallery->isNotEmpty())
                         <img id="galleryMain" src="{{ $gallery[0] }}" alt="{{ $destination->name }}" class="absolute inset-0 w-full h-full object-cover">
                     @else
@@ -42,13 +42,21 @@
                             {{ $destination->category }}
                         </span>
                     </div>
+
+                    @if($gallery->count() > 1)
+                        <div class="absolute bottom-3 right-3">
+                            <span id="galleryCounter" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-md tabular-nums">
+                                1 / {{ $gallery->count() }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
 
                 @if($gallery->count() > 1)
-                    <div class="flex gap-2 overflow-x-auto p-2 sm:p-3 bg-white dark:bg-slate-800" role="group" aria-label="Galeri foto">
+                    <div class="flex gap-2.5 overflow-x-auto px-4 py-3 sm:px-6 lg:px-5 bg-slate-50/90 dark:bg-slate-900/50 border-t border-b lg:border-b-0 border-slate-100 dark:border-slate-700" role="group" aria-label="Galeri foto">
                         @foreach($gallery as $i => $src)
-                            <button type="button" data-gallery-thumb data-src="{{ $src }}" onclick="setGalleryImage(this)"
-                                class="shrink-0 size-14 sm:size-16 rounded-xl overflow-hidden border-2 {{ $i === 0 ? 'border-emerald-500' : 'border-transparent' }} hover:border-emerald-400 transition">
+                            <button type="button" data-gallery-thumb data-src="{{ $src }}" data-index="{{ $i + 1 }}" onclick="setGalleryImage(this)" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"
+                                class="shrink-0 size-14 sm:size-16 rounded-xl overflow-hidden border-2 cursor-pointer {{ $i === 0 ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-transparent opacity-80 hover:opacity-100' }} hover:border-emerald-400 transition">
                                 <img src="{{ $src }}" alt="Foto {{ $i + 1 }} {{ $destination->name }}" class="w-full h-full object-cover">
                             </button>
                         @endforeach
@@ -595,11 +603,23 @@ function setGalleryImage(btn) {
     const src = btn.getAttribute('data-src');
     const main = document.getElementById('galleryMain');
     if (main && src) main.src = src;
-    document.querySelectorAll('[data-gallery-thumb]').forEach((b) => {
+
+    const thumbs = document.querySelectorAll('[data-gallery-thumb]');
+    thumbs.forEach((b) => {
         const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
         b.classList.toggle('border-emerald-500', active);
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-emerald-500/25', active);
         b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('opacity-80', !active);
     });
+
+    const counter = document.getElementById('galleryCounter');
+    const idx = btn.getAttribute('data-index');
+    if (counter && idx) {
+        counter.textContent = idx + ' / ' + thumbs.length;
+    }
 }
 
 function focusNearbyMarker(slug) {

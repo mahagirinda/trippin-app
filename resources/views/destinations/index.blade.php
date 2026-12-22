@@ -52,7 +52,7 @@
                     </svg>
                 </div>
                 @if($hasActiveFilter)
-                    <a href="{{ route('destinations.index') }}" class="max-sm:absolute max-sm:-top-1.5 max-sm:right-0 max-sm:size-11 sm:px-4 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center transition" title="Reset Filter">
+                    <a href="{{ route('destinations.index') }}" class="max-sm:absolute max-sm:-top-1.5 max-sm:right-0 max-sm:size-11 sm:min-h-[42px] sm:px-4 sm:py-2 rounded-2xl sm:rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center shrink-0 whitespace-nowrap transition" title="Reset Filter">
                         <svg class="size-5 sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18 18 6"/></svg>
                         <span class="max-sm:sr-only">Reset filter</span>
                     </a>
@@ -123,116 +123,133 @@
         @endauth
     @endif
 
-    <!-- Category Filter Pills (MULTI-FILTER: bisa pilih lebih dari satu) -->
-    <div class="grid grid-cols-3 sm:grid-cols-6 lg:flex lg:flex-wrap items-center gap-2 lg:pb-2">
-        @foreach($categories as $key => $label)
-            @php
-                $params = request()->query();
-                unset($params['page']);
+    <!-- Filter Kategori, Harga, Rating & Pengurutan (Unified Controls Section) -->
+    <section aria-label="Filter dan pengurutan katalog" class="space-y-3 sm:space-y-4">
+        <!-- Category Filter Pills (MULTI-FILTER: bisa pilih lebih dari satu) -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 lg:flex lg:flex-wrap items-center gap-2">
+            @foreach($categories as $key => $label)
+                @php
+                    $params = request()->query();
+                    unset($params['page']);
 
-                if ($key === 'semua') {
-                    $isActive = empty($selectedCategories);
-                    unset($params['category']);
-                } else {
-                    $isActive = in_array($key, $selectedCategories, true);
-                    $next = $isActive
-                        ? array_values(array_diff($selectedCategories, [$key]))
-                        : array_values(array_merge($selectedCategories, [$key]));
-
-                    if (empty($next)) {
+                    if ($key === 'semua') {
+                        $isActive = empty($selectedCategories);
                         unset($params['category']);
                     } else {
-                        $params['category'] = $next;
-                    }
-                }
-            @endphp
-            <a href="{{ route('destinations.index', $params) }}"
-                aria-current="{{ $isActive ? 'true' : 'false' }}"
-                class="flex min-h-11 lg:min-h-0 items-center justify-center px-2 lg:px-4 py-2 rounded-xl text-xs font-bold transition {{ $isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700' }}">
-                <span class="lg:hidden">{{ ucfirst($key) }}</span>
-                <span class="hidden lg:inline">{{ $label }}</span>
-            </a>
-        @endforeach
-    </div>
+                        $isActive = in_array($key, $selectedCategories, true);
+                        $next = $isActive
+                            ? array_values(array_diff($selectedCategories, [$key]))
+                            : array_values(array_merge($selectedCategories, [$key]));
 
-    <!-- MULTI-FILTER: Panel Harga & Rating -->
-    <form id="priceRatingForm" method="GET" action="{{ route('destinations.index') }}"
-        class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700 space-y-4">
-        @foreach(request()->except(['min_price', 'max_price', 'min_rating', 'page']) as $key => $value)
-            @if(is_array($value))
-                @foreach($value as $item)
-                    @if(is_string($item))
-                        <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                        if (empty($next)) {
+                            unset($params['category']);
+                        } else {
+                            $params['category'] = $next;
+                        }
+                    }
+                @endphp
+                <a href="{{ route('destinations.index', $params) }}"
+                    aria-current="{{ $isActive ? 'true' : 'false' }}"
+                    class="flex min-h-11 lg:min-h-0 items-center justify-center px-2.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition {{ $isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 shadow-2xs' }}">
+                    <span class="lg:hidden">{{ ucfirst($key) }}</span>
+                    <span class="hidden lg:inline">{{ $label }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <!-- MULTI-FILTER: Panel Harga & Rating -->
+        <form id="priceRatingForm" method="GET" action="{{ route('destinations.index') }}"
+            class="bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-4">
+            @foreach(request()->except(['min_price', 'max_price', 'min_rating', 'page']) as $key => $value)
+                @if(is_array($value))
+                    @foreach($value as $item)
+                        @if(is_string($item))
+                            <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                        @endif
+                    @endforeach
+                @elseif(is_string($value))
+                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                @endif
+            @endforeach
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-end">
+                <div class="space-y-1.5">
+                    <label for="minPriceRange" class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                        <span>Harga minimum</span>
+                        <span id="minPriceLabel" class="text-emerald-600 dark:text-emerald-400 tabular-nums"></span>
+                    </label>
+                    <div class="flex items-center h-11 md:h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700">
+                        <input id="minPriceRange" type="range" name="min_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($minPriceValue, $maxPrice) }}" class="w-full h-2 accent-emerald-600 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="maxPriceRange" class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                        <span>Harga maksimum</span>
+                        <span id="maxPriceLabel" class="text-emerald-600 dark:text-emerald-400 tabular-nums"></span>
+                    </label>
+                    <div class="flex items-center h-11 md:h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700">
+                        <input id="maxPriceRange" type="range" name="max_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($maxPriceValue, $maxPrice) }}" class="w-full h-2 accent-emerald-600 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="minRatingSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300">Rating minimal</label>
+                    <select id="minRatingSelect" name="min_rating"
+                        class="w-full h-11 md:h-10 px-3 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                        <option value="">Semua rating</option>
+                        @foreach([5, 4, 3, 2, 1] as $star)
+                            <option value="{{ $star }}" @selected($minRatingValue === $star)>★ {{ $star }} ke atas</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-3.5 border-t border-slate-100 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Saring katalog berdasarkan rentang harga tiket dan rating minimal wisatawan.
+                </p>
+                <div class="flex items-center justify-end gap-2 shrink-0">
+                    @php
+                        $clearParams = request()->except(['min_price', 'max_price', 'min_rating', 'page']);
+                    @endphp
+                    <a href="{{ route('destinations.index', $clearParams) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center min-h-11 md:min-h-9 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition whitespace-nowrap">
+                        Hapus harga &amp; rating
+                    </a>
+                    <button type="submit" class="flex-1 sm:flex-initial inline-flex items-center justify-center min-h-11 md:min-h-9 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">
+                        Terapkan Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Ringkasan Hasil & SORTING DINAMIS -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Menampilkan <span class="font-bold text-slate-800 dark:text-slate-100">{{ $destinations->count() }}</span> dari <span class="font-bold text-slate-800 dark:text-slate-100">{{ $destinations->total() }}</span> destinasi
+            </p>
+            <form method="GET" action="{{ route('destinations.index') }}" class="flex items-center justify-between sm:justify-end gap-2.5">
+                @foreach(request()->except(['sort', 'page']) as $key => $value)
+                    @if(is_array($value))
+                        @foreach($value as $item)
+                            @if(is_string($item))
+                                <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                            @endif
+                        @endforeach
+                    @elseif(is_string($value))
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endif
                 @endforeach
-            @elseif(is_string($value))
-                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-            @endif
-        @endforeach
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div class="space-y-2">
-                <label for="minPriceRange" class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-                    <span>Harga minimum</span>
-                    <span id="minPriceLabel" class="text-emerald-600 dark:text-emerald-400"></span>
-                </label>
-                <input id="minPriceRange" type="range" name="min_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($minPriceValue, $maxPrice) }}" class="w-full accent-emerald-600">
-            </div>
-
-            <div class="space-y-2">
-                <label for="maxPriceRange" class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-                    <span>Harga maksimum</span>
-                    <span id="maxPriceLabel" class="text-emerald-600 dark:text-emerald-400"></span>
-                </label>
-                <input id="maxPriceRange" type="range" name="max_price" min="0" max="{{ $maxPrice }}" step="5000" value="{{ min($maxPriceValue, $maxPrice) }}" class="w-full accent-emerald-600">
-            </div>
-
-            <div class="space-y-2">
-                <label for="minRatingSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300">Rating minimal</label>
-                <select id="minRatingSelect" name="min_rating"
-                    class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500">
-                    <option value="">Semua rating</option>
-                    @foreach([5, 4, 3, 2, 1] as $star)
-                        <option value="{{ $star }}" @selected($minRatingValue === $star)>★ {{ $star }} ke atas</option>
+                <label for="sortSelect" class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">Urutkan:</label>
+                <select id="sortSelect" name="sort" onchange="this.form.submit()"
+                    class="flex-1 sm:flex-initial sm:min-w-[180px] h-11 md:h-10 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs focus:ring-2 focus:ring-emerald-500 outline-hidden">
+                    @foreach($sortOptions as $key => $label)
+                        <option value="{{ $key }}" @selected($currentSort === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
-            </div>
+            </form>
         </div>
-
-        <div class="flex items-center justify-end gap-2">
-            @php
-                $clearParams = request()->except(['min_price', 'max_price', 'min_rating', 'page']);
-            @endphp
-            <a href="{{ route('destinations.index', $clearParams) }}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                Hapus harga & rating
-            </a>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                Terapkan Filter
-            </button>
-        </div>
-    </form>
-
-    <!-- SORTING DINAMIS: Dropdown Urutkan -->
-    <form method="GET" action="{{ route('destinations.index') }}" class="flex items-center justify-end gap-2">
-        @foreach(request()->except(['sort', 'page']) as $key => $value)
-            @if(is_array($value))
-                @foreach($value as $item)
-                    @if(is_string($item))
-                        <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
-                    @endif
-                @endforeach
-            @elseif(is_string($value))
-                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-            @endif
-        @endforeach
-        <label for="sortSelect" class="text-xs font-bold text-slate-500 dark:text-slate-400">Urutkan:</label>
-        <select id="sortSelect" name="sort" onchange="this.form.submit()"
-            class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500">
-            @foreach($sortOptions as $key => $label)
-                <option value="{{ $key }}" @selected($currentSort === $key)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </form>
+    </section>
 
     <!-- Destinations Grid -->
     @if($destinations->count() > 0)
@@ -306,20 +323,20 @@
 
                     <!-- Card Footer -->
                     <div class="px-4 pb-4 sm:px-5 sm:pb-5">
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">Tiket Masuk</p>
-                                <p class="text-sm sm:text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-3">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">Tiket Masuk</span>
+                                <span class="text-sm font-extrabold text-slate-800 dark:text-slate-100 tabular-nums">
                                     {{ $dest->price_estimate ? 'Rp ' . number_format($dest->price_estimate, 0, ',', '.') : 'Gratis' }}
-                                </p>
+                                </span>
                             </div>
                             {{-- KOMPARASI: tombol bandingkan + rincian --}}
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)"
-                                    class="compare-btn relative z-10 inline-flex min-h-11 lg:min-h-0 items-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition whitespace-nowrap">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" data-compare-slug="{{ $dest->slug }}" data-compare-name="{{ $dest->name }}" onclick="toggleCompare(this)" aria-pressed="false"
+                                    class="compare-btn relative z-10 inline-flex min-h-11 lg:min-h-9 items-center justify-center px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-emerald-400 dark:hover:border-emerald-500 aria-pressed:bg-emerald-600 aria-pressed:text-white aria-pressed:border-emerald-600 dark:aria-pressed:bg-emerald-600 dark:aria-pressed:text-white dark:aria-pressed:border-emerald-500 transition whitespace-nowrap">
                                     + Bandingkan
                                 </button>
-                                <a href="{{ route('destinations.show', $dest) }}" class="inline-flex min-h-11 lg:min-h-0 items-center px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition whitespace-nowrap">
+                                <a href="{{ route('destinations.show', $dest) }}" class="relative z-10 inline-flex min-h-11 lg:min-h-9 items-center justify-center px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition whitespace-nowrap">
                                     Rincian →
                                 </a>
                             </div>
@@ -396,14 +413,14 @@
 </div>
 
 <!-- KOMPARASI: bar destinasi yang dipilih -->
-<div id="compareBar" class="hidden fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div id="compareBar" class="hidden fixed bottom-[calc(var(--nav-height,0px)+0.75rem)] lg:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="min-w-0">
         <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Bandingkan Destinasi (<span id="compareCount">0</span>/3)</p>
-        <p id="compareNames" class="text-xs text-slate-200 truncate"></p>
+        <p id="compareNames" class="text-xs text-slate-200 truncate mt-0.5"></p>
     </div>
     <div class="flex items-center justify-end gap-2 shrink-0">
-        <button type="button" onclick="clearCompare()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">Kosongkan</button>
-        <a id="compareGo" href="#" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition whitespace-nowrap">Bandingkan Sekarang</a>
+        <button type="button" onclick="clearCompare()" class="inline-flex items-center justify-center min-h-10 sm:min-h-0 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 transition">Kosongkan</button>
+        <a id="compareGo" href="#" class="inline-flex items-center justify-center min-h-10 sm:min-h-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition whitespace-nowrap">Bandingkan Sekarang</a>
     </div>
 </div>
 
@@ -454,9 +471,7 @@ function renderCompare() {
     document.querySelectorAll('.compare-btn').forEach(function(btn) {
         const active = list.some(item => item.slug === btn.getAttribute('data-compare-slug'));
         btn.textContent = active ? '✓ Dipilih' : '+ Bandingkan';
-        btn.classList.toggle('bg-emerald-600', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-emerald-600', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
     if (!bar) return;
