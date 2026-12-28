@@ -165,6 +165,11 @@ class DestinationController extends Controller
     {
         $validated = $request->validated();
 
+        $request->validate([
+            'gallery' => ['nullable', 'array', 'max:6'],
+            'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
         if ($destination->name !== $validated['name']) {
             $slug = Str::slug($validated['name']) ?: 'destinasi-'.Str::lower(Str::random(6));
             $originalSlug = $slug;
@@ -186,6 +191,15 @@ class DestinationController extends Controller
         $destination->fill($validated);
         $changedFields = array_keys($destination->getDirty());
         $destination->save();
+
+        $order = (int) $destination->images()->reorder()->max('sort_order');
+
+        foreach ($request->file('gallery', []) as $photo) {
+            $destination->images()->create([
+                'path' => $photo->store('destinations', 'public'),
+                'sort_order' => ++$order,
+            ]);
+        }
 
         AuditLog::record(
             event: 'admin_destination_updated',

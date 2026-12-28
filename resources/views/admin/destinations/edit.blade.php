@@ -121,6 +121,16 @@
                     @error('cover_image') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
+                <!-- Foto Galeri -->
+                <div class="sm:col-span-2 space-y-2">
+                    <label for="gallery" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Foto Galeri (bisa pilih beberapa)</label>
+                    <input type="file" id="gallery" name="gallery[]" multiple accept="image/jpeg,image/png,image/webp" class="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs">
+                    <p class="text-xs text-slate-500">Maksimal 6 foto, 2 MB per foto.</p>
+                    @foreach ($errors->get('gallery*') as $messages)
+                        <p class="text-xs text-rose-600">{{ $messages[0] }}</p>
+                    @endforeach
+                </div>
+
                 <!-- Description -->
                 <div class="sm:col-span-2">
                     <label for="description" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Deskripsi Lengkap *</label>
