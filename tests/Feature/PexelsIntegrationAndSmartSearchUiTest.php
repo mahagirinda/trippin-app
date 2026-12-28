@@ -255,16 +255,16 @@ class PexelsIntegrationAndSmartSearchUiTest extends TestCase
         $emptyResponse->assertOk()
             ->assertSee('id="aiSmartSearchForm" novalidate', false)
             ->assertSee('id="aiSmartSearchInput"', false)
-            ->assertSee('id="aiSmartSearchEmptyBadge" class="hidden', false)
+            ->assertDontSee('id="aiSmartSearchEmptyBadge"', false)
             ->assertSee('id="aiSmartSearchWarning" role="alert" aria-live="polite"', false)
             ->assertSee('class="hidden ai-warning-pill items-center gap-2', false)
-            ->assertSee('Isi kolom dulu sebelum bertanya')
+            ->assertSee('Isi kolom dulu sebelum bertanya.')
             ->assertDontSee('Isi kolom pencarian terlebih dahulu (minimal 3 karakter) sebelum klik Tanya Trippin Assistant.');
 
         $prefilledResponse = $this->get(route('destinations.index', ['ai_q' => 'pantai tenang di bali']));
         $prefilledResponse->assertOk()
             ->assertSee('id="aiSmartSearchInput"', false)
-            ->assertSee('id="aiSmartSearchEmptyBadge" class="hidden', false)
+            ->assertDontSee('id="aiSmartSearchEmptyBadge"', false)
             ->assertSee('id="aiSmartSearchWarning" role="alert" aria-live="polite"', false);
     }
 
@@ -289,7 +289,15 @@ class PexelsIntegrationAndSmartSearchUiTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Tripin · Perjalanan Nusantara')
+            ->assertSee('py-4 sm:py-8 lg:py-6', false)
+            ->assertDontSee('🔑')
             ->assertDontSee('Travel Planner Terpadu Indonesia');
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Tripin · Akun Wisatawan')
+            ->assertSee('py-4 sm:py-8 lg:py-6', false)
+            ->assertDontSee('✨');
 
         $user = User::factory()->create();
         $this->actingAs($user)
@@ -431,5 +439,32 @@ class PexelsIntegrationAndSmartSearchUiTest extends TestCase
             ->get(route('admin.destinations.index'))
             ->assertOk()
             ->assertSee('data-pexels-key="admin-dest-pantai-pandawa"', false);
+    }
+
+    public function test_authenticated_navbar_uses_compact_user_icon_dropdown_with_profile_dark_mode_and_sign_out(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Rani Kusuma',
+            'email' => 'rani@tripin.test',
+        ]);
+
+        // Guest sees Masuk / Daftar and standalone theme toggle
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="themeToggle"', false)
+            ->assertSee('Masuk')
+            ->assertDontSee('id="userMenuButton"', false);
+
+        // Authenticated user sees compact user menu button and dropdown items
+        $this->actingAs($user)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="userMenuButton"', false)
+            ->assertSee('id="userMenuDropdown"', false)
+            ->assertSee('Profil Saya')
+            ->assertSee('Mode Gelap')
+            ->assertSee('Sign Out')
+            ->assertSee('Rani Kusuma')
+            ->assertSee('rani@tripin.test');
     }
 }

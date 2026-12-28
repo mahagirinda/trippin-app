@@ -3,7 +3,7 @@
 @section('title', 'Masuk ke Tripin — Travel Planner & Panduan Wisata')
 
 @section('content')
-<div class="max-w-xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-12 lg:py-16">
+<div class="max-w-xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 lg:py-6">
     <!-- Desktop: 1 unified card with 2 sides (Left: Info, Right: Form) -->
     <!-- Mobile: 2 separated cards stacked vertically (Top: Form, Bottom: Info) -->
     <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-0 lg:bg-white dark:lg:bg-slate-800 lg:rounded-3xl lg:shadow-2xl lg:shadow-slate-300/50 dark:lg:shadow-black/40 lg:border lg:border-slate-200/80 dark:lg:border-slate-700 lg:overflow-hidden items-stretch">
@@ -95,12 +95,9 @@
         <!-- Form Side (Desktop: Kanan / Mobile: Atas) -->
         <div class="order-1 lg:order-2 lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl lg:rounded-none p-5 sm:p-10 xl:p-12 shadow-xl lg:shadow-none border border-slate-200/80 dark:border-slate-700 lg:border-none flex flex-col justify-center space-y-5 sm:space-y-6">
             <!-- Header -->
-            <div class="space-y-2">
-                <div class="max-sm:float-left max-sm:mr-3 size-10 sm:size-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold shadow-xs">
-                    🔑
-                </div>
+            <div class="space-y-1.5">
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Selamat Datang Kembali</h2>
-                <p class="clear-both text-xs text-slate-500 dark:text-slate-400">Masuk untuk melanjutkan perencanaan liburan Anda</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Masuk untuk melanjutkan perencanaan liburan Anda</p>
             </div>
 
             @if($googleAuthEnabled ?? false)

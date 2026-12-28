@@ -86,16 +86,16 @@
                 </div>
 
                 <!-- User Actions -->
-                <div class="flex items-center gap-1 xl:gap-3">
-                    <!-- Theme Toggle (Dark/Light) -->
-                    <button type="button" id="themeToggle" class="p-3 lg:p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition" aria-label="Ganti tema gelap/terang" title="Ganti tema">
-                        <!-- Ikon bulan (tampil saat mode terang) -->
-                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                        <!-- Ikon matahari (tampil saat mode gelap) -->
-                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    </button>
-
+                <div class="flex items-center gap-1.5 xl:gap-3">
                     @guest
+                        <!-- Theme Toggle (Dark/Light) untuk Tamu -->
+                        <button type="button" id="themeToggle" data-theme-toggle class="p-2.5 lg:p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+                            <!-- Ikon bulan (tampil saat mode terang) -->
+                            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                            <!-- Ikon matahari (tampil saat mode gelap) -->
+                            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        </button>
+
                         <a href="{{ route('login') }}" class="inline-flex items-center min-h-11 lg:min-h-0 px-3 lg:px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">
                             Masuk
                         </a>
@@ -103,32 +103,107 @@
                             Daftar
                         </a>
                     @else
-                        @if(auth()->user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="lg:hidden inline-flex min-h-11 items-center px-2 text-sm font-bold text-indigo-600 dark:text-indigo-400">Admin</a>
-                        @endif
-                        <a href="{{ route('profile.show') }}" aria-label="Profil dan keamanan"
-                            class="inline-flex items-center gap-2.5 px-1 lg:px-2.5 py-1.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'bg-emerald-50 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:ring-emerald-500/30' : 'hover:bg-slate-100 dark:hover:bg-slate-800' }}"
-                            title="Kelola Profil & Keamanan">
-                            @if(auth()->user()->avatarUrl())
-                                <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
-                                    class="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0">
-                            @else
-                                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-bold text-xs flex items-center justify-center border border-emerald-200 dark:border-emerald-500/30 shrink-0">
-                                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                                </div>
-                            @endif
-                            <div class="hidden xl:flex flex-col text-right max-w-48">
-                                <span class="truncate text-sm font-bold text-slate-800 dark:text-slate-100 leading-tight">{{ auth()->user()->name }}</span>
-                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Profil Saya' }}</span>
-                            </div>
-                        </a>
-                        <form action="{{ route('logout') }}" method="POST" class="{{ request()->routeIs('profile.*') ? 'inline' : 'hidden lg:inline' }}">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center min-h-11 lg:min-h-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 dark:text-rose-300 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:hover:text-rose-200 transition" title="Logout">
-                                <svg class="w-4 h-4 mr-1 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                <span>Keluar</span>
+                        <!-- Simple User Menu (Mobile & Desktop) -->
+                        <div class="relative" id="userMenuWrapper">
+                            <button
+                                type="button"
+                                id="userMenuButton"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="userMenuDropdown"
+                                aria-label="Buka menu akun {{ auth()->user()->name }}"
+                                class="relative flex items-center justify-center size-10 rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ring-2 transition duration-200 cursor-pointer {{ request()->routeIs('profile.*') ? 'ring-emerald-500 dark:ring-emerald-400' : 'ring-slate-200/90 dark:ring-slate-700 hover:ring-emerald-400 dark:hover:ring-emerald-500' }}"
+                                title="{{ auth()->user()->name }}"
+                            >
+                                @if(auth()->user()->avatarUrl())
+                                    <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
+                                        class="size-full rounded-full object-cover">
+                                @else
+                                    <span class="size-full rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                                        <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                        </svg>
+                                    </span>
+                                @endif
                             </button>
-                        </form>
+
+                            <!-- Dropdown Popover -->
+                            <div
+                                id="userMenuDropdown"
+                                role="menu"
+                                aria-labelledby="userMenuButton"
+                                class="hidden opacity-0 scale-95 transition-all duration-150 ease-out origin-top-right absolute right-0 mt-2.5 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 shadow-xl shadow-slate-900/10 dark:shadow-black/50 ring-1 ring-black/5 dark:ring-white/5 overflow-hidden z-50"
+                            >
+                                <!-- User Identity Header -->
+                                <div class="px-4 py-3.5 bg-slate-50/70 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                                    @if(auth()->user()->avatarUrl())
+                                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
+                                            class="size-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0">
+                                    @else
+                                        <div class="size-9 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-bold text-xs flex items-center justify-center border border-emerald-200/80 dark:border-emerald-500/30 shrink-0">
+                                            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ auth()->user()->name }}</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ auth()->user()->email }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Menu Items -->
+                                <div class="p-1.5 space-y-0.5">
+                                    <a href="{{ route('profile.show') }}" role="menuitem"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('profile.*') ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+                                        <svg class="size-4 shrink-0 text-slate-400 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                        </svg>
+                                        <span>Profil Saya</span>
+                                    </a>
+
+                                    @if(auth()->user()->isAdmin())
+                                        <a href="{{ route('admin.dashboard') }}" role="menuitem"
+                                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition">
+                                            <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            </svg>
+                                            <span>Admin Panel</span>
+                                        </a>
+                                    @endif
+
+                                    <!-- Toggle Dark Mode -->
+                                    <button type="button" id="themeToggle" data-theme-toggle role="menuitemcheckbox" aria-checked="false"
+                                        class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                                        <span class="flex items-center gap-3">
+                                            <svg class="size-4 shrink-0 text-slate-400 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                                            </svg>
+                                            <svg class="size-4 shrink-0 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                            </svg>
+                                            <span>Mode Gelap</span>
+                                        </span>
+                                        <span aria-hidden="true" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-200 dark:bg-emerald-500 transition-colors duration-200">
+                                            <span class="inline-block size-3.5 rounded-full bg-white shadow-xs transform translate-x-0.5 dark:translate-x-[18px] transition-transform duration-200"></span>
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <!-- Sign Out -->
+                                <div class="p-1.5 border-t border-slate-100 dark:border-slate-800">
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" role="menuitem"
+                                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer">
+                                            <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                            </svg>
+                                            <span>Sign Out</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     @endguest
                 </div>
             </div>
@@ -183,7 +258,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-9 sm:mt-20">
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 {{ request()->routeIs('login', 'register') ? 'mt-6 sm:mt-8' : 'mt-9 sm:mt-20' }}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8">
                 <!-- Brand Info -->
@@ -254,14 +329,96 @@
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-    <!-- Theme Toggle -->
+    <!-- Theme Toggle & User Account Dropdown -->
     <script>
-        document.getElementById('themeToggle').addEventListener('click', function () {
-            var isDark = document.documentElement.classList.toggle('dark');
-            try {
-                localStorage.setItem('tripin-theme', isDark ? 'dark' : 'light');
-            } catch (e) {}
-        });
+        (function () {
+            function syncThemeSwitchAria() {
+                var isDark = document.documentElement.classList.contains('dark');
+                document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                    if (btn.hasAttribute('aria-checked')) {
+                        btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+                    }
+                });
+            }
+
+            syncThemeSwitchAria();
+
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var isDark = document.documentElement.classList.toggle('dark');
+                    try {
+                        localStorage.setItem('tripin-theme', isDark ? 'dark' : 'light');
+                    } catch (e) {}
+                    syncThemeSwitchAria();
+                });
+            });
+
+            var wrapper = document.getElementById('userMenuWrapper');
+            var trigger = document.getElementById('userMenuButton');
+            var dropdown = document.getElementById('userMenuDropdown');
+            if (!wrapper || !trigger || !dropdown) return;
+
+            var isOpen = false;
+            var hideTimer = null;
+
+            function openMenu() {
+                if (isOpen) return;
+                isOpen = true;
+                clearTimeout(hideTimer);
+                dropdown.classList.remove('hidden');
+                requestAnimationFrame(function () {
+                    dropdown.classList.remove('opacity-0', 'scale-95');
+                    dropdown.classList.add('opacity-100', 'scale-100');
+                });
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeMenu(returnFocus) {
+                if (!isOpen) return;
+                isOpen = false;
+                dropdown.classList.remove('opacity-100', 'scale-100');
+                dropdown.classList.add('opacity-0', 'scale-95');
+                trigger.setAttribute('aria-expanded', 'false');
+                hideTimer = setTimeout(function () {
+                    if (!isOpen) dropdown.classList.add('hidden');
+                }, 150);
+                if (returnFocus) trigger.focus();
+            }
+
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (isOpen) {
+                    closeMenu(false);
+                } else {
+                    openMenu();
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (isOpen && !wrapper.contains(e.target)) {
+                    closeMenu(false);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (!isOpen) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeMenu(true);
+                    return;
+                }
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    var items = Array.from(dropdown.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]'));
+                    if (!items.length) return;
+                    e.preventDefault();
+                    var currentIndex = items.indexOf(document.activeElement);
+                    var nextIndex = e.key === 'ArrowDown'
+                        ? (currentIndex + 1) % items.length
+                        : (currentIndex <= 0 ? items.length - 1 : currentIndex - 1);
+                    items[nextIndex].focus();
+                }
+            });
+        })();
     </script>
 
     <!-- Toast Container -->

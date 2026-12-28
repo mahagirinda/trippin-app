@@ -86,10 +86,6 @@
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-violet-200 uppercase tracking-wider">
                             Pencarian Cerdas — Trippin Assistant
                         </span>
-                        <span id="aiSmartSearchEmptyBadge" class="hidden ai-warning-pill items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/45">
-                            <span class="size-2 rounded-full bg-amber-400 motion-safe:animate-pulse" aria-hidden="true"></span>
-                            <span>Isi kolom dulu sebelum bertanya</span>
-                        </span>
                     </div>
                     <form id="aiSmartSearchForm" novalidate class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <input type="text" id="aiSmartSearchInput" value="{{ request('ai_q') }}" minlength="3" maxlength="250"
@@ -727,7 +723,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const btn = document.getElementById('aiSmartSearchBtn');
         const warningBox = document.getElementById('aiSmartSearchWarning');
         const warningText = document.getElementById('aiSmartSearchWarningText');
-        const emptyBadge = document.getElementById('aiSmartSearchEmptyBadge');
         const panel = document.getElementById('aiSmartSearchPanel');
         const loader = document.getElementById('aiSmartSearchLoader');
         const summaryEl = document.getElementById('aiSmartSearchSummary');
@@ -752,10 +747,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 warningBox.classList.add('hidden');
                 warningBox.classList.remove('flex', 'bg-amber-500/30', 'border-amber-300');
             }
-            if (emptyBadge) {
-                emptyBadge.classList.add('hidden');
-                emptyBadge.classList.remove('inline-flex');
-            }
         }
 
         function syncInputWarningState(mode) {
@@ -774,16 +765,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!warningTriggered) {
                 clearInputWarningState();
                 return false;
-            }
-
-            if (emptyBadge) {
-                if (trimmed.length === 0) {
-                    emptyBadge.classList.remove('hidden');
-                    emptyBadge.classList.add('inline-flex');
-                } else {
-                    emptyBadge.classList.add('hidden');
-                    emptyBadge.classList.remove('inline-flex');
-                }
             }
 
             if (warningBox) {
