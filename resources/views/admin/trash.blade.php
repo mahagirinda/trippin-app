@@ -25,6 +25,15 @@
                 <span>← Kembali ke Destinasi</span>
             </a>
 
+            <form action="{{ route('admin.destinations.trash.restore-all') }}" method="POST"
+    onsubmit="return confirm('Pulihkan semua {{ $trashedCount }} destinasi dari Tempat Sampah ke katalog?')">
+    @csrf
+    <button type="submit"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 transition cursor-pointer">
+        <span>♻️ Pulihkan Semua</span>
+    </button>
+</form>
+
             @if($trashedCount > 0)
                 <form action="{{ route('admin.destinations.trash.empty') }}" method="POST"
                     onsubmit="return confirm('PERINGATAN: Kosongkan seluruh Tempat Sampah ({{ $trashedCount }} destinasi)? Semua data, ulasan, dan gambar terkait akan dihapus PERMANEN dan tidak bisa dipulihkan.')">

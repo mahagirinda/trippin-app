@@ -100,6 +100,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // [IMPROVISASI - Task 4] Tempat Sampah (Soft Deletes & Restore)
     Route::get('/destinations/trash', [AdminDestinationController::class, 'trash'])->name('destinations.trash');
     Route::delete('/destinations/trash/empty', [AdminDestinationController::class, 'emptyTrash'])->name('destinations.trash.empty');
+    Route::post('/destinations/trash/restore-all', [AdminDestinationController::class, 'restoreAll'])->name('destinations.trash.restore-all');
     Route::post('/destinations/trash/{id}/restore', [AdminDestinationController::class, 'restore'])->whereNumber('id')->name('destinations.restore');
     Route::delete('/destinations/trash/{id}/force-delete', [AdminDestinationController::class, 'forceDelete'])->whereNumber('id')->name('destinations.force-delete');
     Route::get('/destinations', [AdminDestinationController::class, 'index'])->name('destinations.index');

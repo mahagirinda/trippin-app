@@ -489,6 +489,55 @@ AuditLog::record(
             ->with('success', "Destinasi '{$destination->name}' berhasil dipulihkan ke katalog!");
     }
 
+    public function restoreAll(Request $request): RedirectResponse
+    {
+        $trashedCount = Destination::onlyTrashed()->count();
+        if ($trashedCount === 0) {
+            return redirect()->route('admin.destinations.trash')
+                ->with('error', 'Tempat Sampah sudah kosong.');
+        }
+
+        $restoredSnapshots = [];
+
+        DB::transaction(function () use (&$restoredSnapshots) {
+            $items = Destination::onlyTrashed()->get();
+
+            foreach ($items as $item) {
+                $restoredSnapshots[] = [
+                    'destination_id' => $item->id,
+                    'destination_name' => $item->name,
+                    'slug' => $item->slug,
+                ];
+
+                $item->restore();
+            }
+        });
+
+        $restoredCount = count($restoredSnapshots);
+
+        if ($restoredCount === 0) {
+            return redirect()->route('admin.destinations.trash')
+                ->with('error', 'Tempat Sampah sudah kosong.');
+        }
+
+        AuditLog::record(
+            event: 'admin_destinations_restored_all',
+            description: "Admin memulihkan semua destinasi dari Tempat Sampah ({$restoredCount} destinasi dipulihkan).",
+            user: Auth::user(),
+            category: 'admin',
+            status: 'success',
+            auditable: null,
+            metadata: [
+                'restored_count' => $restoredCount,
+                'destinations' => $restoredSnapshots,
+            ],
+            request: $request,
+        );
+
+        return redirect()->route('admin.destinations.trash')
+            ->with('success', "Semua destinasi ({$restoredCount}) berhasil dipulihkan ke katalog!");
+    }
+
     public function forceDelete(Request $request, int $id): RedirectResponse
     {
         $destination = Destination::onlyTrashed()->findOrFail($id);
