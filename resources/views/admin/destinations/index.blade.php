@@ -254,10 +254,24 @@
                                     class="bulk-select-item w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
                             </td>
                             <td class="px-4 py-3.5 align-middle">
-                                <a href="{{ route('destinations.show', $item) }}" target="_blank" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition">
-                                    <span>{{ $item->name }}</span>
-                                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                </a>
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <x-pexels-image
+                                        :src="$item->primaryImageUrl()"
+                                        :query="$item->name"
+                                        :category="$item->category"
+                                        :location="$item->location_name"
+                                        :alt="$item->name"
+                                        :seed="'admin-dest-' . $item->slug"
+                                        size="medium"
+                                        :compact="true"
+                                        :show-credit="false"
+                                        class="shrink-0 size-11 rounded-xl border border-slate-200/80 dark:border-slate-700"
+                                    />
+                                    <a href="{{ route('destinations.show', $item) }}" target="_blank" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition min-w-0">
+                                        <span class="truncate">{{ $item->name }}</span>
+                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    </a>
+                                </div>
                             </td>
                             <td data-label="Kategori" class="px-4 py-3.5 align-middle whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border {{ $categoryBadgeStyles[$item->category] ?? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-600' }}">

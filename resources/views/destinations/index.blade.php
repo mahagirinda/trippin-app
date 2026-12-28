@@ -15,11 +15,31 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 space-y-4 lg:space-y-8">
     <!-- Header & Search Bar -->
     <div class="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 rounded-3xl p-4 pt-5 lg:p-12 text-white shadow-xl relative">
+        <!-- Ambient Indonesia Tourism Photo Backdrop (clipped cleanly without clipping TomSelect dropdown) -->
+        <div class="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none" aria-hidden="true">
+            <x-pexels-image
+                query="Indonesia tropical island archipelago landscape"
+                category="pantai"
+                location="Indonesia"
+                alt=""
+                seed="catalog-header-backdrop"
+                size="large"
+                :show-credit="false"
+                :compact="true"
+                :eager="true"
+                class="w-full h-full opacity-25 mix-blend-luminosity"
+            />
+            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-teal-950/80 to-slate-950/85"></div>
+        </div>
+
         <div class="relative z-10 max-w-3xl">
-            <div class="hidden lg:block mb-4">
-                <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
-                    Eksplorasi Wisata Nusantara
-                </span>
+            <div class="hidden lg:inline-flex items-center gap-2.5 text-emerald-300 text-xs font-semibold tracking-[0.14em] uppercase mb-3">
+                <span class="w-6 h-px bg-emerald-400/80" aria-hidden="true"></span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m15.5 8.5-2.2 5.2-5.2 2.2 2.2-5.2z"/>
+                </svg>
+                <span>Katalog Wisata Indonesia</span>
             </div>
             <h1 class="pr-12 sm:pr-0 text-2xl lg:text-4xl font-extrabold tracking-tight mb-4 sm:mb-3">Katalog Destinasi<span class="hidden sm:inline"> Pilihan</span></h1>
             <p class="hidden lg:block text-slate-300 text-base leading-relaxed mb-6">
@@ -62,20 +82,33 @@
             @if($aiEnabled)
                 <!-- Pencarian Cerdas Trippin Assistant -->
                 <div class="mt-5 pt-5 border-t border-white/15 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-violet-200 uppercase tracking-wider">
                             Pencarian Cerdas — Trippin Assistant
                         </span>
+                        <span id="aiSmartSearchEmptyBadge" class="hidden ai-warning-pill items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/45">
+                            <span class="size-2 rounded-full bg-amber-400 motion-safe:animate-pulse" aria-hidden="true"></span>
+                            <span>Isi kolom dulu sebelum bertanya</span>
+                        </span>
                     </div>
-                    <form id="aiSmartSearchForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <form id="aiSmartSearchForm" novalidate class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <input type="text" id="aiSmartSearchInput" value="{{ request('ai_q') }}" minlength="3" maxlength="250"
+                            aria-describedby="aiSmartSearchWarning"
+                            aria-invalid="false"
                             placeholder="Contoh: hotel di Bali, seafood Jimbaran, pantai tenang..."
-                            class="flex-1 px-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-transparent dark:border-slate-700 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-violet-400 outline-hidden">
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-transparent dark:border-slate-700 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-violet-400 outline-hidden transition-all duration-300">
                         <button type="submit" id="aiSmartSearchBtn"
-                            class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-md transition shrink-0">
+                            class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-md transition shrink-0 cursor-pointer">
                             Tanya Trippin Assistant ✨
                         </button>
                     </form>
+                    <div id="aiSmartSearchWarning" role="alert" aria-live="polite"
+                        class="hidden ai-warning-pill items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-100 text-xs font-semibold transition-all duration-300">
+                        <svg class="w-4 h-4 shrink-0 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/>
+                        </svg>
+                        <span id="aiSmartSearchWarningText">Isi kolom dulu sebelum bertanya.</span>
+                    </div>
                 </div>
             @endif
         </div>
@@ -259,31 +292,26 @@
                     <div>
                         <!-- Cover Image & Badges -->
                         @php $destImage = $dest->primaryImageUrl(); @endphp
-                        <div class="relative h-36 sm:h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                            @if($destImage)
-                                <img src="{{ $destImage }}" alt="{{ $dest->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-emerald-500/15 via-teal-600/15 to-sky-600/25 flex items-center justify-center group-hover:scale-105 transition duration-500">
-                                    <span class="text-4xl">
-                                        @if($dest->category === 'pantai') 🏖️
-                                        @elseif($dest->category === 'gunung') ⛰️
-                                        @elseif($dest->category === 'budaya') 🏛️
-                                        @elseif($dest->category === 'kuliner') 🍲
-                                        @else 🌴
-                                        @endif
-                                    </span>
-                                </div>
-                            @endif
-
+                        <x-pexels-image
+                            :src="$destImage"
+                            :query="$dest->name"
+                            :category="$dest->category"
+                            :location="$dest->location_name"
+                            :alt="$dest->name"
+                            :seed="'catalog-dest-' . $dest->slug"
+                            size="medium"
+                            class="h-40 sm:h-48"
+                            img-class="group-hover:scale-105"
+                        >
                             <!-- Category Pill -->
-                            <div class="absolute top-3.5 left-3.5">
+                            <div class="absolute top-3.5 left-3.5 z-10">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-2xs uppercase tracking-wider">
                                     {{ $dest->category }}
                                 </span>
                             </div>
 
                             <!-- Rating Pill -->
-                            <div class="absolute top-4 right-16 lg:top-3.5 lg:right-12 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1">
+                            <div class="absolute top-4 right-16 lg:top-3.5 lg:right-12 z-10 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1">
                                 <span class="text-amber-400">★</span>
                                 <span>{{ $dest->average_rating > 0 ? $dest->average_rating : 'Baru' }}</span>
                             </div>
@@ -302,7 +330,7 @@
                                     <svg class="size-5 lg:size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                                 </a>
                             @endauth
-                        </div>
+                        </x-pexels-image>
 
                         <!-- Card Info -->
                         <div class="p-4 sm:p-5 space-y-1.5 sm:space-y-2.5">
@@ -381,30 +409,41 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach($mapSuggestions as $item)
-                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex flex-col justify-between space-y-3 hover:bg-white/15 transition">
-                        <div>
-                            <div class="flex items-start justify-between gap-2 mb-1.5">
-                                <h4 class="font-extrabold text-white text-sm">{{ $item['name'] }}</h4>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-300">
-                                    {{ $item['category'] }}
-                                </span>
+                    <div class="group bg-white/10 backdrop-blur-md rounded-2xl overflow-hidden border border-white/10 flex flex-col justify-between hover:bg-white/15 transition">
+                        <x-pexels-image
+                            :query="$item['name']"
+                            :category="$item['category']"
+                            :location="$item['location_name']"
+                            :alt="$item['name']"
+                            :seed="'osm-poi-' . md5($item['name'] . $item['latitude'] . $item['longitude'])"
+                            size="medium"
+                            class="h-32"
+                            img-class="group-hover:scale-105"
+                        >
+                            <span class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-900/80 backdrop-blur-xs text-emerald-300 border border-emerald-400/30">
+                                {{ $item['category'] }}
+                            </span>
+                        </x-pexels-image>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h4 class="font-extrabold text-white text-sm mb-1">{{ $item['name'] }}</h4>
+                                <p class="text-[11px] text-slate-300 line-clamp-2">📍 {{ $item['display_name'] }}</p>
                             </div>
-                            <p class="text-[11px] text-slate-300 line-clamp-2">📍 {{ $item['display_name'] }}</p>
+
+                            <form action="{{ route('places.import-or-create') }}" method="POST" onsubmit="handleImportPlace(event, this)">
+                                @csrf
+                                <input type="hidden" name="name" value="{{ $item['name'] }}">
+                                <input type="hidden" name="location_name" value="{{ $item['location_name'] }}">
+                                <input type="hidden" name="latitude" value="{{ $item['latitude'] }}">
+                                <input type="hidden" name="longitude" value="{{ $item['longitude'] }}">
+                                <input type="hidden" name="category" value="{{ $item['category'] }}">
+                                <input type="hidden" name="description" value="{{ $item['display_name'] }}">
+
+                                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-bold text-slate-950 text-xs shadow-sm transition cursor-pointer">
+                                    Jelajahi &amp; Buka Destinasi →
+                                </button>
+                            </form>
                         </div>
-
-                        <form action="{{ route('places.import-or-create') }}" method="POST" onsubmit="handleImportPlace(event, this)">
-                            @csrf
-                            <input type="hidden" name="name" value="{{ $item['name'] }}">
-                            <input type="hidden" name="location_name" value="{{ $item['location_name'] }}">
-                            <input type="hidden" name="latitude" value="{{ $item['latitude'] }}">
-                            <input type="hidden" name="longitude" value="{{ $item['longitude'] }}">
-                            <input type="hidden" name="category" value="{{ $item['category'] }}">
-                            <input type="hidden" name="description" value="{{ $item['display_name'] }}">
-
-                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-bold text-slate-950 text-xs shadow-sm transition">
-                                Jelajahi & Buka Destinasi →
-                            </button>
-                        </form>
                     </div>
                 @endforeach
             </div>
@@ -686,6 +725,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('aiSmartSearchForm');
         const input = document.getElementById('aiSmartSearchInput');
         const btn = document.getElementById('aiSmartSearchBtn');
+        const warningBox = document.getElementById('aiSmartSearchWarning');
+        const warningText = document.getElementById('aiSmartSearchWarningText');
+        const emptyBadge = document.getElementById('aiSmartSearchEmptyBadge');
         const panel = document.getElementById('aiSmartSearchPanel');
         const loader = document.getElementById('aiSmartSearchLoader');
         const summaryEl = document.getElementById('aiSmartSearchSummary');
@@ -695,10 +737,89 @@ document.addEventListener('DOMContentLoaded', function() {
         const statusEl = document.getElementById('aiSmartSearchStatus');
         const resultsEl = document.getElementById('aiSmartSearchResults');
         const closeBtn = document.getElementById('aiSmartSearchClose');
+        const isPexelsEnabled = @json($pexelsEnabled);
         let smartMap = null;
         let smartMarkersLayer = null;
+        let warningTriggered = false;
 
         if (!form || !input || !panel) return;
+
+        function clearInputWarningState() {
+            warningTriggered = false;
+            input.classList.remove('ai-search-glow-warning', 'ai-search-glow-soft', 'ai-search-shake');
+            input.setAttribute('aria-invalid', 'false');
+            if (warningBox) {
+                warningBox.classList.add('hidden');
+                warningBox.classList.remove('flex', 'bg-amber-500/30', 'border-amber-300');
+            }
+            if (emptyBadge) {
+                emptyBadge.classList.add('hidden');
+                emptyBadge.classList.remove('inline-flex');
+            }
+        }
+
+        function syncInputWarningState(mode) {
+            const trimmed = (input.value || '').trim();
+            const isValid = trimmed.length >= 3;
+
+            if (isValid) {
+                clearInputWarningState();
+                return true;
+            }
+
+            if (mode === 'error') {
+                warningTriggered = true;
+            }
+
+            if (!warningTriggered) {
+                clearInputWarningState();
+                return false;
+            }
+
+            if (emptyBadge) {
+                if (trimmed.length === 0) {
+                    emptyBadge.classList.remove('hidden');
+                    emptyBadge.classList.add('inline-flex');
+                } else {
+                    emptyBadge.classList.add('hidden');
+                    emptyBadge.classList.remove('inline-flex');
+                }
+            }
+
+            if (warningBox) {
+                warningBox.classList.remove('hidden');
+                warningBox.classList.add('flex');
+            }
+
+            if (warningText) {
+                warningText.textContent = trimmed.length === 0
+                    ? 'Isi kolom dulu sebelum bertanya.'
+                    : 'Masukkan minimal 3 karakter (' + trimmed.length + '/3) agar Trippin Assistant dapat memproses pencarian Anda.';
+            }
+
+            if (mode === 'error') {
+                input.setAttribute('aria-invalid', 'true');
+                input.classList.remove('ai-search-glow-soft', 'ai-search-shake');
+                void input.offsetWidth;
+                input.classList.add('ai-search-glow-warning', 'ai-search-shake');
+                if (warningBox) {
+                    warningBox.classList.add('bg-amber-500/30', 'border-amber-300');
+                }
+            } else {
+                input.setAttribute('aria-invalid', 'false');
+                input.classList.remove('ai-search-glow-warning', 'ai-search-shake');
+                input.classList.add('ai-search-glow-soft');
+                if (warningBox) {
+                    warningBox.classList.remove('bg-amber-500/30', 'border-amber-300');
+                }
+            }
+
+            return false;
+        }
+
+        input.addEventListener('input', function () {
+            syncInputWarningState('idle');
+        });
 
         if (closeBtn) {
             closeBtn.addEventListener('click', function () {
@@ -827,8 +948,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         function runSmartSearch(queryText) {
             const trimmed = (queryText || '').trim();
-            if (trimmed.length < 3) return;
+            if (trimmed.length < 3) {
+                syncInputWarningState('error');
+                input.focus();
+                return;
+            }
 
+            syncInputWarningState('idle');
             panel.classList.remove('hidden');
             summaryEl.textContent = '';
             filtersEl.innerHTML = '';
@@ -893,7 +1019,24 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         card.href = dest.url;
                     }
-                    card.className = 'w-[84%] shrink-0 snap-start sm:w-auto text-left bg-white dark:bg-slate-900/80 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition flex flex-col justify-between space-y-2';
+                    card.className = 'group w-[84%] shrink-0 snap-start sm:w-auto text-left bg-white dark:bg-slate-900/80 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition flex flex-col justify-between';
+
+                    if (window.TripinPexels && typeof window.TripinPexels.createSlot === 'function') {
+                        const mediaWrap = window.TripinPexels.createSlot({
+                            src: dest.cover_image_url || null,
+                            query: dest.name,
+                            category: dest.category,
+                            location: dest.location_name,
+                            alt: dest.name,
+                            seed: 'smart-search-' + (dest.slug || dest.name),
+                            heightClass: 'h-32 rounded-none',
+                            pexelsEnabled: isPexelsEnabled,
+                        });
+                        card.appendChild(mediaWrap);
+                    }
+
+                    const body = document.createElement('div');
+                    body.className = 'p-4 flex-1 flex flex-col justify-between space-y-2';
 
                     const top = document.createElement('div');
                     top.className = 'space-y-1';
@@ -941,8 +1084,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     foot.appendChild(priceSpan);
                     foot.appendChild(linkSpan);
 
-                    card.appendChild(top);
-                    card.appendChild(foot);
+                    body.appendChild(top);
+                    body.appendChild(foot);
+                    card.appendChild(body);
 
                     if (isMapResult && dest.raw_map_data) {
                         card.addEventListener('click', function () {
@@ -952,6 +1096,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     resultsEl.appendChild(card);
                 });
+
+                if (window.TripinPexels) {
+                    window.TripinPexels.observe(resultsEl);
+                }
             })
             .catch(function () {
                 if (loader) loader.classList.add('hidden');
@@ -997,13 +1145,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 grid.innerHTML = '';
+                const isPexelsEnabled = @json($pexelsEnabled);
                 payload.data.recommendations.forEach(function (item) {
                     const card = document.createElement('a');
                     card.href = item.url;
-                    card.className = 'w-[84%] shrink-0 snap-start md:w-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition space-y-1.5';
+                    card.className = 'group w-[84%] shrink-0 snap-start md:w-auto rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/60 transition flex flex-col';
+
+                    if (window.TripinPexels && typeof window.TripinPexels.createSlot === 'function') {
+                        const mediaWrap = window.TripinPexels.createSlot({
+                            src: item.cover_image_url || null,
+                            query: item.name,
+                            category: item.category,
+                            location: item.location_name,
+                            alt: item.name,
+                            seed: 'catalog-ai-rec-' + (item.slug || item.id || item.name),
+                            heightClass: 'h-28 rounded-none',
+                            pexelsEnabled: isPexelsEnabled,
+                        });
+                        card.appendChild(mediaWrap);
+                    }
+
+                    const body = document.createElement('div');
+                    body.className = 'p-4 space-y-1.5';
 
                     const nameEl = document.createElement('h4');
-                    nameEl.className = 'font-bold text-slate-900 dark:text-white text-sm';
+                    nameEl.className = 'font-bold text-slate-900 dark:text-white text-sm group-hover:text-violet-600 dark:group-hover:text-violet-400 transition';
                     nameEl.textContent = item.name;
 
                     const locEl = document.createElement('p');
@@ -1014,14 +1180,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     reasonEl.className = 'text-xs text-slate-600 dark:text-slate-300 leading-relaxed';
                     reasonEl.textContent = item.reason;
 
-                    card.appendChild(nameEl);
-                    card.appendChild(locEl);
-                    card.appendChild(reasonEl);
+                    body.appendChild(nameEl);
+                    body.appendChild(locEl);
+                    body.appendChild(reasonEl);
+                    card.appendChild(body);
                     grid.appendChild(card);
                 });
 
                 if (loader) loader.classList.add('hidden');
                 grid.classList.remove('hidden');
+                if (window.TripinPexels) {
+                    window.TripinPexels.observe(grid);
+                }
             })
             .catch(function () {
                 panel.classList.add('hidden');

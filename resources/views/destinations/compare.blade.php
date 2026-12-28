@@ -36,20 +36,16 @@
                     @foreach($destinations as $dest)
                         <th class="p-4 sm:p-5 align-top">
                             @php $destImage = $dest->primaryImageUrl(); @endphp
-                            <div class="h-28 sm:h-36 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-700 mb-3">
-                                @if($destImage)
-                                    <img src="{{ $destImage }}" alt="{{ $dest->name }}" class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-emerald-500/15 via-teal-600/15 to-sky-600/25 flex items-center justify-center text-4xl">
-                                        @if($dest->category === 'pantai') 🏖️
-                                        @elseif($dest->category === 'gunung') ⛰️
-                                        @elseif($dest->category === 'budaya') 🏛️
-                                        @elseif($dest->category === 'kuliner') 🍲
-                                        @else 🌴
-                                        @endif
-                                    </div>
-                                @endif
-                            </div>
+                            <x-pexels-image
+                                :src="$destImage"
+                                :query="$dest->name"
+                                :category="$dest->category"
+                                :location="$dest->location_name"
+                                :alt="$dest->name"
+                                :seed="'compare-dest-' . $dest->slug"
+                                size="medium"
+                                class="h-28 sm:h-36 rounded-2xl mb-3"
+                            />
                             <a href="{{ route('destinations.show', $dest) }}" class="text-sm font-extrabold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition line-clamp-2">
                                 {{ $dest->name }}
                             </a>

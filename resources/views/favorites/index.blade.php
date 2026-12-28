@@ -7,10 +7,14 @@
     <!-- Header -->
     <div class="bg-white dark:bg-slate-800 p-4 sm:p-8 lg:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 uppercase tracking-wider">
-                Koleksi Pribadi
-            </span>
-            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2">Destinasi Favorit Saya</h1>
+            <div class="inline-flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-semibold tracking-[0.14em] uppercase">
+                <span class="w-5 h-px bg-rose-500/80" aria-hidden="true"></span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 20.5 4.2 12.7a5.3 5.3 0 0 1 7.8-7.2 5.3 5.3 0 0 1 7.8 7.2Z"/>
+                </svg>
+                <span>Koleksi Tersimpan</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">Destinasi Favorit Saya</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
                 <span id="favoriteCount">{{ $favorites->total() }}</span> destinasi {{ $search !== '' ? 'ditemukan' : ($activeFolderModel ? 'di folder "' . $activeFolderModel->name . '"' : ($activeFolder === 'uncategorized' ? 'tanpa folder' : 'tersimpan')) }}
                 @if($allFavoritesCount > 0)
@@ -129,23 +133,18 @@
                             class="group relative bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between lg:grid lg:grid-cols-[32%_1fr] lg:grid-rows-[1fr_auto]">
                             <div class="lg:contents">
                                 @php $destImage = $dest->primaryImageUrl(); @endphp
-                                <div class="relative h-36 sm:h-48 lg:h-auto lg:row-span-2 lg:min-h-48 bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                                    @if($destImage)
-                                        <img src="{{ $destImage }}" alt="{{ $dest->name }}" loading="lazy" class="lg:absolute lg:inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                                    @else
-                                        <div class="w-full h-full bg-gradient-to-br from-rose-500/15 via-emerald-600/15 to-sky-600/25 flex items-center justify-center group-hover:scale-105 transition duration-500">
-                                            <span class="text-4xl">
-                                                @if($dest->category === 'pantai') 🏖️
-                                                @elseif($dest->category === 'gunung') ⛰️
-                                                @elseif($dest->category === 'budaya') 🏛️
-                                                @elseif($dest->category === 'kuliner') 🍲
-                                                @else 🌴
-                                                @endif
-                                            </span>
-                                        </div>
-                                    @endif
-
-                                    <div class="absolute top-3.5 left-3.5">
+                                <x-pexels-image
+                                    :src="$destImage"
+                                    :query="$dest->name"
+                                    :category="$dest->category"
+                                    :location="$dest->location_name"
+                                    :alt="$dest->name"
+                                    :seed="'fav-dest-' . $dest->slug"
+                                    size="medium"
+                                    class="h-40 sm:h-48 lg:h-auto lg:row-span-2 lg:min-h-48"
+                                    img-class="lg:absolute lg:inset-0 group-hover:scale-105"
+                                >
+                                    <div class="absolute top-3.5 left-3.5 z-10">
                                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-2xs uppercase tracking-wider">
                                             {{ $dest->category }}
                                         </span>
@@ -158,7 +157,7 @@
                                             <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
                                         </svg>
                                     </button>
-                                </div>
+                                </x-pexels-image>
 
                                 <div class="p-4 sm:p-5 space-y-2">
                                     <div class="flex items-center justify-between gap-2 flex-wrap">

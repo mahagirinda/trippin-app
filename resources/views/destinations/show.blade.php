@@ -16,14 +16,40 @@
     <!-- Top Destination Header & Hero Info -->
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
-            <!-- Image / Media (GALERI MULTI-FOTO) -->
+            <!-- Image / Media (GALERI MULTI-FOTO + PEXELS LAZY GALLERY) -->
             @php
                 $gallery = collect($destination->galleryUrls());
+                $usePexelsGallery = $gallery->isEmpty() && $pexelsEnabled;
             @endphp
-            <div class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px] lg:border-r lg:border-slate-100 dark:lg:border-slate-700">
-                <div class="relative h-56 sm:h-[320px] lg:h-auto lg:flex-1">
+            <div
+                class="lg:col-span-6 flex flex-col bg-slate-100 dark:bg-slate-700 lg:min-h-[420px] lg:border-r lg:border-slate-100 dark:lg:border-slate-700"
+                @if($usePexelsGallery)
+                    data-pexels-gallery
+                    data-pexels-gallery-url="{{ route('pexels.destination-gallery', ['destination' => $destination, 'limit' => 4]) }}"
+                    data-destination-name="{{ $destination->name }}"
+                @endif
+            >
+                <div class="relative h-56 sm:h-[320px] lg:h-auto lg:flex-1 overflow-hidden">
                     @if($gallery->isNotEmpty())
                         <img id="galleryMain" src="{{ $gallery[0] }}" alt="{{ $destination->name }}" class="absolute inset-0 w-full h-full object-cover">
+                    @elseif($usePexelsGallery)
+                        <div data-pexels-gallery-loader class="pexels-loading-layer absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 pointer-events-none transition-opacity duration-500" role="status" aria-label="Memuat galeri foto {{ $destination->name }}">
+                            <span class="pexels-loader-spinner size-8"></span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold text-slate-600 dark:text-slate-200 bg-white/85 dark:bg-slate-900/80 backdrop-blur-xs shadow-xs">
+                                Memuat galeri foto wisata...
+                            </span>
+                        </div>
+                        <img id="galleryMain" alt="{{ $destination->name }}" decoding="async" class="hidden absolute inset-0 w-full h-full object-cover opacity-0 scale-[1.03] transition-all duration-700 ease-out">
+                        <div data-pexels-gallery-fallback class="hidden absolute inset-0 bg-gradient-to-br from-emerald-600/30 via-teal-700/20 to-slate-900/40 flex items-center justify-center">
+                            <span class="text-7xl">
+                                @if($destination->category === 'pantai') 🏖️
+                                @elseif($destination->category === 'gunung') ⛰️
+                                @elseif($destination->category === 'budaya') 🏛️
+                                @elseif($destination->category === 'kuliner') 🍲
+                                @else 🌴
+                                @endif
+                            </span>
+                        </div>
                     @else
                         <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/30 via-teal-700/20 to-slate-900/40 flex items-center justify-center">
                             <span class="text-7xl">
@@ -37,17 +63,23 @@
                         </div>
                     @endif
 
-                    <div class="absolute top-4 left-4">
+                    <div class="absolute top-4 left-4 z-10">
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-slate-900/85 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-xs uppercase tracking-wider">
                             {{ $destination->category }}
                         </span>
                     </div>
 
+                    <span id="galleryCredit" class="hidden absolute bottom-3 left-3 z-10 max-w-[65%] truncate px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/65 text-white/95 backdrop-blur-md"></span>
+
                     @if($gallery->count() > 1)
-                        <div class="absolute bottom-3 right-3">
+                        <div class="absolute bottom-3 right-3 z-10">
                             <span id="galleryCounter" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-md tabular-nums">
                                 1 / {{ $gallery->count() }}
                             </span>
+                        </div>
+                    @elseif($usePexelsGallery)
+                        <div class="hidden absolute bottom-3 right-3 z-10">
+                            <span id="galleryCounter" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-md tabular-nums"></span>
                         </div>
                     @endif
                 </div>
@@ -57,10 +89,12 @@
                         @foreach($gallery as $i => $src)
                             <button type="button" data-gallery-thumb data-src="{{ $src }}" data-index="{{ $i + 1 }}" onclick="setGalleryImage(this)" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"
                                 class="shrink-0 size-14 sm:size-16 rounded-xl overflow-hidden border-2 cursor-pointer {{ $i === 0 ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-transparent opacity-80 hover:opacity-100' }} hover:border-emerald-400 transition">
-                                <img src="{{ $src }}" alt="Foto {{ $i + 1 }} {{ $destination->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $src }}" alt="Foto {{ $i + 1 }} {{ $destination->name }}" loading="lazy" class="w-full h-full object-cover">
                             </button>
                         @endforeach
                     </div>
+                @elseif($usePexelsGallery)
+                    <div data-pexels-gallery-thumbs class="hidden flex gap-2.5 overflow-x-auto px-4 py-3 sm:px-6 lg:px-5 bg-slate-50/90 dark:bg-slate-900/50 border-t border-b lg:border-b-0 border-slate-100 dark:border-slate-700" role="group" aria-label="Galeri foto"></div>
                 @endif
             </div>
 
@@ -337,28 +371,26 @@
                         $nearbyRating = round((float) ($nearbyDest->reviews_avg_rating ?? 0), 1);
                     @endphp
                     <article class="group rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900/80 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:shadow-md transition overflow-hidden flex flex-col">
-                        <a href="{{ route('destinations.show', $nearbyDest) }}" class="relative h-32 bg-slate-100 dark:bg-slate-700 overflow-hidden block">
-                            @if($nearbyImage)
-                                <img src="{{ $nearbyImage }}" alt="{{ $nearbyDest->name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/20 flex items-center justify-center">
-                                    <span class="text-4xl">
-                                        @if($nearbyDest->category === 'pantai') 🏖️
-                                        @elseif($nearbyDest->category === 'gunung') ⛰️
-                                        @elseif($nearbyDest->category === 'budaya') 🏛️
-                                        @elseif($nearbyDest->category === 'kuliner') 🍲
-                                        @else 🌴
-                                        @endif
-                                    </span>
-                                </div>
-                            @endif
-
-                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-slate-900/85 text-slate-700 dark:text-slate-200 shadow-2xs uppercase tracking-wider">
-                                {{ $nearbyDest->category }}
-                            </span>
-                            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs">
-                                {{ number_format($entry['distance_km'], 1) }} km
-                            </span>
+                        <a href="{{ route('destinations.show', $nearbyDest) }}" class="block overflow-hidden">
+                            <x-pexels-image
+                                :src="$nearbyImage"
+                                :query="$nearbyDest->name"
+                                :category="$nearbyDest->category"
+                                :location="$nearbyDest->location_name"
+                                :alt="$nearbyDest->name"
+                                :seed="'nearby-dest-' . $nearbyDest->slug"
+                                size="medium"
+                                :show-credit="false"
+                                class="h-32"
+                                img-class="group-hover:scale-105"
+                            >
+                                <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-slate-900/85 text-slate-700 dark:text-slate-200 shadow-2xs uppercase tracking-wider">
+                                    {{ $nearbyDest->category }}
+                                </span>
+                                <span class="absolute bottom-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs">
+                                    {{ number_format($entry['distance_km'], 1) }} km
+                                </span>
+                            </x-pexels-image>
                         </a>
 
                         <div class="p-4 flex flex-col flex-1 justify-between gap-3">
@@ -887,11 +919,38 @@
 <script>
 let detailMapController = null;
 
-// GALERI MULTI-FOTO: ganti foto besar saat thumbnail diklik
+// GALERI MULTI-FOTO: ganti foto besar saat thumbnail diklik dengan transisi halus
 function setGalleryImage(btn) {
     const src = btn.getAttribute('data-src');
+    const avgColor = btn.getAttribute('data-avg-color');
     const main = document.getElementById('galleryMain');
-    if (main && src) main.src = src;
+    const loader = document.querySelector('[data-pexels-gallery-loader]');
+
+    if (main && src && main.getAttribute('src') !== src) {
+        if (avgColor && main.parentElement) {
+            main.parentElement.style.backgroundColor = avgColor;
+        }
+        if (loader) {
+            loader.classList.remove('hidden', 'opacity-0');
+        }
+        main.classList.add('opacity-40');
+
+        const onSwitched = () => {
+            main.classList.remove('opacity-0', 'opacity-40', 'hidden');
+            main.classList.add('opacity-100');
+            if (loader) {
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.classList.add('hidden'), 300);
+            }
+        };
+
+        main.addEventListener('load', onSwitched, { once: true });
+        main.addEventListener('error', onSwitched, { once: true });
+        main.src = src;
+        if (main.complete && main.naturalWidth > 0) {
+            onSwitched();
+        }
+    }
 
     const thumbs = document.querySelectorAll('[data-gallery-thumb]');
     thumbs.forEach((b) => {

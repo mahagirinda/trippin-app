@@ -1002,7 +1002,7 @@ PROMPT;
                 'average_rating' => $dest->average_rating,
                 'description' => Str::limit($dest->description, 120),
                 'match_reason' => $entry['reason'] !== '' ? $entry['reason'] : null,
-                'cover_image_url' => $dest->cover_image ? asset('storage/'.$dest->cover_image) : null,
+                'cover_image_url' => $dest->primaryImageUrl(),
                 'url' => route('destinations.show', $dest),
                 'raw_map_data' => null,
             ];
@@ -1150,14 +1150,14 @@ PROMPT;
             ->values()
             ->all();
 
-        $candidates = Destination::with(['reviews'])
+        $candidates = Destination::with(['reviews', 'images'])
             ->when($excludeIds !== [], fn ($q) => $q->whereNotIn('id', $excludeIds))
             ->latest()
             ->take(30)
             ->get();
 
         if ($candidates->isEmpty()) {
-            $candidates = Destination::with(['reviews'])->latest()->take(15)->get();
+            $candidates = Destination::with(['reviews', 'images'])->latest()->take(15)->get();
         }
 
         if ($candidates->isEmpty()) {
@@ -1230,7 +1230,7 @@ PROMPT;
                 'location_name' => $dest->location_name,
                 'price_estimate' => $dest->price_estimate,
                 'average_rating' => $dest->average_rating,
-                'cover_image_url' => $dest->cover_image ? asset('storage/'.$dest->cover_image) : null,
+                'cover_image_url' => $dest->primaryImageUrl(),
                 'url' => route('destinations.show', $dest),
                 'reason' => $this->deepSeek->sanitizeForPrompt(
                     is_string($pick['reason'] ?? null) ? $pick['reason'] : 'Cocok dengan preferensi perjalanan Anda.',
@@ -1995,7 +1995,7 @@ PROMPT;
         ?int $maxPrice,
         array $keywords
     ): EloquentCollection {
-        $query = Destination::query()->with(['reviews']);
+        $query = Destination::query()->with(['reviews', 'images']);
 
         if ($category !== null) {
             $query->where('category', $category);

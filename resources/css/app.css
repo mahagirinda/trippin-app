@@ -642,3 +642,92 @@ html:has(#reviewPhotoLightbox[open]) {
         opacity: 0.9;
     }
 }
+
+/* Pexels Lazy-Loading Shimmer & Spinner Effect */
+.pexels-loading-layer {
+    background: linear-gradient(120deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 220% 100%;
+    animation: pexels-shimmer-wave 1.6s ease-in-out infinite;
+}
+.dark .pexels-loading-layer {
+    background: linear-gradient(120deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 220% 100%;
+}
+.pexels-loader-spinner {
+    display: inline-block;
+    border-radius: 9999px;
+    border: 2.5px solid rgba(16, 185, 129, 0.22);
+    border-top-color: #059669;
+    border-right-color: #14b8a6;
+    animation: assistant-spin 0.85s linear infinite;
+}
+.dark .pexels-loader-spinner {
+    border-color: rgba(52, 211, 153, 0.22);
+    border-top-color: #34d399;
+    border-right-color: #2dd4bf;
+}
+@keyframes pexels-shimmer-wave {
+    0% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Glow Warning untuk field #aiSmartSearchInput (Pencarian Cerdas — Trippin Assistant) */
+.ai-search-glow-warning {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.38), 0 0 24px rgba(245, 158, 11, 0.65) !important;
+    animation: ai-warning-glow-pulse 1.5s ease-in-out infinite;
+}
+.ai-search-glow-soft {
+    border-color: rgba(251, 191, 36, 0.8) !important;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28), 0 0 18px rgba(245, 158, 11, 0.42) !important;
+    animation: ai-warning-glow-soft-pulse 2.4s ease-in-out infinite;
+}
+.ai-search-shake {
+    animation: ai-warning-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both, ai-warning-glow-pulse 1.5s ease-in-out infinite;
+}
+.ai-warning-pill {
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
+}
+@keyframes ai-warning-glow-soft-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22), 0 0 14px rgba(245, 158, 11, 0.34);
+    }
+    50% {
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.42), 0 0 22px rgba(245, 158, 11, 0.56);
+    }
+}
+@keyframes ai-warning-glow-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32), 0 0 18px rgba(245, 158, 11, 0.48);
+    }
+    50% {
+        box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.55), 0 0 30px rgba(245, 158, 11, 0.82);
+    }
+}
+@keyframes ai-warning-shake {
+    10%, 90% {
+        transform: translateX(-2px);
+    }
+    20%, 80% {
+        transform: translateX(3px);
+    }
+    30%, 50%, 70% {
+        transform: translateX(-4px);
+    }
+    40%, 60% {
+        transform: translateX(4px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pexels-loading-layer,
+    .pexels-loader-spinner,
+    .ai-search-glow-soft,
+    .ai-search-glow-warning,
+    .ai-search-shake {
+        animation: none !important;
+    }
+}

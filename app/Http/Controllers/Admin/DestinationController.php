@@ -92,7 +92,7 @@ class DestinationController extends Controller
             'total_reviews' => Review::count(),
         ];
 
-        $query = Destination::with(['creator'])
+        $query = Destination::with(['creator', 'images'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating');
 
