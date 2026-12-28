@@ -13,9 +13,13 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 items-center">
                 <!-- Left Hero Text -->
                 <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-6 max-lg:landscape:gap-3 items-center lg:items-start text-center lg:text-left">
-                    <div class="max-lg:landscape:hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 text-[11px] sm:text-xs font-bold tracking-wide uppercase shadow-2xs">
-                        <span class="flex h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-ping"></span>
-                        Smart Travel Planner #1 Indonesia
+                    <div class="max-lg:landscape:hidden inline-flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 text-xs font-semibold tracking-[0.14em] uppercase">
+                        <span class="hidden sm:inline-block w-7 h-px bg-emerald-500/80 dark:bg-emerald-400/80" aria-hidden="true"></span>
+                        <svg class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+                            <circle cx="12" cy="11" r="2.2" stroke-width="1.8"/>
+                        </svg>
+                        <span>Panduan &amp; Rute Wisata Nusantara</span>
                     </div>
 
                     <h1 class="text-[clamp(1.875rem,8.8vw,2.5rem)] sm:text-5xl max-lg:landscape:text-3xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
@@ -88,6 +92,30 @@
                     <div class="relative mx-auto max-w-md lg:max-w-none">
                         <!-- Main Card -->
                         <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-100 dark:border-slate-700 relative z-10 flex flex-col gap-4 sm:gap-5">
+                            <!-- Hero Scenic Indonesia Preview -->
+                            <x-pexels-image
+                                query="Bali Indonesia tropical beach sunset"
+                                category="pantai"
+                                location="Bali, Indonesia"
+                                alt="Pesona Pariwisata Bali Indonesia"
+                                seed="landing-hero-bali"
+                                :show-credit="false"
+                                :eager="true"
+                                fallback-emoji="🏝️"
+                                class="h-48 sm:h-56 rounded-2xl shadow-xs"
+                                img-class="hover:scale-105"
+                            >
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent pointer-events-none"></div>
+                                <div class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                                    <span>🇮🇩</span>
+                                    <span>Pesona Nusantara</span>
+                                </div>
+                                <div class="absolute bottom-3 right-3 z-10 text-right">
+                                    <p class="text-xs font-extrabold text-white drop-shadow-xs">Bali • 3 Hari</p>
+                                    <p class="text-[10px] font-semibold text-white/85">5 Destinasi Pilihan</p>
+                                </div>
+                            </x-pexels-image>
+
                             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-extrabold text-lg">
@@ -102,12 +130,24 @@
                             </div>
 
                             <!-- Stop 1 -->
-                            <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 dark:bg-slate-900/60 dark:border-slate-700 flex items-center justify-between gap-1">
-                                <div class="flex items-center gap-2 sm:gap-3">
+                            <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 dark:bg-slate-900/60 dark:border-slate-700 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                                     <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">1</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Pantai Kuta Bali</p>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Sunset & Surfing</p>
+                                    <x-pexels-image
+                                        query="Kuta beach Bali sunset"
+                                        category="pantai"
+                                        location="Badung, Bali"
+                                        alt="Pantai Kuta Bali"
+                                        seed="hero-stop-kuta"
+                                        size="medium"
+                                        :compact="true"
+                                        :show-credit="false"
+                                        :eager="true"
+                                        class="shrink-0 size-10 rounded-xl"
+                                    />
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Pantai Kuta Bali</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sunset &amp; Surfing</p>
                                     </div>
                                 </div>
                                 <span class="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10 px-2 py-0.5 rounded-md">☀️ 31°C</span>
@@ -122,12 +162,24 @@
                             </div>
 
                             <!-- Stop 2 -->
-                            <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 dark:bg-slate-900/60 dark:border-slate-700 flex items-center justify-between gap-1">
-                                <div class="flex items-center gap-2 sm:gap-3">
+                            <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 dark:bg-slate-900/60 dark:border-slate-700 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                                     <span class="shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">2</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Kawasan Wisata Kintamani</p>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Gunung & Danau Batur</p>
+                                    <x-pexels-image
+                                        query="Mount Batur Kintamani Bali Indonesia"
+                                        category="gunung"
+                                        location="Bangli, Bali"
+                                        alt="Kawasan Wisata Kintamani"
+                                        seed="hero-stop-kintamani"
+                                        size="medium"
+                                        :compact="true"
+                                        :show-credit="false"
+                                        :eager="true"
+                                        class="shrink-0 size-10 rounded-xl"
+                                    />
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Kawasan Wisata Kintamani</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Gunung &amp; Danau Batur</p>
                                     </div>
                                 </div>
                                 <span class="shrink-0 text-xs font-semibold text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/10 px-2 py-0.5 rounded-md">⛅ 22°C</span>
@@ -141,7 +193,7 @@
                         </div>
 
                         <!-- Floating mini badge -->
-                        <div class="absolute -top-10 -right-5 bg-white dark:bg-slate-800 p-3.5 rounded-2xl shadow-lg border border-slate-100 dark:border-slate-700 z-20 hidden lg:flex items-center gap-3 motion-safe:animate-bounce duration-1000">
+                        <div class="absolute -top-6 -right-4 bg-white dark:bg-slate-800 p-3.5 rounded-2xl shadow-lg border border-slate-100 dark:border-slate-700 z-20 hidden lg:flex items-center gap-3 motion-safe:animate-bounce duration-1000">
                             <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold">
                                 ⭐
                             </div>
@@ -167,15 +219,30 @@
             <div id="heroCarousel" class="relative overflow-hidden rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-700" aria-roledescription="carousel" aria-label="Destinasi unggulan nusantara">
                 <div data-carousel-track class="flex transition-transform duration-700 ease-out">
                     @foreach($slides as $slide)
-                        <div class="w-full shrink-0 relative min-h-80 sm:min-h-[380px] flex items-end px-5 pt-6 pb-16 sm:px-16 sm:py-14 text-white" style="background-image: linear-gradient(135deg, {{ $slide['from'] }}, {{ $slide['to'] }});" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ count($slides) }}">
-                            <span class="absolute top-4 right-5 sm:top-10 sm:right-20 text-4xl sm:text-9xl opacity-90 select-none" aria-hidden="true">{{ $slide['emoji'] }}</span>
-                            <div class="relative max-w-xl space-y-2 sm:space-y-3 sm:pb-6">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">{{ $slide['category'] }}</span>
-                                <h4 class="text-2xl sm:text-4xl font-extrabold leading-tight">{{ $slide['name'] }}</h4>
-                                <p class="text-sm font-semibold text-white/80">📍 {{ $slide['location'] }}</p>
+                        <div data-carousel-slide class="w-full shrink-0 relative min-h-[380px] sm:min-h-[500px] lg:min-h-[540px] flex items-end px-5 pt-6 pb-16 sm:px-16 sm:py-16 text-white overflow-hidden" style="background-image: linear-gradient(135deg, {{ $slide['from'] }}, {{ $slide['to'] }});" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ count($slides) }}">
+                            <x-pexels-image
+                                :query="$slide['pexels_query']"
+                                :category="$slide['pexels_category']"
+                                :location="$slide['location']"
+                                :alt="$slide['name'] . ' — ' . $slide['location']"
+                                :seed="'hero-slide-' . $loop->index"
+                                size="large"
+                                :fallback-emoji="$slide['emoji']"
+                                :show-credit="false"
+                                :hide-fallback="true"
+                                :eager="$loop->first"
+                                class="!absolute inset-0 w-full h-full !bg-transparent"
+                                img-class="w-full h-full object-cover"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/15 pointer-events-none z-10"></div>
+                            <span class="absolute top-4 right-5 sm:top-8 sm:right-12 z-10 text-3xl sm:text-5xl opacity-85 drop-shadow-md select-none" aria-hidden="true">{{ $slide['emoji'] }}</span>
+                            <div class="relative z-10 max-w-xl space-y-2 sm:space-y-3 sm:pb-6">
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider border border-white/25">{{ $slide['category'] }}</span>
+                                <h4 class="text-2xl sm:text-4xl font-extrabold leading-tight drop-shadow-sm">{{ $slide['name'] }}</h4>
+                                <p class="text-sm font-semibold text-white/90">📍 {{ $slide['location'] }}</p>
                                 <p class="text-sm sm:text-base text-white/90 leading-relaxed">{{ $slide['tagline'] }}</p>
-                                <a href="{{ route('destinations.index') }}" class="inline-flex min-h-11 sm:min-h-0 items-center gap-1.5 mt-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 text-sm font-bold hover:bg-slate-100 transition">
-                                    Jelajahi Katalog →
+                                <a href="{{ route('destinations.index', ['q' => $slide['search_term']]) }}" class="inline-flex min-h-11 sm:min-h-0 items-center gap-1.5 mt-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 text-sm font-bold hover:bg-emerald-50 shadow-md transition">
+                                    Jelajahi {{ $slide['name'] }} →
                                 </a>
                             </div>
                         </div>
@@ -183,15 +250,15 @@
                 </div>
 
                 <!-- Prev / Next -->
-                <button type="button" data-carousel-prev class="absolute left-3 bottom-3 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide sebelumnya">
+                <button type="button" data-carousel-prev class="absolute z-20 left-3 bottom-3 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-black/35 hover:bg-black/60 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide sebelumnya">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <button type="button" data-carousel-next class="absolute right-3 bottom-3 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide berikutnya">
+                <button type="button" data-carousel-next class="absolute z-20 right-3 bottom-3 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-black/35 hover:bg-black/60 text-white backdrop-blur-md flex items-center justify-center transition" aria-label="Slide berikutnya">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
 
                 <!-- Dots -->
-                <div class="absolute bottom-7 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-4 sm:gap-2">
+                <div class="absolute z-20 bottom-7 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-4 sm:gap-2">
                     @foreach($slides as $slide)
                         <button type="button" data-carousel-dot class="relative after:absolute after:-inset-x-2 sm:after:-inset-x-1 after:-inset-y-4 h-2 rounded-full transition-all {{ $loop->first ? 'w-6 bg-white' : 'w-2 bg-white/40' }}" aria-label="Ke slide {{ $loop->iteration }}"></button>
                     @endforeach
@@ -220,6 +287,61 @@
                     <p class="text-3xl sm:text-4xl font-extrabold text-amber-500 dark:text-amber-400">{{ $stats['reviews_count'] }}+</p>
                     <p class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">Ulasan & Rating Bintang</p>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeri Daerah Pariwisata Indonesia -->
+    <section aria-label="Pesona Daerah Pariwisata Indonesia" class="py-10 sm:py-20 bg-white dark:bg-slate-950 border-b border-slate-200/70 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div class="space-y-1.5 max-w-2xl">
+                    <h2 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Pesona Daerah Pariwisata Indonesia</h2>
+                    <h3 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Dari Sabang sampai Merauke, Temukan Tujuan Berikutnya</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Jelajahi potret keindahan daerah pariwisata unggulan nusantara — klik salah satu wilayah untuk langsung melihat destinasi terkait di katalog.
+                    </p>
+                </div>
+                <a href="{{ route('destinations.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 shrink-0">
+                    Eksplorasi Semua Wilayah →
+                </a>
+            </div>
+
+            <div class="flex snap-x snap-mandatory overflow-x-auto gap-4 pb-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0">
+                @foreach($indonesiaGallery as $region)
+                    <a href="{{ route('destinations.index', ['q' => $region['search_term']]) }}"
+                        class="group relative w-[86%] shrink-0 snap-start sm:w-auto overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 {{ $region['featured'] ? 'sm:col-span-2 lg:col-span-2 h-72 sm:h-[420px]' : 'h-72 sm:h-88 lg:h-[360px]' }}">
+                        <x-pexels-image
+                            :query="$region['pexels_query']"
+                            :category="$region['pexels_category']"
+                            :location="$region['region']"
+                            :alt="$region['name'] . ' — ' . $region['region']"
+                            :seed="'gallery-region-' . $region['slug']"
+                            size="large"
+                            :fallback-emoji="$region['emoji']"
+                            :fallback-gradient="$region['gradient']"
+                            credit-class="bottom-2.5 left-5 sm:left-6 z-20"
+                            class="w-full h-full"
+                            img-class="group-hover:scale-105"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent pointer-events-none z-10"></div>
+
+                        <div class="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/90 dark:bg-slate-900/85 backdrop-blur-md text-slate-900 dark:text-white shadow-xs">
+                                {{ $region['badge'] }}
+                            </span>
+                            <span class="size-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center group-hover:bg-emerald-500 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </span>
+                        </div>
+
+                        <div class="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 pb-9 space-y-1 text-white">
+                            <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">📍 {{ $region['region'] }}</p>
+                            <h4 class="text-lg sm:text-2xl font-extrabold leading-snug group-hover:text-emerald-200 transition">{{ $region['name'] }}</h4>
+                            <p class="text-xs sm:text-sm text-white/85 line-clamp-2 leading-relaxed max-w-xl">{{ $region['tagline'] }}</p>
+                        </div>
+                    </a>
+                @endforeach
             </div>
         </div>
     </section>
@@ -381,35 +503,30 @@
                 @foreach($featuredDestinations as $dest)
                     <div class="group w-[88%] shrink-0 snap-start sm:w-auto bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col">
                         <!-- Card Image -->
-                       <div data-skeleton class="relative h-40 sm:h-52 bg-slate-100 dark:bg-slate-700 overflow-hidden skeleton">
-                            @if($dest->cover_image)
-                               <img src="{{ asset('storage/' . $dest->cover_image) }}" alt="{{ $dest->name }}" loading="lazy" onload="this.parentElement.classList.remove('skeleton')" onerror="this.parentElement.classList.remove('skeleton')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-600/20 to-sky-600/30 flex items-center justify-center group-hover:scale-105 transition duration-500">
-                                    <span class="text-5xl">
-                                        @if($dest->category === 'pantai') 🏖️
-                                        @elseif($dest->category === 'gunung') ⛰️
-                                        @elseif($dest->category === 'budaya') 🏛️
-                                        @elseif($dest->category === 'kuliner') 🍲
-                                        @else 🌴
-                                        @endif
-                                    </span>
-                                </div>
-                            @endif
-
+                        <x-pexels-image
+                            :src="$dest->primaryImageUrl()"
+                            :query="$dest->name"
+                            :category="$dest->category"
+                            :location="$dest->location_name"
+                            :alt="$dest->name"
+                            :seed="'landing-dest-' . $dest->slug"
+                            size="medium"
+                            class="h-52 sm:h-60"
+                            img-class="group-hover:scale-105"
+                        >
                             <!-- Category Badge -->
-                            <div class="absolute top-4 left-4">
+                            <div class="absolute top-4 left-4 z-10">
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/90 dark:bg-slate-900/80 backdrop-blur-md text-slate-800 dark:text-slate-100 shadow-xs uppercase tracking-wider">
                                     {{ $dest->category }}
                                 </span>
                             </div>
 
                             <!-- Rating Badge -->
-                            <div class="absolute top-4 right-4 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                            <div class="absolute top-4 right-4 z-10 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1">
                                 <span class="text-amber-400">★</span>
                                 <span>{{ $dest->average_rating > 0 ? $dest->average_rating : 'Baru' }}</span>
                             </div>
-                        </div>
+                        </x-pexels-image>
 
                         <!-- Card Body -->
                         <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -469,14 +586,28 @@
                     <p class="text-center text-sm text-slate-600 dark:text-slate-400 mb-4 sm:mb-8">{{ $vibe['description'] }}</p>
                     <div class="flex snap-x snap-mandatory overflow-x-auto gap-3.5 pb-2 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
                         @foreach($vibe['places'] as $place)
-                            <div class="w-[82%] shrink-0 snap-start md:w-auto bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-md transition space-y-3">
-                                <div class="max-sm:float-left max-sm:mr-3 size-10 sm:size-12 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center text-2xl">
-                                    {{ $vibe['emoji'] }}
+                            <a href="{{ route('destinations.index', ['q' => $place['name']]) }}" class="group w-[82%] shrink-0 snap-start md:w-auto bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700 shadow-xs hover:shadow-lg transition flex flex-col">
+                                <x-pexels-image
+                                    :query="$place['pexels_query'] ?? $place['name']"
+                                    :category="$vibe['category']"
+                                    :location="$place['location']"
+                                    :alt="$place['name'] . ' — ' . $place['location']"
+                                    :seed="'vibe-' . $key . '-' . $loop->index"
+                                    size="medium"
+                                    :fallback-emoji="$vibe['emoji']"
+                                    class="h-48 sm:h-52"
+                                    img-class="group-hover:scale-105"
+                                >
+                                    <span class="absolute top-3 left-3 z-10 size-9 rounded-xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-md flex items-center justify-center text-lg shadow-xs" aria-hidden="true">
+                                        {{ $vibe['emoji'] }}
+                                    </span>
+                                </x-pexels-image>
+                                <div class="p-4 sm:p-5 space-y-1.5 flex-1">
+                                    <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">{{ $place['name'] }}</h4>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">📍 {{ $place['location'] }}</p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">{{ $place['note'] }}</p>
                                 </div>
-                                <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">{{ $place['name'] }}</h4>
-                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">📍 {{ $place['location'] }}</p>
-                                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{{ $place['note'] }}</p>
-                            </div>
+                            </a>
                         @endforeach
                     </div>
                 </div>
@@ -542,11 +673,20 @@
         if (!root) return;
 
         var track = root.querySelector('[data-carousel-track]');
+        var slides = root.querySelectorAll('[data-carousel-slide]');
         var dots = root.querySelectorAll('[data-carousel-dot]');
         var total = dots.length;
         var index = 0;
         var timer = null;
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function prefetchSlideAndNext(i) {
+            if (!window.TripinPexels || typeof window.TripinPexels.enqueue !== 'function') return;
+            var currentSlide = slides[i];
+            var nextSlide = slides[(i + 1) % total];
+            if (currentSlide) window.TripinPexels.enqueue(currentSlide);
+            if (nextSlide) window.TripinPexels.enqueue(nextSlide);
+        }
 
         function go(i) {
             index = (i + total) % total;
@@ -559,6 +699,7 @@
                 dot.classList.toggle('bg-white/40', !active);
                 dot.setAttribute('aria-current', active ? 'true' : 'false');
             });
+            prefetchSlideAndNext(index);
         }
 
         function start() {
@@ -594,6 +735,9 @@
             start();
         });
 
+        document.addEventListener('DOMContentLoaded', function () {
+            prefetchSlideAndNext(0);
+        });
         start();
     })();
 
@@ -614,32 +758,17 @@
                 tab.setAttribute('aria-selected', on ? 'true' : 'false');
             });
             panels.forEach(function (panel) {
-                panel.classList.toggle('hidden', panel.getAttribute('data-vibe-panel') !== key);
+                var isTarget = panel.getAttribute('data-vibe-panel') === key;
+                panel.classList.toggle('hidden', !isTarget);
+                if (isTarget && window.TripinPexels) {
+                    window.TripinPexels.observe(panel);
+                }
             });
         }
 
         tabs.forEach(function (tab) {
             tab.addEventListener('click', function () { select(tab.getAttribute('data-vibe-tab')); });
         });
-    })();
-
-    // Skeleton loading kartu destinasi
-    (function () {
-        var boxes = document.querySelectorAll('[data-skeleton]');
-        if (!boxes.length) return;
-
-        function done(box) { box.classList.remove('skeleton'); }
-
-        boxes.forEach(function (box) {
-            var img = box.querySelector('img');
-            // Foto yang masih dimuat: skeleton dihapus oleh onload di tag img
-            if (img && !img.complete) return;
-            // Kartu tanpa foto, atau foto yang sudah ada di cache
-            setTimeout(function () { done(box); }, 800);
-        });
-
-        // Pengaman: apa pun yang terjadi, skeleton hilang setelah 6 detik
-        setTimeout(function () { boxes.forEach(done); }, 6000);
     })();
 
     @if($aiEnabled)
@@ -697,10 +826,28 @@
                 }
 
                 grid.innerHTML = '';
+                var isPexelsEnabled = @json($pexelsEnabled);
                 payload.data.recommendations.forEach(function (item) {
                     var card = document.createElement('a');
                     card.href = item.url;
-                    card.className = 'w-[84%] shrink-0 snap-start md:w-auto group bg-white dark:bg-slate-800 p-5 rounded-3xl border border-violet-200/70 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/50 shadow-xs hover:shadow-lg transition flex flex-col justify-between space-y-4';
+                    card.className = 'w-[84%] shrink-0 snap-start md:w-auto group bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-violet-200/70 dark:border-slate-700 hover:border-violet-400 dark:hover:border-violet-500/50 shadow-xs hover:shadow-lg transition flex flex-col justify-between';
+
+                    if (window.TripinPexels && typeof window.TripinPexels.createSlot === 'function') {
+                        var mediaWrap = window.TripinPexels.createSlot({
+                            src: item.cover_image_url || null,
+                            query: item.name,
+                            category: item.category,
+                            location: item.location_name,
+                            alt: item.name,
+                            seed: 'landing-ai-rec-' + (item.slug || item.id || item.name),
+                            heightClass: 'h-36 rounded-none',
+                            pexelsEnabled: isPexelsEnabled,
+                        });
+                        card.appendChild(mediaWrap);
+                    }
+
+                    var body = document.createElement('div');
+                    body.className = 'p-5 flex-1 flex flex-col justify-between space-y-4';
 
                     var top = document.createElement('div');
                     top.className = 'space-y-2';
@@ -740,13 +887,17 @@
                     footer.className = 'pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-400';
                     footer.textContent = 'Lihat Detail Destinasi →';
 
-                    card.appendChild(top);
-                    card.appendChild(footer);
+                    body.appendChild(top);
+                    body.appendChild(footer);
+                    card.appendChild(body);
                     grid.appendChild(card);
                 });
 
                 if (loader) loader.classList.add('hidden');
                 grid.classList.remove('hidden');
+                if (window.TripinPexels) {
+                    window.TripinPexels.observe(grid);
+                }
             })
             .catch(function () {
                 section.classList.add('hidden');
