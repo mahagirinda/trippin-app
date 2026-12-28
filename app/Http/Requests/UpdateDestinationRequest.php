@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrencyInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateDestinationRequest extends FormRequest
@@ -9,6 +10,15 @@ class UpdateDestinationRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() && $this->user()->isAdmin();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('price_estimate')) {
+            $this->merge([
+                'price_estimate' => CurrencyInput::normalize($this->input('price_estimate')),
+            ]);
+        }
     }
 
     public function rules(): array

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Services\TravelAiService;
+use App\Support\CurrencyInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,6 +12,15 @@ class GenerateAiItineraryRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('budget')) {
+            $this->merge([
+                'budget' => CurrencyInput::normalize($this->input('budget')),
+            ]);
+        }
     }
 
     /**

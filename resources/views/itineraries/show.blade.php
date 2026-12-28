@@ -344,11 +344,25 @@
 
                                     <!-- Destination Card -->
                                     <div class="p-3 sm:p-5 lg:p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500/50 transition flex flex-col sm:max-lg:flex-row sm:max-lg:items-center justify-between gap-2 sm:gap-4 lg:gap-3">
-                                        <div class="flex items-start gap-2 sm:gap-4 lg:gap-3">
+                                        <div class="flex items-start gap-2.5 sm:gap-3.5 lg:gap-3">
                                             <span class="w-7 h-7 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                                                 {{ $item->order_in_day }}
                                             </span>
-                                            <div class="space-y-1">
+                                            @if($item->destination)
+                                                <x-pexels-image
+                                                    :src="$item->destination->primaryImageUrl()"
+                                                    :query="$item->destination->name"
+                                                    :category="$item->destination->category"
+                                                    :location="$item->destination->location_name"
+                                                    :alt="$item->destination->name"
+                                                    :seed="'itin-item-' . $item->destination->slug"
+                                                    size="medium"
+                                                    :compact="true"
+                                                    :show-credit="false"
+                                                    class="shrink-0 size-14 sm:size-16 rounded-xl border border-slate-200/80 dark:border-slate-700"
+                                                />
+                                            @endif
+                                            <div class="space-y-1 min-w-0">
                                                 <div class="flex items-center gap-2 flex-wrap">
                                                     <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
                                                         @if($item->destination)
@@ -664,7 +678,7 @@
                 </div>
                 <div>
                     <label for="modalCustomBudget" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Budget Custom (Rp)</label>
-                    <input type="number" name="custom_budget" id="modalCustomBudget" min="0" placeholder="Otomatis dari destinasi"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-currency-input name="custom_budget" id="modalCustomBudget" placeholder="Otomatis dari destinasi"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
@@ -717,7 +731,7 @@
                 </div>
                 <div>
                     <label for="expenseAmount" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nominal (Rp) *</label>
-                    <input type="number" name="amount" id="expenseAmount" min="0" required placeholder="150000"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-currency-input name="amount" id="expenseAmount" required placeholder="150.000"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
@@ -768,7 +782,7 @@
 
             <div>
                 <label for="editCustomBudget" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Budget Custom (Rp)</label>
-                <input type="number" name="custom_budget" id="editCustomBudget" min="0" placeholder="Gunakan harga destinasi"
+                <input type="text" inputmode="numeric" autocomplete="off" data-currency-input name="custom_budget" id="editCustomBudget" placeholder="Gunakan harga destinasi"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500">
                 <p id="editBudgetDefaultHint" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
             </div>
@@ -827,7 +841,11 @@ function openEditBudgetModal(itemId, destName, customBudget, category, notes, de
     form.action = `/itineraries/{{ $itinerary->id }}/items/${itemId}`;
     document.getElementById('editBudgetDestName').textContent = destName;
     document.getElementById('editBudgetCategory').value = category || 'tiket';
-    document.getElementById('editCustomBudget').value = customBudget !== null ? customBudget : '';
+    if (window.TripinCurrencyInput) {
+        window.TripinCurrencyInput.setValue('editCustomBudget', customBudget !== null ? customBudget : '');
+    } else {
+        document.getElementById('editCustomBudget').value = customBudget !== null ? customBudget : '';
+    }
     document.getElementById('editItemNotes').value = notes || '';
     document.getElementById('editBudgetDefaultHint').textContent =
         `Estimasi default destinasi: Rp ${Number(defaultPrice || 0).toLocaleString('id-ID')}. Kosongkan untuk memakai nilai default.`;

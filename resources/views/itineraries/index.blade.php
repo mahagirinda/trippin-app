@@ -7,10 +7,15 @@
     <!-- Top Header & Action -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 sm:p-8 lg:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
         <div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 uppercase tracking-wider">
-                Travel Planner
-            </span>
-            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2">Rencana Perjalanan Saya</h1>
+            <div class="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold tracking-[0.14em] uppercase">
+                <span class="w-5 h-px bg-emerald-500/80" aria-hidden="true"></span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="3" stroke-width="1.8"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3v4m10-4v4M3 10h18"/>
+                </svg>
+                <span>Agenda &amp; Rute</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">Rencana Perjalanan Saya</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $itineraries->total() }} rencana perjalanan · Atur jadwal, rute, dan anggaran Anda.</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -56,9 +61,26 @@
                             @endif
                         </div>
 
-                        <h2 class="font-extrabold text-slate-900 dark:text-white text-lg lg:text-xl wrap-anywhere hover:text-emerald-600 dark:hover:text-emerald-400 transition">
-                            <a href="{{ route('itineraries.show', $itinerary) }}">{{ $itinerary->title }}</a>
-                        </h2>
+                        @php $firstDest = $itinerary->items->first()?->destination; @endphp
+                        <div class="flex items-center gap-3.5">
+                            @if($firstDest)
+                                <x-pexels-image
+                                    :src="$firstDest->primaryImageUrl()"
+                                    :query="$firstDest->name"
+                                    :category="$firstDest->category"
+                                    :location="$firstDest->location_name"
+                                    :alt="$firstDest->name"
+                                    :seed="'itin-card-' . $itinerary->id . '-' . $firstDest->slug"
+                                    size="medium"
+                                    :compact="true"
+                                    :show-credit="false"
+                                    class="shrink-0 size-14 sm:size-16 rounded-2xl border border-slate-200/80 dark:border-slate-700"
+                                />
+                            @endif
+                            <h2 class="font-extrabold text-slate-900 dark:text-white text-lg lg:text-xl wrap-anywhere hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+                                <a href="{{ route('itineraries.show', $itinerary) }}">{{ $itinerary->title }}</a>
+                            </h2>
+                        </div>
 
                         @if($itinerary->items->isNotEmpty())
                             <ol class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 p-3.5 sm:p-4">
@@ -368,8 +390,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="ai_budget" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Target Budget (Rp, Opsional)</label>
-                    <input type="number" id="ai_budget" name="budget" value="{{ old('budget') }}" min="0" step="50000"
-                        placeholder="Contoh: 1500000"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-currency-input id="ai_budget" name="budget" value="{{ \App\Support\CurrencyInput::formatForDisplay(old('budget')) }}"
+                        placeholder="Contoh: 1.500.000"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
                 </div>
                 <div>

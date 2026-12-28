@@ -106,8 +106,8 @@
                 <!-- Price Estimate -->
                 <div>
                     <label for="price_estimate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Estimasi Tiket (Rupiah)</label>
-                    <input type="number" id="price_estimate" name="price_estimate" value="{{ old('price_estimate') }}" min="0"
-                        placeholder="Contoh: 25000"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-currency-input id="price_estimate" name="price_estimate" value="{{ \App\Support\CurrencyInput::formatForDisplay(old('price_estimate')) }}"
+                        placeholder="Contoh: 25.000"
                         class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-hidden">
                     @error('price_estimate') <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
@@ -248,7 +248,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
                 if (document.getElementById('price_estimate') && d.price_estimate !== undefined) {
-                    document.getElementById('price_estimate').value = d.price_estimate;
+                    if (window.TripinCurrencyInput) {
+                        window.TripinCurrencyInput.setValue('price_estimate', d.price_estimate);
+                    } else {
+                        document.getElementById('price_estimate').value = d.price_estimate;
+                    }
                 }
                 if (document.getElementById('opening_hours') && d.opening_hours) {
                     document.getElementById('opening_hours').value = d.opening_hours;

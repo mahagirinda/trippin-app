@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\MapsService;
 use App\Services\TravelAiService;
 use App\Services\WeatherService;
+use App\Support\CurrencyInput;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,7 @@ class ItineraryController extends Controller
     {
         $user = Auth::user();
         $itineraries = $user->itineraries()
-            ->with(['items.destination'])
+            ->with(['items.destination.images'])
             ->withSum('expenses', 'amount')
             ->latest()
             ->latest('id')
@@ -71,7 +72,7 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($itinerary);
 
-        $itinerary->load(['items.destination', 'expenses']);
+        $itinerary->load(['items.destination.images', 'expenses']);
 
         $summary = $this->buildItinerarySummary($itinerary);
         $dayRoutes = $summary['dayRoutes'];
@@ -416,6 +417,12 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($itinerary);
 
+        if ($request->has('amount')) {
+            $request->merge([
+                'amount' => CurrencyInput::normalize($request->input('amount')),
+            ]);
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'category' => ['required', 'string', Rule::in(array_keys(ItineraryItem::BUDGET_CATEGORIES))],
@@ -588,6 +595,12 @@ class ItineraryController extends Controller
 
         $request->merge(['destination_id' => $destinationId]);
 
+        if ($request->has('custom_budget')) {
+            $request->merge([
+                'custom_budget' => CurrencyInput::normalize($request->input('custom_budget')),
+            ]);
+        }
+
         $validated = $request->validate([
             'destination_id' => ['required', 'exists:destinations,id'],
             'day_number' => ['required', 'integer', 'min:1'],
@@ -627,6 +640,12 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($itinerary);
         $this->authorizeItemBelongsToItinerary($itinerary, $item);
+
+        if ($request->has('custom_budget')) {
+            $request->merge([
+                'custom_budget' => CurrencyInput::normalize($request->input('custom_budget')),
+            ]);
+        }
 
         $validated = $request->validate([
             'day_number' => ['nullable', 'integer', 'min:1'],
