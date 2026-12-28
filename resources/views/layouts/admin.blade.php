@@ -48,7 +48,7 @@
             <!-- Sidebar Header / Brand -->
             <div class="h-20 flex items-center px-6 border-b border-slate-800/80 justify-between bg-slate-950/40">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                    <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="h-9 w-auto object-contain">
+                    <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="size-10 rounded-full bg-white object-cover p-0.5 ring-2 ring-slate-700/80 shadow-xs transition group-hover:scale-105 duration-200">
                     <div class="flex flex-col">
                         <span class="font-black text-base text-white tracking-wider">TRIPIN</span>
                         <span class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-widest -mt-1">Admin</span>
@@ -190,8 +190,8 @@
             <dialog id="mobileAdminSidebar" aria-label="Navigasi admin" closedby="any" class="m-0 h-dvh max-h-dvh bg-slate-900 text-slate-300 backdrop:bg-slate-900/80 backdrop:backdrop-blur-xs">
                 <div class="w-72 max-w-[90vw] h-full flex flex-col p-4 relative">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                        <div class="flex items-center gap-2">
-                            <img src="{{ asset('images/logo.png') }}" alt="Tripin" class="h-8 w-auto">
+                        <div class="flex items-center gap-2.5">
+                            <img src="{{ asset('images/logo.png') }}" alt="Tripin" class="size-9 rounded-full bg-white object-cover p-0.5 ring-2 ring-slate-700/80 shadow-xs">
                             <span class="font-extrabold text-white text-sm">Tripin Admin</span>
                         </div>
                         <button type="button" aria-label="Tutup navigasi" onclick="document.getElementById('mobileAdminSidebar').close()" class="text-slate-400 hover:text-white p-3">

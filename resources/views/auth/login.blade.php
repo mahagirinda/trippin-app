@@ -15,9 +15,14 @@
             <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="relative z-10 space-y-7">
-                <!-- Brand Badge -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                    <span>✨</span> Travel Planner Terpadu Indonesia
+                <!-- Brand Eyebrow -->
+                <div class="inline-flex items-center gap-2.5 text-emerald-300 text-xs font-semibold tracking-[0.14em] uppercase">
+                    <span class="w-6 h-px bg-emerald-400/80" aria-hidden="true"></span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+                        <circle cx="12" cy="11" r="2.2" stroke-width="1.8"/>
+                    </svg>
+                    <span>Tripin · Perjalanan Nusantara</span>
                 </div>
 
                 <!-- Headline & Intro -->

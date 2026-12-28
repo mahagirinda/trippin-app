@@ -55,7 +55,7 @@
                 <!-- Logo & Brand -->
                 <div class="flex items-center gap-5 xl:gap-8">
                     <a href="{{ route('home') }}" class="flex shrink-0 items-center group">
-                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="size-11 max-lg:rounded-xl object-contain transition group-hover:scale-105 duration-200">
+                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="size-11 rounded-full bg-white object-cover p-0.5 ring-2 ring-slate-200/80 dark:ring-slate-700/90 shadow-xs transition group-hover:scale-105 group-hover:ring-emerald-400/70 duration-200">
                     </a>
 
                     <!-- Navigation Links -->
@@ -189,7 +189,7 @@
                 <!-- Brand Info -->
                 <div class="col-span-2 space-y-4">
                     <div class="flex items-center space-x-3">
-                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="h-10 max-lg:rounded-xl w-auto object-contain">
+                        <img src="{{ asset('images/logo.png') }}" alt="Tripin Logo" class="size-11 rounded-full bg-white object-cover p-0.5 ring-2 ring-slate-200/80 dark:ring-slate-700/90 shadow-xs">
                     </div>
                     <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
                         Aplikasi web travel planner pintar untuk menjelajahi keindahan Indonesia, menyusun itinerary multi-hari yang terukur dengan kalkulasi jarak koordinat, ulasan wisatawan, dan pantauan cuaca real-time.
@@ -225,6 +225,12 @@
                         <li class="flex items-center gap-2">
                             <span class="shrink-0 w-2 h-2 rounded-full bg-indigo-500"></span>
                             Formula Haversine Geodesi
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="shrink-0 w-2 h-2 rounded-full bg-teal-500"></span>
+                            <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+                                Pexels Photography API
+                            </a>
                         </li>
                     </ul>
                 </div>

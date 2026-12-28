@@ -15,9 +15,14 @@
             <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="relative z-10 space-y-7">
-                <!-- Brand Badge -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                    <span>🚀</span> Gabung Komunitas Wisatawan Tripin
+                <!-- Brand Eyebrow -->
+                <div class="inline-flex items-center gap-2.5 text-emerald-300 text-xs font-semibold tracking-[0.14em] uppercase">
+                    <span class="w-6 h-px bg-emerald-400/80" aria-hidden="true"></span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m15.5 8.5-2.2 5.2-5.2 2.2 2.2-5.2z"/>
+                    </svg>
+                    <span>Tripin · Akun Wisatawan</span>
                 </div>
 
                 <!-- Headline & Intro -->
