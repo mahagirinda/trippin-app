@@ -49,4 +49,11 @@ return [
         'thinking_enabled' => filter_var(env('DEEPSEEK_THINKING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'pexels' => [
+        'api_key' => env('PEXELS_API_KEY'),
+        'base_url' => env('PEXELS_BASE_URL', 'https://api.pexels.com/v1'),
+        'timeout' => (int) env('PEXELS_TIMEOUT', 8),
+        'cache_ttl' => (int) env('PEXELS_CACHE_TTL', 86400),
+    ],
+
 ];

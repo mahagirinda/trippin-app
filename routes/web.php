@@ -14,6 +14,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItineraryController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\PexelsPhotoController;
 use App\Http\Controllers\PlaceSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
@@ -85,6 +86,14 @@ Route::middleware('auth')->group(function () {
 // Place Search & Live Maps API
 Route::get('/places/search', [PlaceSearchController::class, 'search'])->name('places.search');
 Route::post('/places/import-or-create', [PlaceSearchController::class, 'importOrCreate'])->name('places.import-or-create');
+
+// Pexels Lazy-Loading Photo API (foto wisata Indonesia untuk landing page, katalog & galeri)
+Route::post('/pexels/resolve', [PexelsPhotoController::class, 'resolve'])
+    ->middleware('throttle:120,1')
+    ->name('pexels.resolve');
+Route::get('/pexels/destinations/{destination:slug}/gallery', [PexelsPhotoController::class, 'destinationGallery'])
+    ->middleware('throttle:60,1')
+    ->name('pexels.destination-gallery');
 
 // DeepSeek AI Features (hanya aktif jika DEEPSEEK_API_KEY diisi di .env)
 Route::middleware('deepseek.enabled')->group(function () {
